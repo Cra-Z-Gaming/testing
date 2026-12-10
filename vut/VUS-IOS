@@ -366,6 +366,25 @@ body.land.frameless .widget .wt{font-size:min(54px,6.4vw)}body.land.frameless .w
 body.land .grid{min-width:0;grid-template-columns:repeat(4,minmax(0,1fr))}body.land .grid.split{grid-template-columns:repeat(8,minmax(0,1fr))}
 body.land .hicon{max-width:100%}body.land .hicon .lb{max-width:100%}
 body.land.frameless .page{padding-left:max(clamp(12px,6vw,52px),env(safe-area-inset-left,0px));padding-right:calc(108px + env(safe-area-inset-right,0px))}
+/* ----- Passcode keypad (Lock Screen and Settings) ----- */
+.pad{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(8,10,18,.8);color:#fff;cursor:default;touch-action:manipulation;--k:min(74px,calc((var(--sh) - 270px) / 4))}
+.pt{font-size:19px;font-weight:600;text-align:center}
+.pdots{display:flex;gap:18px;padding:4px}.pdots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff}.pdots i.on{background:#fff}
+.pdots.no{animation:padno .4s}@keyframes padno{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.ps{min-height:34px;max-width:270px;font-size:13px;line-height:17px;opacity:.75;text-align:center}
+.pkeys{display:grid;grid-template-columns:repeat(3,var(--k));grid-auto-rows:var(--k);gap:12px}
+.pad button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+.pkeys button{border-radius:50%;background:rgba(255,255,255,.16);font-size:calc(var(--k) * .42)}
+.pkeys button:active{background:rgba(255,255,255,.45)}
+.pkeys .plain{background:none;font-size:14px}
+.pad.wait .pkeys{opacity:.35}
+.pfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;min-height:32px;font-size:15px}.pfoot button{padding:6px 8px}.pfoot .red{color:#ff6b61}
+body.land .pad{display:grid;grid-template-columns:230px auto;grid-template-areas:"t k" "d k" "s k" "f k";align-content:center;justify-content:center;justify-items:center;column-gap:36px;row-gap:12px;padding-top:20px;--k:min(60px,calc((var(--sh) - 80px) / 4))}
+body.land .pt{grid-area:t}body.land .pdots{grid-area:d}body.land .ps{grid-area:s}body.land .pkeys{grid-area:k;gap:8px}body.land .pfoot{grid-area:f}
+body.coding #status [data-tone]{color:#fff;background:none;box-shadow:none;text-shadow:none}
+body.coding #statusR .bn{fill:#000}
+body.coding #lockin,body.coding .lhint{visibility:hidden}
+.napp .pad{background:#0a0c12}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -413,7 +432,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '1.9 (12.10.2026)';
+const VERSION = '2.0 (12.10.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -422,7 +441,7 @@ const SRC = {
 // Sites that refuse to be shown inside another page: they open in a new browser tab.
 const NO_EMBED = ['zoom.us', 'meet.google.com', 'accounts.google.com', 'google.com', 'discord.com', 'github.com', 'youtube.com'];
 // Saved data keys (localStorage)
-const K = { state: 'vusph1', wall: 'vusph1_wall', store: 'vusph1_store', notes: 'vusph1_notes' };
+const K = { state: 'vusph1', wall: 'vusph1_wall', store: 'vusph1_store', notes: 'vusph1_notes', code: 'vusph1_code' };
 const COLS = 4, ROWS_FIRST = 4, ROWS = 6;   // Home Screen grid: rows on page 1 (under the widget) and on later pages
 const CARD = 0.6;                       // size of app cards in the app switcher
 
@@ -882,6 +901,7 @@ function setBody() {
   const b = document.body.classList;
   b.toggle('m-home', mode === 'home'); b.toggle('m-app', mode === 'app'); b.toggle('m-sw', mode === 'sw');
   b.toggle('locked', locked); b.toggle('edit', edit);
+  for (const n of ['#home', '#windows', '#switcher']) $(n).inert = locked;   // nothing behind the Lock Screen can be reached
   const bk = mode + (locked ? 'L' : '');   // the home bar springs in whenever the screen changes
   if (bk !== lastBar) { lastBar = bk; const h = $('#homebar'); h.classList.remove('bob'); void h.offsetWidth; h.classList.add('bob'); }
   repaint();
@@ -913,9 +933,81 @@ function drawLockNote() {
   n.append(iconEl(VUS_ICON), d, el('div', 'tm', 'now'));
   repaint();
 }
+// ===================== Passcode (a screen lock only, see HANDOFF.md) =====================
+// Kept under its own storage key, so another tab saving the phone's settings can't wipe it.
+const passcode = () => { const c = LS.get(K.code, null); return c && c.h && (c.len === 4 || c.len === 6) ? c : null; };
+function setPasscode(v) { const salt = Math.random().toString(36).slice(2, 10); return LS.set(K.code, { len: v.length, salt, h: fp(salt + v), fails: 0, until: 0 }); }
+const codeWait = () => { const c = passcode(); return c ? clamp(Math.ceil((c.until - Date.now()) / 1000), 0, 6 * c.fails) : 0; };
+// every 5th wrong try in a row means a wait that grows: 30 s, 60 s, 90 s...
+function tryCode(v) {
+  const c = passcode(); if (!c) return true;
+  if (codeWait()) return false;
+  const ok = fp(c.salt + v) === c.h;
+  c.fails = ok ? 0 : (c.fails || 0) + 1; c.until = !ok && c.fails % 5 === 0 ? Date.now() + 6000 * c.fails : 0;
+  LS.set(K.code, c); return ok;
+}
+// o: title, len, done(code, pad), cancel(), note, check (the real code is being asked, so waits apply), erase (offer after 10 wrong)
+function codePad(o) {
+  const p = el('div', 'pad'), dots = el('div', 'pdots'), sub = el('div', 'ps', o.note || ''), keys = el('div', 'pkeys'), foot = el('div', 'pfoot');
+  p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', o.title); sub.setAttribute('aria-live', 'polite');
+  let v = '', timer = 0;
+  for (let i = 0; i < o.len; i++) dots.append(el('i'));
+  const draw = () => [...dots.children].forEach((d, i) => d.classList.toggle('on', i < v.length));
+  const press = d => {
+    if (v.length >= o.len || (o.check && codeWait())) return;
+    v += d; draw();
+    if (v.length === o.len) setTimeout(() => { if (!p.isConnected) return; const x = v; v = ''; draw(); o.done(x, api); }, 130);
+  };
+  const del = () => { if (v.length < o.len) { v = v.slice(0, -1); draw(); } };
+  for (const d of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'Delete']) {
+    if (!d) { keys.append(el('span')); continue; }
+    const b = el('button', d.length > 1 ? 'plain' : '', d); b.onclick = d.length > 1 ? del : () => press(d); keys.append(b);
+  }
+  const no = el('button', '', 'Cancel'); no.onclick = () => o.cancel(); foot.append(no);
+  function status() {   // the countdown while waiting, and the way out of a forgotten code
+    clearTimeout(timer);
+    const s = o.check ? codeWait() : 0;
+    p.classList.toggle('wait', !!s);
+    if (s) { sub.textContent = `Too many wrong tries. Wait ${s} s`; timer = setTimeout(() => { if (p.isConnected) status(); }, 500); }
+    else if (sub.textContent.startsWith('Too many')) sub.textContent = '';
+    const c = o.erase && passcode();
+    if (c && c.fails >= 10 && !$('.red', foot)) {
+      const er = el('button', 'red', 'Erase phone');
+      er.onclick = () => {
+        if (er.dataset.armed) { Object.values(K).forEach(LS.del); location.reload(); return; }
+        er.dataset.armed = '1'; er.textContent = 'Tap again to erase everything'; setTimeout(() => { delete er.dataset.armed; er.textContent = 'Erase phone'; }, 3000);
+      };
+      foot.append(er);
+    }
+  }
+  const api = {
+    el: p,
+    fail(msg) { v = ''; draw(); sub.textContent = msg || 'Wrong passcode. Try again'; dots.classList.remove('no'); void dots.offsetWidth; dots.classList.add('no'); status(); },
+    key(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return false;
+      if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') del(); else if (e.key === 'Escape') o.cancel(); else return false;
+      return true;
+    }
+  };
+  p.append(el('div', 'pt', o.title), dots, sub, keys, foot); status();
+  return api;
+}
+let lockPad = null;
+function closeLockPad() { if (!lockPad) return; lockPad.el.remove(); lockPad = null; document.body.classList.remove('coding'); }
+// every way of unlocking goes through here
+function askUnlock() {
+  if (!locked) return;
+  const c = passcode(); if (!c) return unlock();
+  if (lockPad) return;
+  closeCC(); $('#toast').classList.remove('show');   // a banner would cover the keys
+  lockPad = codePad({ title: 'Enter Passcode', len: c.len, check: true, erase: true, cancel: closeLockPad, done(v, pad) { if (tryCode(v)) unlock(); else pad.fail(); } });
+  lockEl.append(lockPad.el); document.body.classList.add('coding');
+}
+
 let goneT = 0;   // timer that hides the Lock Screen after it has slid away
 function unlock() {
   if (!locked) return;
+  closeLockPad();
   locked = false; setBody();
   lockEl.style.transition = ''; lockEl.style.transform = 'translateY(-100%)';
   clearTimeout(goneT); goneT = setTimeout(() => { if (!locked) lockEl.classList.add('gone'); }, 430);
@@ -923,6 +1015,8 @@ function unlock() {
 // resume = true when a pull-down swipe already has the Lock Screen part of the way down
 function lockPhone(resume) {
   closeCC(); if (edit) setEdit(false);
+  closeLockPad(); $$('.ask', scr).forEach(x => x.remove());   // a "Delete App" question would sit above the Lock Screen
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const mid = resume === true, shown = locked && !lockEl.classList.contains('gone');
   clearTimeout(goneT); locked = true; setBody();
   lockEl.classList.remove('gone');
@@ -932,22 +1026,23 @@ function lockPhone(resume) {
 }
 (function lockGesture() {
   let g = null;
+  const inner = $('#lockin');
   lockEl.addEventListener('pointerdown', e => {
-    if (!locked || e.button > 0 || !e.isPrimary) return;
-    const p = pt(e); g = { y: p.y, tr: tracker(), moved: false }; g.tr.add(p);
-    lockEl.setPointerCapture(e.pointerId); lockEl.style.transition = 'none';
+    if (!locked || e.button > 0 || !e.isPrimary || e.target.closest('.pad')) return;
+    const p = pt(e); g = { y: p.y, dy: 0, tr: tracker(), moved: false, el: passcode() ? inner : lockEl }; g.tr.add(p);   // with a passcode only the clock moves, so nothing behind shows
+    lockEl.setPointerCapture(e.pointerId); g.el.style.transition = 'none';
   });
   lockEl.addEventListener('pointermove', e => {
     if (!g) return; const p = pt(e); g.tr.add(p);
-    const dy = Math.min(0, p.y - g.y); if (dy < -6) g.moved = true;
-    lockEl.style.transform = `translateY(${dy}px)`;
+    g.dy = Math.min(0, p.y - g.y); if (g.dy < -6) g.moved = true;
+    g.el.style.transform = `translateY(${g.dy}px)`;
   });
   const end = () => {
     if (!g) return; const s = g; g = null;
-    const tr = (lockEl.style.transform.match(/-?[\d.]+/) || [0])[0] * 1, v = s.tr.v().y;
-    lockEl.style.transition = '';
-    if (tr < -H * .22 || (v < -.5 && tr < -40)) unlock();
-    else { lockEl.style.transform = 'none'; if (!s.moved) { lockEl.classList.remove('nudge'); void lockEl.offsetWidth; lockEl.classList.add('nudge'); } }
+    const v = s.tr.v().y;
+    s.el.style.transition = ''; if (s.el === inner) inner.style.transform = '';
+    if (s.dy < -H * .22 || (v < -.5 && s.dy < -40)) askUnlock();
+    else { if (s.el === lockEl) lockEl.style.transform = 'none'; if (!s.moved) { lockEl.classList.remove('nudge'); void lockEl.offsetWidth; lockEl.classList.add('nudge'); } }
   };
   lockEl.addEventListener('pointerup', end); lockEl.addEventListener('pointercancel', end); lockEl.addEventListener('lostpointercapture', end);
 })();
@@ -2042,7 +2137,14 @@ function settingsApp(r) {
         toggle('Show on Lock Screen', 'The VUS message from the app list', S.lockNote, v => { S.lockNote = v; save(); drawLockNote(); }))];
     } },
     lock: { title: 'Lock Screen', build() {
-      return [grp('', toggle('Lock screen when VUS Phone opens', '', S.lockOnStart, v => { S.lockOnStart = v; save(); }), act('Lock now', lockPhone))];
+      const c = passcode();
+      const first = c ? item('Lock when VUS Phone opens', 'Always', 'Because a passcode is set') : toggle('Lock screen when VUS Phone opens', '', S.lockOnStart, v => { S.lockOnStart = v; save(); });
+      const rows = c
+        ? [item('Passcode', c.len + ' digits'), act('Change to a 4-digit code', () => askCode(() => newCode(4))), act('Change to a 6-digit code', () => askCode(() => newCode(6))),
+          act('Turn Passcode Off', () => askCode(() => { LS.del(K.code); draw(); toast(BUILTIN['b:settings'], 'Passcode', 'The passcode is off'); }), true)]
+        : [act('Turn on with 4 digits', () => newCode(4)), act('Turn on with 6 digits', () => newCode(6))];
+      return [grp('', first, act('Lock now', lockPhone)),
+        foot(grp('Passcode', ...rows), "This only locks the screen. Apps inside the phone, or anyone using the browser's developer tools, can get around it, so don't reuse a PIN that protects something important.")];
     } },
     store: { title: 'App Store', build() {
       const src = el('select', 'srcsel'); src.append(new Option('App list: jsDelivr', 'cdn'), new Option('App list: GitHub (updates faster)', 'raw')); src.value = S.src === 'raw' ? 'raw' : 'cdn';
@@ -2062,9 +2164,23 @@ function settingsApp(r) {
     const h = el('div', 'nh'); h.append(el('h1', '', pg.title)); pane.append(h, ...pg.build());
     sc.append(pane); sc.scrollTop = dir ? 0 : st;
   }
-  r.esc = () => { if (!setPath.length) return false; back(); return true; };   // Esc goes up one page; on the main page it goes Home
+  let pad = null;   // the passcode keypad, when this app is asking for a code
+  const closePad = () => { if (pad) { pad.el.remove(); pad = null; } };
+  function showPad(o) { closePad(); if (document.activeElement) document.activeElement.blur(); pad = codePad({ cancel: closePad, ...o }); root.append(pad.el); }
+  function askCode(then) {
+    const c = passcode(); if (!c) return then();
+    showPad({ title: 'Enter Current Passcode', len: c.len, check: true, done(v, p) { if (tryCode(v)) { closePad(); then(); } else p.fail(); } });
+  }
+  function newCode(len, note) {
+    showPad({ title: `Choose a ${len}-digit code`, len, note, done: a => showPad({ title: 'Enter it again', len, done: b => {
+      if (a !== b) return newCode(len, "The codes didn't match");
+      closePad(); const ok = setPasscode(b); draw(); toast(BUILTIN['b:settings'], 'Passcode', ok ? 'The passcode is on' : "This browser couldn't save it");
+    } }) });
+  }
+  r.keyFn = e => { if (pad && pad.key(e)) e.preventDefault(); };
+  r.esc = () => { if (pad) { closePad(); return true; } if (!setPath.length) return false; back(); return true; };   // Esc goes up one page; on the main page it goes Home
   r.live = () => { const n = setPath[setPath.length - 1] || 'main'; if (n === 'main' || n === 'battery') draw(); };   // battery changed
-  r.onShow = () => draw(); draw();
+  r.onShow = () => { closePad(); draw(); }; draw();
 }
 
 const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b:settings': settingsApp };
@@ -2072,7 +2188,11 @@ const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b
 // ===================== Keyboard (computer) =====================
 addEventListener('keydown', e => {
   const t = e.target, typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'), k = e.key;
-  if (locked) { if (!typing && (k === 'ArrowUp' || k === 'Enter' || k === ' ')) { e.preventDefault(); unlock(); } return; }
+  if (locked) {
+    if (lockPad) { if (lockPad.key(e)) e.preventDefault(); }
+    else if (!typing && (k === 'ArrowUp' || k === 'Enter' || k === ' ')) { e.preventDefault(); askUnlock(); }
+    return;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'Escape') {
     const r = mode === 'app' && cur ? running.get(cur) : null;
@@ -2104,7 +2224,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
 addEventListener('resize', layout);
 if (qs.has('reset')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 applyWall(); applyBright(); applyLook(); drawStatus(); layout(); renderHome(); drawBadge(); drawLockNote(); tick(); setInterval(tick, 2000);
-if (S.lockOnStart && !qs.has('nolock')) { locked = true; setBody(); }
+if (passcode() || (S.lockOnStart && !qs.has('nolock'))) { locked = true; setBody(); }   // a passcode always starts locked
 else { locked = false; lockEl.classList.add('gone'); lockEl.style.transform = 'translateY(-100%)'; setBody(); }
 refreshStore();
 setInterval(() => { if (!document.hidden && Date.now() - S.lastCheck > 20 * 60000) checkUpdates(); }, 5 * 60000);
