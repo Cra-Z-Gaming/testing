@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>VUS Phone</title>
+<style>
+/* ===== VUS Phone: an iPhone-style phone for VUS apps. One file, no build step. ===== */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --glass:rgba(255,255,255,.14);--glass-line:rgba(255,255,255,.22);
+  --blue:#0a84ff;--is:60px;--ease:cubic-bezier(.2,.85,.25,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(1100px 760px at 50% 28%,#1b2236 0%,#0a0d16 60%,#05060a 100%);color:#fff;font-family:var(--font);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+svg{display:block}
+
+/* ----- Phone frame (computer) / full screen (phone) ----- */
+#phone{position:absolute;left:50%;top:50%;width:418px;height:872px;padding:14px;border-radius:66px;
+  transform:translate(-50%,-50%) scale(var(--sc,1));
+  background:linear-gradient(150deg,#41464f,#1c1f26 40%,#2a2e36);
+  box-shadow:0 0 0 1.5px #5a606b inset,0 0 0 5px #121419 inset,0 40px 90px rgba(0,0,0,.55),0 0 0 1px #000}
+.pbtn{position:absolute;width:4px;border-radius:2px;background:linear-gradient(90deg,#2b2f37,#4a4f5a)}
+.pbtn.l1{left:-3px;top:150px;height:30px}.pbtn.l2{left:-3px;top:205px;height:58px}.pbtn.l3{left:-3px;top:275px;height:58px}
+.pbtn.r1{right:-3px;top:230px;height:92px;cursor:pointer}
+#screen{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;background:#000;isolation:isolate;touch-action:none}
+body.frameless #phone{left:0;top:0;width:100vw;height:100vh;height:100dvh;padding:0;border-radius:0;transform:none;box-shadow:none;background:#000}
+body.frameless #screen{border-radius:0}
+body.frameless .pbtn,body.frameless #island{display:none}
+
+/* ----- Layers ----- */
+#wall,#lockwall{position:absolute;inset:-2%;background-size:cover;background-position:center}
+#home{position:absolute;inset:0;z-index:10;transition:transform .38s var(--ease),opacity .3s,filter .3s}
+body.m-app #home{transform:scale(.9);opacity:0;pointer-events:none}
+body.m-sw #home{transform:scale(.94);opacity:.12;pointer-events:none}
+#windows{position:absolute;inset:0;z-index:30;pointer-events:none}
+#switcher{position:absolute;inset:0;z-index:40;display:none;touch-action:none}
+body.m-sw #switcher{display:block}
+#lock{position:absolute;inset:0;z-index:50;touch-action:none;cursor:grab;overflow:hidden;background:#0a0e1a;transition:transform .42s var(--ease)}
+#lock.gone{visibility:hidden}
+#status{position:absolute;left:0;right:0;top:0;height:50px;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:4px 32px 0 34px;font-weight:600;font-size:15px;letter-spacing:-.2px;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+#status .rt{display:flex;gap:6px;align-items:center;pointer-events:auto;cursor:pointer;padding:6px 0 6px 12px}
+body.frameless #status{padding-top:calc(env(safe-area-inset-top,0px) + 2px);height:calc(46px + env(safe-area-inset-top,0px))}
+#island{position:absolute;top:11px;left:50%;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;z-index:61;pointer-events:none}
+#cc{position:absolute;inset:0;z-index:65;display:none;background:rgba(10,12,20,.45);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);opacity:0;transition:opacity .25s}
+#cc.open{display:block}#cc.vis{opacity:1}
+#homebar{position:absolute;left:0;right:0;bottom:0;height:42px;z-index:70;touch-action:none;cursor:grab;-webkit-user-drag:none}
+#homebar i{position:absolute;left:50%;bottom:9px;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:#fff;box-shadow:0 0 3px rgba(0,0,0,.35);opacity:.95;transition:width .18s var(--ease),margin-left .18s var(--ease)}
+#homebar:hover i{width:156px;margin-left:-78px}
+body.drag,body.drag *{cursor:grabbing!important}
+body.drag #homebar i{width:172px;margin-left:-86px}
+body.locked #homebar{pointer-events:none}
+#toast{position:absolute;top:10px;left:12px;right:12px;z-index:80;display:flex;gap:11px;align-items:center;padding:11px 14px;border-radius:24px;background:rgba(40,42,50,.78);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-130%);transition:transform .4s var(--ease);pointer-events:none}
+#toast.show{transform:none}
+#toast .ic{--is:38px}#toast b{display:block;font-size:15px}#toast span.s{font-size:13px;opacity:.75}
+#dim{position:absolute;inset:0;z-index:90;background:#000;opacity:0;pointer-events:none}
+body.drag .wf,body.ghost .wf{pointer-events:none}   /* ghost: for a moment after a tap opened something, so the tap's click can't land inside the app */
+
+/* ----- App icons ----- */
+.ic{width:var(--is);height:var(--is);border-radius:calc(var(--is)*.235);display:grid;place-items:center;position:relative;overflow:hidden;flex:none;
+  box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35);font-weight:700;letter-spacing:-.3px}
+.ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 55%);pointer-events:none}
+.ic span{font-size:calc(var(--is)*var(--f,.36));line-height:1;white-space:nowrap}
+.ic img{width:100%;height:100%;object-fit:cover}
+.ic svg{width:58%;height:58%}
+
+/* ----- Home screen ----- */
+#pagesWrap{position:absolute;left:0;right:0;top:56px;bottom:150px;overflow:hidden}
+body.frameless #pagesWrap{top:calc(52px + env(safe-area-inset-top,0px))}
+#pages{display:flex;height:100%;transition:transform .38s var(--ease)}
+.page{flex:0 0 100%;height:100%;padding:6px 16px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:16px;justify-items:center}
+.hicon{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;touch-action:none;position:relative}
+.hicon .lb{font-size:11.5px;font-weight:500;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hicon .ic{transition:transform .16s var(--ease),filter .16s}
+.hicon:active .ic{filter:brightness(.8);transform:scale(.92)}
+.hicon.lift{opacity:.25}
+.hicon .del{position:absolute;left:2px;top:-6px;width:22px;height:22px;border-radius:50%;background:rgba(80,80,88,.92);display:none;place-items:center;z-index:2;font-size:18px;line-height:1;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.edit .hicon[data-user] .del{display:grid}
+body.edit .hicon .ic{animation:jig .28s ease-in-out infinite alternate}
+body.edit .hicon:nth-child(2n) .ic{animation-delay:-.14s}
+@keyframes jig{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+#done{position:absolute;top:56px;right:16px;z-index:12;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.22);backdrop-filter:blur(14px);font-weight:600;font-size:14px;display:none}
+body.edit #done{display:block}
+#ghost{position:absolute;z-index:20;pointer-events:none;transform-origin:center;display:none}
+#ghost .ic{transform:scale(1.12);box-shadow:0 14px 28px rgba(0,0,0,.45)}
+.widget{margin:4px 2px 18px;height:154px;border-radius:26px;padding:16px 18px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid var(--glass-line);
+  backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.widget .wd{font-size:13px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.4px}
+.widget .wt{font-size:54px;font-weight:300;letter-spacing:-1.5px;line-height:1.05}
+.widget .wm{position:absolute;left:18px;right:18px;bottom:14px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.widget .wm small{display:block;font-weight:400;opacity:.65;font-size:11.5px;margin-top:2px}
+.hint{text-align:center;font-size:13px;opacity:.7;margin-top:30px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#dots{position:absolute;left:0;right:0;bottom:128px;display:flex;justify-content:center;gap:8px;pointer-events:none}
+#dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}#dots i.on{background:#fff}
+#dock{position:absolute;left:12px;right:12px;bottom:24px;height:94px;border-radius:34px;display:flex;justify-content:space-around;align-items:center;padding:0 10px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6)}
+#dock .lb{display:none}
+body.frameless #dock{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+
+/* ----- App windows ----- */
+.win{position:absolute;inset:0;visibility:hidden;background:#000;overflow:hidden;transform-origin:0 0;pointer-events:none;
+  transition:transform .38s var(--ease),opacity .3s,border-radius .3s;will-change:transform}
+.win.on{visibility:visible;pointer-events:auto}
+body.m-sw .win{border-radius:44px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+body.m-sw .win *{pointer-events:none}
+.wf{position:absolute;left:0;right:0;top:50px;bottom:30px;width:100%;height:calc(100% - 80px);border:0;background:#fff}
+body.frameless .wf{top:calc(46px + env(safe-area-inset-top,0px));height:calc(100% - 76px - env(safe-area-inset-top,0px))}
+.wload{position:absolute;inset:0;display:grid;place-items:center;background:#000;z-index:2;transition:opacity .3s}
+.wload.done{opacity:0;pointer-events:none}
+.wload .in{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:0 30px}
+.wload .ic{--is:76px}
+.spin{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.wload .err{font-size:14px;opacity:.8;max-width:260px;line-height:1.4}
+.pill{padding:9px 18px;border-radius:20px;background:rgba(255,255,255,.14);font-weight:600;font-size:14px}
+.pill.blue{background:var(--blue)}
+.wout{position:absolute;right:12px;bottom:36px;z-index:3;font-size:12.5px;padding:7px 12px;border-radius:16px;background:rgba(30,30,34,.88);backdrop-filter:blur(10px);opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none}
+.wout.show{opacity:1;transform:none;pointer-events:auto}
+.swl{position:absolute;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;transition:transform .38s var(--ease),opacity .3s;pointer-events:none}
+.swl .ic{--is:26px;box-shadow:none}
+.swempty{position:absolute;left:0;right:0;top:45%;text-align:center;opacity:.6}
+
+/* ----- Built-in apps ----- */
+.napp{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;padding-top:52px;padding-bottom:30px;user-select:text;-webkit-user-select:text}
+body.frameless .napp{padding-top:calc(50px + env(safe-area-inset-top,0px))}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.nh{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 8px}
+.nh h1{margin:0;font-size:33px;font-weight:700;letter-spacing:-.6px}
+.ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(118,118,128,.24);color:var(--blue);font-size:18px;font-weight:700}
+.ib svg{width:18px;height:18px}
+.sq{display:flex;align-items:center;gap:8px;margin:2px 18px 10px;padding:0 10px;height:38px;border-radius:11px;background:rgba(118,118,128,.24)}
+.sq svg{width:16px;height:16px;opacity:.6;flex:none}
+.sq input{flex:1;border:0;outline:0;background:none;font-size:16px;min-width:0}
+.sq input::placeholder{color:rgba(235,235,245,.55)}
+.seg{display:flex;gap:4px;margin:0 18px 12px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
+.seg button{flex:1;height:30px;border-radius:8px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.75)}
+.seg button.on{background:var(--blue);color:#fff}
+.banner{margin:0 18px 8px;padding:12px 14px;border-radius:14px;background:#1c1c1e;font-size:14.5px;font-weight:600;line-height:1.3}
+.banner small{display:block;margin-top:4px;font-weight:400;font-size:12px;opacity:.6}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 18px;cursor:pointer}
+.srow .ic{--is:54px}
+.srow .mt{flex:1;min-width:0;border-bottom:.5px solid rgba(255,255,255,.14);padding:4px 0 12px;align-self:stretch;display:flex;align-items:center;gap:10px}
+.srow .tx{flex:1;min-width:0}
+.srow b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .d{font-size:13px;opacity:.6;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.srow .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.12);margin-top:3px;opacity:.85}
+.get{min-width:72px;height:30px;border-radius:15px;background:rgba(118,118,128,.24);color:var(--blue);font-weight:700;font-size:14.5px;flex:none}
+.get.open{background:var(--blue);color:#fff}
+.get.upd{background:var(--blue);color:#fff}
+.get.upd,.get.busy{padding:0 12px}
+.get.busy{opacity:.6;pointer-events:none}
+.srow .tag.u{background:rgba(10,132,255,.28);color:#7dbcff}
+.banner.ub{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.banner.ub .pill{padding:7px 14px;font-size:13px;flex:none}
+.badge{position:absolute;top:-7px;right:0;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b30;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;box-shadow:0 0 0 1.5px rgba(0,0,0,.28);z-index:3;pointer-events:none}
+.empty{padding:40px 30px;text-align:center;opacity:.65;font-size:14.5px;line-height:1.45}
+.sheet{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;opacity:0;transition:opacity .25s;pointer-events:none}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .bd{width:100%;background:#1c1c1e;border-radius:26px 26px 0 0;padding:22px 20px 44px;transform:translateY(100%);transition:transform .32s var(--ease);user-select:text}
+.sheet.on .bd{transform:none}
+.sheet .top{display:flex;gap:16px;align-items:center}
+.sheet .top .ic{--is:84px}
+.sheet h2{margin:0 0 4px;font-size:22px;overflow-wrap:anywhere}
+.sheet p{margin:14px 0;font-size:15px;opacity:.8;line-height:1.4;overflow-wrap:anywhere}
+.sheet .src{font-size:12px;opacity:.5;overflow-wrap:anywhere}
+.sheet .acts{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sheet .acts button{height:46px;border-radius:14px;background:rgba(118,118,128,.24);font-weight:600;font-size:16px}
+.sheet .acts button.p{background:var(--blue)}
+.sheet .acts button.red{color:#ff453a}
+
+/* Notes */
+.nrow{margin:0 16px;padding:12px 14px;background:#1c1c1e;border-bottom:.5px solid rgba(255,255,255,.1);cursor:pointer}
+.nrow:first-child{border-radius:12px 12px 0 0}.nrow:last-child{border-radius:0 0 12px 12px;border-bottom:0}.nrow:only-child{border-radius:12px}
+.nrow b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrow span{font-size:13px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.nbar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px}
+.nbar button{color:#ffd60a;font-size:17px;padding:6px}
+.ned{flex:1;margin:0 14px;border:0;outline:0;resize:none;background:transparent;font-size:17px;line-height:1.45;color:#fff}
+.notes .ib{color:#ffd60a}
+
+/* Calculator */
+.calc{justify-content:flex-end;padding-left:14px;padding-right:14px}
+.cdisp{text-align:right;font-weight:300;font-size:84px;letter-spacing:-2px;padding:0 10px 8px;white-space:nowrap;overflow:hidden}
+.ckeys{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;padding-bottom:10px}
+.ckeys button{aspect-ratio:1;border-radius:50%;font-size:32px;font-weight:500;background:#333;transition:filter .1s}
+.ckeys button:active{filter:brightness(1.5)}
+.ckeys .fn{background:#a5a5a5;color:#000}.ckeys .op{background:#ff9f0a;font-size:36px}.ckeys .op.sel{background:#fff;color:#ff9f0a}
+.ckeys .zero{grid-column:span 2;aspect-ratio:auto;border-radius:44px;text-align:left;padding-left:30px}
+
+/* Settings */
+.sgrp{margin:0 16px 22px}
+.sgrp h3{margin:0 0 7px 14px;font-size:13px;font-weight:500;text-transform:uppercase;opacity:.55;letter-spacing:.2px}
+.sbox{background:#1c1c1e;border-radius:12px;overflow:hidden}
+.si{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border-bottom:.5px solid rgba(255,255,255,.1);font-size:16px}
+.si:last-child{border-bottom:0}
+.si .gr{flex:1;min-width:0}
+.si small{display:block;font-size:12.5px;opacity:.55;overflow-wrap:anywhere}
+.si .v{opacity:.55;font-size:15px}
+.si.btn{color:var(--blue);cursor:pointer}.si.btn.red{color:#ff453a}
+.walls{display:flex;gap:10px;padding:12px 14px;overflow-x:auto;scrollbar-width:none}
+.walls button{flex:none;width:54px;height:96px;border-radius:12px;border:2px solid transparent;background-size:cover;background-position:center;position:relative}
+.walls button.on{border-color:#fff}
+.walls .up{display:grid;place-items:center;background:#2c2c2e;font-size:26px;color:rgba(255,255,255,.7)}
+.tg{position:relative;width:51px;height:31px;flex:none}
+.tg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.tg span{position:absolute;inset:0;border-radius:16px;background:#39393d;transition:.2s}
+.tg span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tg input:checked+span{background:#30d158}.tg input:checked+span::after{transform:translateX(20px)}
+input[type=range]{accent-color:#fff;width:100%}
+
+/* ----- Lock screen ----- */
+#lockin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:86px;transition:transform .35s var(--ease)}
+#lockin .ld{font-size:20px;font-weight:500;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+#lockin .lt{font-size:92px;font-weight:600;letter-spacing:-3px;line-height:1;margin-top:2px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.lnote{margin-top:auto;margin-bottom:150px;width:calc(100% - 28px);display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.lnote .ic{--is:38px}.lnote b{font-size:14px}.lnote span{font-size:13.5px;opacity:.85;display:block;line-height:1.3}
+.lnote .tm{margin-left:auto;align-self:flex-start;font-size:12px;opacity:.6}
+.lnote.none{visibility:hidden}
+.lhint{position:absolute;left:0;right:0;bottom:48px;text-align:center;font-size:14px;opacity:.6;animation:hint 2.6s ease-in-out infinite}
+@keyframes hint{0%,100%{transform:none}50%{transform:translateY(-5px)}}
+#lock.nudge #lockin{animation:nudge .5s var(--ease)}
+@keyframes nudge{40%{transform:translateY(-34px)}}
+
+/* ----- Control Center ----- */
+.cc-in{position:absolute;left:18px;right:18px;top:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cc-t{aspect-ratio:1;border-radius:22px;background:rgba(255,255,255,.16);display:grid;place-items:center;text-align:center;font-size:11px;font-weight:600;padding:6px;line-height:1.15}
+.cc-t svg{width:26px;height:26px;margin:0 auto 4px}
+.cc-t.wide{grid-column:span 4;aspect-ratio:auto;height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:13px}
+.cc-t.wide input{flex:1}
+.cc-hint{position:absolute;left:0;right:0;bottom:50px;text-align:center;font-size:12.5px;opacity:.55}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+  <i class="pbtn l1"></i><i class="pbtn l2"></i><i class="pbtn l3"></i><i class="pbtn r1" id="sidebtn" title="Lock"></i>
+  <div id="screen">
+    <div id="wall"></div>
+    <div id="home">
+      <button id="done">Done</button>
+      <div id="pagesWrap"><div id="pages"></div></div>
+      <div id="dots"></div>
+      <div id="dock"></div>
+      <div id="ghost"></div>
+    </div>
+    <div id="windows"></div>
+    <div id="switcher"></div>
+    <div id="lock">
+      <div id="lockwall"></div>
+      <div id="lockin">
+        <div class="ld clkd"></div>
+        <div class="lt clk"></div>
+        <div class="lnote none" id="lnote"></div>
+      </div>
+      <div class="lhint">Swipe up to unlock</div>
+    </div>
+    <div id="status"><span class="clk"></span><span class="rt" id="statusR" title="Control Center"></span></div>
+    <div id="island"></div>
+    <div id="cc"></div>
+    <div id="homebar"><i></i></div>
+    <div id="toast"></div>
+    <div id="dim"></div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+
+// A web app that goes to "its own address" ends up on this page, because it borrows the phone's address (see showHtml).
+// In that case don't start a second phone: ask the real one to put the app back.
+const APP_FRAME = 'vus-app-frame';
+if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && location.protocol !== 'about:') {
+  document.documentElement.style.visibility = 'hidden'; parent.postMessage('vus-app-reload', '*'); return;
+}
+
+// ===================== Settings you may want to change =====================
+const VERSION = '1.3 (12.9.2026 7:57 PM)';
+// Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
+const SRC = {
+  cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
+  raw: 'https://raw.githubusercontent.com/Cra-Z-Gaming/VUS/main/apps.json'
+};
+// Sites that refuse to be shown inside another page: they open in a new browser tab.
+const NO_EMBED = ['zoom.us', 'meet.google.com', 'accounts.google.com', 'google.com', 'discord.com', 'github.com', 'youtube.com'];
+// Saved data keys (localStorage)
+const K = { state: 'vusph1', wall: 'vusph1_wall', store: 'vusph1_store', notes: 'vusph1_notes' };
+const PER_FIRST = 16, PER_PAGE = 24;   // icons on page 1 (under the widget) and on later pages
+const CARD = 0.6;                       // size of app cards in the app switcher
+
+// ===================== Small helpers =====================
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const now = () => performance.now();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const qs = new URLSearchParams(location.search);
+if (qs.has('reset')) Object.values(K).forEach(LS.del);
+
+// Saved phone state
+const S = Object.assign({ installed: [], apps: {}, wall: 'aurora', lockOnStart: true, frame: true, bright: 100, ver: {}, upd: {}, lastCheck: 0, dragScroll: true }, LS.get(K.state, {}));
+if (!Array.isArray(S.installed)) S.installed = [];
+if (!S.apps || typeof S.apps !== 'object') S.apps = {};
+if (!S.ver || typeof S.ver !== 'object') S.ver = {};   // app key -> fingerprint of the code it was last loaded with
+if (!S.upd || typeof S.upd !== 'object') S.upd = {};   // app key -> fingerprint of a newer copy on GitHub
+S.installed = S.installed.filter(k => S.apps[k]);
+const save = () => LS.set(K.state, S);
+
+// ===================== Icons (built-in pictures) =====================
+const SVG = {
+  bag: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5"/></svg>',
+  calc: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="5.5" y="3" width="13" height="18" rx="2.5"/><path d="M8.5 7h7"/><circle cx="9" cy="11.5" r=".6" fill="#fff"/><circle cx="12" cy="11.5" r=".6" fill="#fff"/><circle cx="15" cy="11.5" r=".6" fill="#fff"/><circle cx="9" cy="14.5" r=".6" fill="#fff"/><circle cx="12" cy="14.5" r=".6" fill="#fff"/><circle cx="15" cy="14.5" r=".6" fill="#fff"/><circle cx="9" cy="17.5" r=".6" fill="#fff"/><circle cx="12" cy="17.5" r=".6" fill="#fff"/><circle cx="15" cy="17.5" r=".6" fill="#fff"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4.5 3.5"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const BUILTIN = {
+  'b:store':    { name: 'App Store',  svg: SVG.bag,   bg: 'linear-gradient(160deg,#4aa3ff,#1463e6)' },
+  'b:notes':    { name: 'Notes',      svg: SVG.notes, bg: 'linear-gradient(160deg,#ffe066,#f5b301)' },
+  'b:calc':     { name: 'Calculator', svg: SVG.calc,  bg: 'linear-gradient(160deg,#4a4a50,#1c1c1f)' },
+  'b:settings': { name: 'Settings',   svg: SVG.gear,  bg: 'linear-gradient(160deg,#a3a7b0,#5f646d)' }
+};
+const VUS_ICON = { name: 'VUS', icon: 'V', color: 'green' };
+
+// apps.json color names -> icon colours [top, bottom, text]
+const PAL = {
+  white: ['#ffffff', '#d5dae2', '#16181d'], black: ['#3b3b41', '#0c0c0f', '#fff'], gray: ['#a0a5ae', '#5b616b', '#fff'], grey: ['#a0a5ae', '#5b616b', '#fff'],
+  blue: ['#5ba0ff', '#2160e8', '#fff'], green: ['#3cd282', '#0f8f55', '#fff'], orange: ['#ffad5c', '#f2661b', '#fff'], red: ['#ff7575', '#d42424', '#fff'],
+  rose: ['#ff7d9a', '#de1f4e', '#fff'], pink: ['#ff92d2', '#d6286f', '#fff'], violet: ['#ab8dff', '#6a3cef', '#fff'], purple: ['#d08dff', '#8c2bd8', '#fff'],
+  yellow: ['#ffe36b', '#f2b200', '#3a2800'], lime: ['#cbf26d', '#5ea30f', '#1b2a05'], teal: ['#52e0cf', '#0d8f84', '#fff'], cyan: ['#6ae8f9', '#0a8fb0', '#fff'],
+  indigo: ['#8f9dff', '#4135c8', '#fff'], brown: ['#c99c6e', '#7a481d', '#fff'], gold: ['#ffd76a', '#c68a00', '#2e2000']
+};
+const AUTO = ['blue', 'green', 'orange', 'rose', 'violet', 'teal', 'indigo', 'pink'];
+function palette(app) {
+  const c = String(app.color || '').toLowerCase().trim();
+  if (PAL[c]) return PAL[c];
+  if (/^#[0-9a-f]{6}$/.test(c)) { const n = parseInt(c.slice(1), 16), l = ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114); return [c, c, l > 160 ? '#111' : '#fff']; }
+  let h = 0; for (const ch of String(app.name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return PAL[AUTO[h % AUTO.length]];
+}
+function initials(name) { const w = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase(); }
+function iconEl(app) {
+  const d = el('div', 'ic');
+  if (app.svg) { d.innerHTML = app.svg; d.style.background = app.bg; return d; } // built-in only (trusted)
+  const [a, b, fg] = palette(app);
+  d.style.background = `linear-gradient(160deg,${a},${b})`; d.style.color = fg;
+  const t = String(app.icon || '').trim();
+  if (/^https?:\/\/\S+$/i.test(t)) {
+    const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.draggable = false;
+    i.onerror = () => { i.remove(); d.append(txt(initials(app.name))); };
+    i.src = t; d.append(i); return d;
+  }
+  d.append(txt(t || initials(app.name)));
+  return d;
+  function txt(s) {
+    const sp = el('span', '', s), n = [...s].length, emoji = /\p{Extended_Pictographic}/u.test(s);
+    sp.style.setProperty('--f', emoji ? (n <= 2 ? .5 : .32) : n <= 2 ? .36 : n === 3 ? .3 : n === 4 ? .25 : n === 5 ? .2 : .16);
+    return sp;
+  }
+}
+
+// ===================== App list helpers =====================
+function normApp(a) {
+  if (!a || typeof a !== 'object') return null;
+  const name = String(a.name || '').trim(), url = String(a.url || '').trim();
+  if (!name || !/^https?:\/\/[^\s]+$/i.test(url)) return null;   // blank rows in apps.json are skipped
+  const o = { name, url, desc: String(a.desc || '').trim(), icon: String(a.icon || '').trim(), color: String(a.color || '').trim() };
+  if (a.cdn === false) o.cdn = false;
+  return o;
+}
+const keyOf = a => a.name + '|' + a.url;   // same identity as VUS-OS (name|url)
+function appOf(k) { return BUILTIN[k] || S.apps[k] || STORE.apps.find(a => keyOf(a) === k) || null; }
+
+// GitHub link -> parts, so a repo file can be fetched from jsDelivr (correct file types) or GitHub.
+function repoParts(u) {
+  try {
+    const x = new URL(u), p = x.pathname.split('/').filter(Boolean);
+    if (x.hostname === 'raw.githubusercontent.com' && p.length >= 4) {
+      let rest = p.slice(2), branch;
+      if (rest[0] === 'refs' && (rest[1] === 'heads' || rest[1] === 'tags') && rest.length >= 4) { branch = rest[2]; rest = rest.slice(3); }
+      else { branch = rest[0]; rest = rest.slice(1); }
+      return { owner: p[0], repo: p[1], branch, path: rest.join('/') };
+    }
+    if (x.hostname === 'cdn.jsdelivr.net' && p[0] === 'gh' && p.length >= 4) {
+      const [repo, branch = 'main'] = p[2].split('@');
+      return { owner: p[1], repo, branch, path: p.slice(3).join('/') };
+    }
+  } catch (e) {}
+  return null;
+}
+const cdnUrl = r => `https://cdn.jsdelivr.net/gh/${r.owner}/${r.repo}@${r.branch}/${r.path}`;
+const rawUrl = r => `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${r.branch}/${r.path}`;
+const dirOf = u => u.slice(0, u.lastIndexOf('/') + 1);
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function kindOf(app) {
+  if (repoParts(app.url)) return 'repo';
+  // an https page isn't allowed to show an http one inside it, so those get their own tab
+  if (location.protocol === 'https:' && /^http:/i.test(app.url)) return 'tab';
+  const h = hostOf(app.url);
+  return NO_EMBED.some(d => h === d || h.endsWith('.' + d)) ? 'tab' : 'site';
+}
+async function getText(url, ms = 12000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal, cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); }
+  finally { clearTimeout(t); }
+}
+
+// ===================== Screen size, frame and scale =====================
+const phone = $('#phone'), scr = $('#screen');
+let SC = 1, W = 390, H = 844;
+function layout() {
+  const frameless = !S.frame || innerWidth <= 520 || innerHeight <= 520;
+  document.body.classList.toggle('frameless', frameless);
+  SC = frameless ? 1 : Math.min(1, (innerHeight - 24) / 872, (innerWidth - 24) / 418);
+  phone.style.setProperty('--sc', SC);
+  W = scr.clientWidth; H = scr.clientHeight;
+  setPage(page, false);
+  if (mode === 'sw') layoutSw(false);
+}
+function pt(e) { const r = scr.getBoundingClientRect(); return { x: (e.clientX - r.left) / SC, y: (e.clientY - r.top) / SC }; }
+function rectIn(elm) { const r = elm.getBoundingClientRect(), s = scr.getBoundingClientRect(); return { x: (r.left - s.left) / SC, y: (r.top - s.top) / SC, w: r.width / SC, h: r.height / SC }; }
+// keeps a few recent pointer positions to work out swipe speed (px per ms)
+function tracker() { const h = []; return { add(p) { h.push({ x: p.x, y: p.y, t: now() }); if (h.length > 12) h.shift(); }, v() { const l = h[h.length - 1]; if (!l || now() - l.t > 80) return { x: 0, y: 0 }; let f = h[0]; for (const q of h) if (l.t - q.t <= 90) { f = q; break; } const dt = Math.max(1, l.t - f.t); return { x: (l.x - f.x) / dt, y: (l.y - f.y) / dt }; } }; }
+
+// Gesture guard: a swipe must always finish, even if the browser loses the pointer (the cursor left the window, an app
+// frame swallowed the mouse-up, the tab lost focus). Each swipe registers its "end" function with gStart. If the browser
+// never reports the release, the listeners and the timer below end the swipe from the last position they saw.
+let gEnder = null, gLast = 0, navT = 0;
+function gStart(fn) { gEnder = fn; gLast = now(); document.body.classList.add('drag'); }   // 'drag' = grabbing cursor, app frames ignore the mouse
+function gMove() { gLast = now(); }
+function gDone() { gEnder = null; gLast = now(); document.body.classList.remove('drag'); }
+function gForce(e) { const f = gEnder; if (f) f(e && e.clientX != null ? e : null); }
+addEventListener('pointerup', () => { upT = now(); }, true);   // first: lets the code that ends a swipe tell it was a release (see ghost clicks below)
+addEventListener('pointerup', gForce, true); addEventListener('pointercancel', gForce, true);
+addEventListener('blur', () => gForce(null));
+
+// Ghost clicks: after a tap that opens or closes something (an app icon, a switcher card) a touch screen still sends its
+// "click" to whatever is under the finger by then, which is the app that just opened (it opened the App Store's details
+// sheet by itself). That one click is swallowed, and app frames ignore the pointer until the next touch.
+let upT = -1e9, ghostT = 0, inClick = false;
+const ghostOff = () => { ghostT = 0; document.body.classList.remove('ghost'); };
+addEventListener('pointerdown', ghostOff, true);
+addEventListener('click', e => {
+  if (ghostT && e.isTrusted && now() < ghostT) { ghostOff(); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; }
+  inClick = true; setTimeout(() => { inClick = false; }, 0);
+}, true);
+function armGhost() {   // called when the screen changes; only counts when it was a finger / mouse release that did it
+  if (inClick || now() - upT > 60) return;
+  ghostT = now() + 450; document.body.classList.add('ghost');
+  setTimeout(() => { if (now() >= ghostT) ghostOff(); }, 470);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) gForce(null); });
+setInterval(() => {
+  if (gEnder) { if (now() - gLast > 4000) gForce(null); return; }   // finger "stuck" on the bar: finish the swipe where it is
+  if (now() - Math.max(gLast, navT) < 900) return;
+  // nothing is being dragged or animated: put anything left half-way back where it belongs
+  if (mode === 'app' && cur) { const r = running.get(cur); if (r && (r.el.style.transform || r.el.style.opacity || r.el.style.borderRadius)) showApp(r); }
+  else if (mode === 'sw') { let bad = false; for (const r of running.values()) if (r.dy) { r.dy = 0; bad = true; } if (bad) layoutSw(true); }
+  else if (mode === 'home') for (const r of running.values()) if (r.el.classList.contains('on')) { r.el.classList.remove('on'); r.el.style.cssText = ''; }
+}, 500);
+
+// ===================== Mouse drag scrolling =====================
+// A finger scrolls lists by itself (the browser does it). A mouse only had the wheel, so a mouse drag now scrolls too, with a
+// little momentum after letting go. It works in the phone's own lists and inside apps (frames from the same origin), and is
+// switched off in Settings ("Mouse drag scrolls"). An app that handles the drag itself (it cancels the mouse-down) keeps it;
+// form fields, canvases and videos are never taken over; the scroll bar of an app still works.
+const dsSeen = new WeakSet(), dsEnders = new Set(); let dsFling = 0, dsFlinging = false;
+addEventListener('pointerup', () => dsEnders.forEach(f => f()), true);
+function dragScroll(w, own) {
+  let doc; try { doc = w && w.document; if (!doc || !doc.documentElement || dsSeen.has(doc)) return; } catch (e) { return; }
+  dsSeen.add(doc);
+  const FIELD = 'input,textarea,select,option,canvas,video,audio,object,embed,[contenteditable],[data-nodrag]';
+  let g = null, hold = false, stopTap = false;
+  const gcs = n => w.getComputedStyle(n);
+  function scrollerFor(t, ax, dir) {   // nearest ancestor that can still scroll this way
+    for (let n = t; n && n.nodeType === 1; n = n.parentElement) {
+      if (own && !n.matches('.scroll,.walls')) continue;
+      const root = !own && (n === doc.documentElement || n === doc.body);
+      let ov;
+      if (root) { const h = gcs(doc.documentElement), b = gcs(doc.body); ov = ax === 'y' ? h.overflowY : h.overflowX; if (ov === 'visible') ov = ax === 'y' ? b.overflowY : b.overflowX; if (ov === 'visible') ov = 'auto'; }
+      else { const c = gcs(n); ov = ax === 'y' ? c.overflowY : c.overflowX; }
+      if (!/auto|scroll|overlay/.test(ov)) continue;
+      const el = root ? (doc.scrollingElement || doc.documentElement) : n;
+      const max = ax === 'y' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+      if (max < 2) continue;
+      const pos = ax === 'y' ? el.scrollTop : el.scrollLeft;
+      if (dir > 0 ? pos < max - 1 : pos > 0) return el;
+    }
+    return null;
+  }
+  const onBar = (t, e) => {   // pressing a real scroll bar: leave it alone
+    if (t === doc.documentElement || t === doc.body) { const r = doc.documentElement; return e.clientX >= r.clientWidth || e.clientY >= r.clientHeight; }
+    const sw = t.offsetWidth - t.clientWidth, sh = t.offsetHeight - t.clientHeight;
+    if (sw < 3 && sh < 3) return false;
+    const r = t.getBoundingClientRect();
+    return (sw >= 3 && e.clientX > r.right - sw - 1) || (sh >= 3 && e.clientY > r.bottom - sh - 1);
+  };
+  const setPos = (el, ax, v) => { try { el.scrollTo(ax === 'y' ? { top: v, behavior: 'instant' } : { left: v, behavior: 'instant' }); } catch (e) { if (ax === 'y') el.scrollTop = v; else el.scrollLeft = v; } };
+  const getPos = (el, ax) => ax === 'y' ? el.scrollTop : el.scrollLeft;
+  function finish() {
+    const s = g; g = null; if (!s || !s.on) return;
+    try { s.st.remove(); } catch (e) {}
+    try { s.t.releasePointerCapture(s.id); } catch (e) {}
+    hold = true; setTimeout(() => { hold = false; }, 80);   // the click that ends a drag is not a tap
+    let v = now() - s.lt < 90 && s.v ? s.v : 0;               // speed along the scroll direction, px per ms
+    if (Math.abs(v) < .1) return;
+    let last = now(); dsFlinging = true;
+    const step = () => {
+      const t = now(), dt = Math.min(48, t - last); last = t;
+      v *= Math.pow(.996, dt);
+      const before = getPos(s.el, s.ax); setPos(s.el, s.ax, before + v * dt);
+      if (Math.abs(v) < .03 || Math.abs(getPos(s.el, s.ax) - before) < .2) { dsFlinging = false; return; }
+      dsFling = requestAnimationFrame(step);
+    };
+    dsFling = requestAnimationFrame(step);
+  }
+  dsEnders.add(finish);
+  w.addEventListener('pointerdown', e => {
+    if (dsFlinging) { cancelAnimationFrame(dsFling); dsFlinging = false; stopTap = true; setTimeout(() => { stopTap = false; }, 400); }   // touching a coasting list stops it
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !e.isPrimary || !S.dragScroll || g) return;
+    const t = e.target; if (!t || t.nodeType !== 1 || t.closest(FIELD) || onBar(t, e)) return;
+    if (own && !t.closest('.scroll,.walls')) return;
+    g = { id: e.pointerId, ev: e, md: null, t, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, lt: now(), v: 0, on: false };
+  }, true);
+  w.addEventListener('mousedown', e => { if (g) g.md = e; });   // bubbling: runs after the app's own handlers
+  w.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    if (!e.buttons) { finish(); return; }
+    const t = now(), mx = e.clientX, my = e.clientY;
+    if (!g.on) {
+      if (g.ev.defaultPrevented || (g.md && g.md.defaultPrevented)) { g = null; return; }   // the app wants this drag
+      const dx = mx - g.x, dy = my - g.y;
+      if (Math.hypot(dx, dy) < 7) return;
+      const ax = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x', el = scrollerFor(g.t, ax, ax === 'y' ? -dy : -dx);
+      if (!el) { g = null; return; }
+      g.on = true; g.el = el; g.ax = ax;
+      try { g.t.setPointerCapture(e.pointerId); } catch (err) {}
+      try { w.getSelection().removeAllRanges(); } catch (err) {}
+      g.st = doc.createElement('style'); g.st.textContent = '*{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}';
+      (doc.head || doc.documentElement).append(g.st);
+    }
+    const k = own ? 1 / SC : 1, dt = Math.max(1, t - g.lt), d = (g.ax === 'y' ? g.ly - my : g.lx - mx) * k;
+    setPos(g.el, g.ax, getPos(g.el, g.ax) + d);
+    g.v = g.v * .6 + (d / dt) * .4; g.lx = mx; g.ly = my; g.lt = t;
+  }, true);
+  w.addEventListener('pointerup', finish, true); w.addEventListener('pointercancel', finish, true); w.addEventListener('blur', finish);
+  w.addEventListener('click', e => { if ((hold || stopTap) && e.isTrusted) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
+  w.addEventListener('dragstart', e => { if (g) e.preventDefault(); }, true);
+  w.addEventListener('selectstart', e => { if (g) e.preventDefault(); }, true);
+}
+dragScroll(window, true);
+
+// ===================== Wallpapers =====================
+const WALLS = {
+  aurora: 'radial-gradient(55% 42% at 14% 12%,#1fa457 0%,transparent 72%),radial-gradient(52% 44% at 96% 36%,#5157d6 0%,transparent 72%),radial-gradient(62% 40% at 34% 100%,#0aa3b8 0%,transparent 72%),#0b0f1e',
+  sunset: 'radial-gradient(70% 50% at 20% 15%,#ff7a59 0%,transparent 70%),radial-gradient(60% 50% at 90% 55%,#c2306b 0%,transparent 70%),radial-gradient(70% 45% at 30% 100%,#6b2fc9 0%,transparent 72%),#1a0b1e',
+  ocean: 'radial-gradient(70% 50% at 80% 10%,#38bdf8 0%,transparent 70%),radial-gradient(60% 50% at 10% 60%,#1d4ed8 0%,transparent 70%),radial-gradient(60% 40% at 70% 100%,#0f766e 0%,transparent 72%),#04101f',
+  grape: 'radial-gradient(60% 45% at 20% 20%,#a855f7 0%,transparent 70%),radial-gradient(60% 50% at 90% 70%,#ec4899 0%,transparent 70%),#140a24',
+  mint: 'radial-gradient(60% 45% at 80% 15%,#34d399 0%,transparent 70%),radial-gradient(60% 50% at 10% 80%,#22d3ee 0%,transparent 70%),#06171a',
+  graphite: 'radial-gradient(70% 50% at 50% 0%,#4b5563 0%,transparent 70%),linear-gradient(180deg,#1f2229,#0b0c0f)'
+};
+let customImg = LS.get(K.wall, null);
+function applyWall() {
+  const v = (S.wall === 'custom' && customImg) ? `center/cover no-repeat url("${customImg}")` : (WALLS[S.wall] || WALLS.aurora);
+  $('#wall').style.background = v; $('#lockwall').style.background = v;   // lock screen has its own copy, so the home screen never shows through it
+}
+function applyBright() { $('#dim').style.opacity = String((100 - clamp(S.bright, 20, 100)) / 100 * .85); }
+
+// ===================== Clock and status bar =====================
+const BAT = { level: 1 };
+function drawStatus() {
+  const w = Math.round(BAT.level * 19);
+  $('#statusR').innerHTML = '<svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>' +
+    '<svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.6 8.6 0 0 1 6-2.4zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.7 6.7 0 0 0 8 4a6.7 6.7 0 0 0-4.7 1.8l1.3 1.4C5.5 6.4 6.7 5.9 8 5.9zm0 3.7c.5 0 .9.2 1.2.5L8 11.6 6.8 10.1c.3-.3.7-.5 1.2-.5z"/></svg>' +
+    `<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="#fff" stroke-opacity=".45"/><rect x="2" y="2" width="${w}" height="9" rx="2.2" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2z" fill="#fff" fill-opacity=".5"/></svg>`;
+}
+try { navigator.getBattery && navigator.getBattery().then(b => { const u = () => { BAT.level = b.level; drawStatus(); }; u(); b.addEventListener('levelchange', u); }).catch(() => {}); } catch (e) {}
+function tick() {
+  const d = new Date();
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+  const ds = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  $$('.clk').forEach(e => { if (e.textContent !== t) e.textContent = t; });
+  $$('.clkd').forEach(e => { if (e.textContent !== ds) e.textContent = ds; });
+}
+
+// ===================== State =====================
+let mode = 'home', cur = null, locked = false, page = 0, edit = false;
+const running = new Map();   // key -> { key, app, el, t, blob }
+const recents = () => [...running.values()].sort((a, b) => b.t - a.t);
+function setBody() {
+  navT = now(); armGhost();
+  const b = document.body.classList;
+  b.toggle('m-home', mode === 'home'); b.toggle('m-app', mode === 'app'); b.toggle('m-sw', mode === 'sw');
+  b.toggle('locked', locked); b.toggle('edit', edit);
+}
+
+// ===================== Toast (banner at the top) =====================
+let toastT;
+function toast(app, title, sub) {
+  const t = $('#toast'); t.textContent = '';
+  if (app) t.append(iconEl(app));
+  const d = el('div'); d.append(el('b', '', title)); if (sub) d.append(el('span', 's', sub)); t.append(d);
+  t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+// ===================== Lock screen =====================
+const lockEl = $('#lock');
+function drawLockNote() {
+  const n = $('#lnote'); n.textContent = '';
+  if (!STORE.message) { n.classList.add('none'); return; }
+  n.classList.remove('none');
+  const d = el('div'); d.append(el('b', '', 'VUS'), el('span', '', STORE.message));
+  n.append(iconEl(VUS_ICON), d, el('div', 'tm', 'now'));
+}
+function unlock() {
+  if (!locked) return;
+  locked = false; setBody();
+  lockEl.style.transition = ''; lockEl.style.transform = 'translateY(-100%)';
+  setTimeout(() => { if (!locked) lockEl.classList.add('gone'); }, 430);
+}
+function lockPhone() {
+  closeCC(); if (edit) setEdit(false);
+  locked = true; setBody();
+  lockEl.classList.remove('gone'); lockEl.style.transition = 'none'; lockEl.style.transform = 'none';
+  $('#lockin').style.transform = '';
+}
+(function lockGesture() {
+  let g = null;
+  lockEl.addEventListener('pointerdown', e => {
+    if (!locked || e.button > 0 || !e.isPrimary) return;
+    const p = pt(e); g = { y: p.y, tr: tracker(), moved: false }; g.tr.add(p);
+    lockEl.setPointerCapture(e.pointerId); lockEl.style.transition = 'none';
+  });
+  lockEl.addEventListener('pointermove', e => {
+    if (!g) return; const p = pt(e); g.tr.add(p);
+    const dy = Math.min(0, p.y - g.y); if (dy < -6) g.moved = true;
+    lockEl.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (!g) return; const s = g; g = null;
+    const tr = (lockEl.style.transform.match(/-?[\d.]+/) || [0])[0] * 1, v = s.tr.v().y;
+    lockEl.style.transition = '';
+    if (tr < -H * .22 || (v < -.5 && tr < -40)) unlock();
+    else { lockEl.style.transform = 'none'; if (!s.moved) { lockEl.classList.remove('nudge'); void lockEl.offsetWidth; lockEl.classList.add('nudge'); } }
+  };
+  lockEl.addEventListener('pointerup', end); lockEl.addEventListener('pointercancel', end); lockEl.addEventListener('lostpointercapture', end);
+})();
+
+// ===================== Home screen =====================
+const pagesEl = $('#pages'), homeEl = $('#home');
+function pageList() {
+  const k = S.installed, out = [k.slice(0, PER_FIRST)];
+  for (let i = PER_FIRST; i < k.length; i += PER_PAGE) out.push(k.slice(i, i + PER_PAGE));
+  return out;
+}
+let extraPage = false;   // an empty page shown while dragging an icon past the last page
+function hicon(k, app, user) {
+  const b = el('button', 'hicon'); b.dataset.k = k; if (user) b.dataset.user = '1';
+  b.setAttribute('aria-label', app.name);
+  const del = el('span', 'del', '−'); del.setAttribute('aria-label', 'Remove ' + app.name);
+  b.append(del, iconEl(app), el('span', 'lb', app.name));
+  return b;
+}
+function renderHome() {
+  const pages = pageList(); if (extraPage) pages.push([]);
+  pagesEl.textContent = '';
+  pages.forEach((keys, i) => {
+    const pg = el('div', 'page');
+    if (i === 0) {
+      const w = el('div', 'widget');
+      const m = el('div', 'wm'); m.append(document.createTextNode(STORE.message || 'VUS Phone')); if (STORE.updated) m.append(el('small', '', 'Updated ' + STORE.updated));
+      w.append(el('div', 'wd clkd'), el('div', 'wt clk'), m);
+      pg.append(w);
+    }
+    const g = el('div', 'grid');
+    keys.forEach(k => { const a = S.apps[k]; if (a) g.append(hicon(k, a, true)); });
+    pg.append(g);
+    if (i === 0 && !S.installed.length) pg.append(el('div', 'hint', 'Open the App Store to get apps'));
+    pagesEl.append(pg);
+  });
+  const dk = $('#dock'); if (!dk.children.length) for (const k in BUILTIN) dk.append(hicon(k, BUILTIN[k], false));
+  page = clamp(page, 0, pages.length - 1);
+  drawDots(pages.length); setPage(page, false); tick();
+}
+function drawDots(n) { const d = $('#dots'); d.textContent = ''; if (n < 2) return; for (let i = 0; i < n; i++) d.append(el('i', i === page ? 'on' : '')); }
+function pageCount() { return pageList().length + (extraPage ? 1 : 0); }
+function setPage(i, anim = true) {
+  page = clamp(i, 0, pageCount() - 1);
+  pagesEl.style.transition = anim ? '' : 'none';
+  pagesEl.style.transform = `translateX(${-page * W}px)`;
+  $$('#dots i').forEach((d, j) => d.classList.toggle('on', j === page));
+}
+function setEdit(on) { edit = on; setBody(); if (!on) { extraPage = false; renderHome(); } }
+$('#done').addEventListener('click', () => setEdit(false));
+
+function install(app) {
+  const k = keyOf(app);
+  S.apps[k] = app; if (!S.installed.includes(k)) S.installed.push(k);
+  save(); renderHome(); renderStore();
+  toast(app, app.name, 'Added to Home Screen');
+}
+function uninstall(k) {
+  const a = S.apps[k];
+  if (running.has(k)) closeApp(k, true);
+  S.installed = S.installed.filter(x => x !== k); delete S.apps[k]; delete S.ver[k]; delete S.upd[k];
+  save(); renderHome(); renderStore(); drawBadge();
+  if (a) toast(a, a.name, 'Removed from Home Screen');
+}
+
+// Home gestures: tap opens, swipe left/right changes page, hold = edit mode, then drag to move icons
+(function homeGestures() {
+  let g = null;
+  homeEl.addEventListener('pointerdown', e => {
+    if (mode !== 'home' || locked || e.button > 0 || !e.isPrimary || e.target.closest('#done')) return;
+    const p = pt(e), ic = e.target.closest('.hicon');
+    g = { sx: p.x, sy: p.y, ic, del: !!e.target.closest('.del'), moved: false, axis: null, drag: null, tr: tracker(), flipT: null, lastOver: null };
+    g.tr.add(p);
+    if (ic) g.lp = setTimeout(() => longPress(), 480);
+    homeEl.setPointerCapture(e.pointerId);
+  });
+  function longPress() {
+    if (!g || g.moved) return;
+    if (!edit) setEdit(true);
+    if (g.ic && g.ic.dataset.user) startDrag(g.ic);
+  }
+  function startDrag(ic) {
+    const k = ic.dataset.k, gh = $('#ghost'); gh.textContent = '';
+    gh.append(iconEl(S.apps[k])); gh.style.display = 'block';
+    g.drag = { k }; ic.classList.add('lift'); moveGhost(g.sx, g.sy);
+  }
+  function moveGhost(x, y) { $('#ghost').style.transform = `translate(${x - 30}px,${y - 30}px)`; }
+  homeEl.addEventListener('pointermove', e => {
+    if (!g) return; const p = pt(e); g.tr.add(p);
+    const dx = p.x - g.sx, dy = p.y - g.sy;
+    if (!g.moved && Math.hypot(dx, dy) > 8) { g.moved = true; clearTimeout(g.lp); if (!g.drag) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+    if (g.drag) { moveGhost(p.x, p.y); dragOver(e, p); return; }
+    if (g.axis === 'x') {
+      const n = pageCount(); let off = dx;
+      if ((page === 0 && dx > 0) || (page === n - 1 && dx < 0)) off = dx / 3;
+      pagesEl.style.transition = 'none'; pagesEl.style.transform = `translateX(${-page * W + off}px)`;
+    }
+  });
+  function dragOver(e, p) {
+    const gh = $('#ghost'); gh.style.visibility = 'hidden';
+    const under = document.elementFromPoint(e.clientX, e.clientY); gh.style.visibility = '';
+    const t = under && under.closest('.hicon[data-user]');
+    if (t && t.dataset.k !== g.drag.k && t.dataset.k !== g.lastOver) {
+      g.lastOver = t.dataset.k;
+      const arr = S.installed.filter(x => x !== g.drag.k); arr.splice(S.installed.indexOf(t.dataset.k), 0, g.drag.k);
+      S.installed = arr; renderHome(); liftAgain();
+    } else if (!t) g.lastOver = null;
+    // hold near the left/right edge to move to another page
+    const edgeL = p.x < 26, edgeR = p.x > W - 26;
+    if ((edgeL || edgeR) && !g.flipT) g.flipT = setTimeout(() => {
+      g && (g.flipT = null);
+      if (!g || !g.drag) return;
+      if (edgeR && page === pageCount() - 1) { extraPage = true; renderHome(); liftAgain(); }
+      setPage(page + (edgeR ? 1 : -1));
+    }, 650);
+    if (!edgeL && !edgeR && g.flipT) { clearTimeout(g.flipT); g.flipT = null; }
+  }
+  function liftAgain() { const i = $(`.hicon[data-k="${CSS.escape(g.drag.k)}"]`, pagesEl); i && i.classList.add('lift'); }
+  function end(e) {
+    if (!g) return; const s = g; g = null; clearTimeout(s.lp); clearTimeout(s.flipT);
+    if (s.drag) {
+      $('#ghost').style.display = 'none';
+      // dropped on an empty spot of a later page: put it at the end of that page
+      const pages = pageList(), onPage = pages.findIndex(pg => pg.includes(s.drag.k));
+      if (onPage !== page) {
+        const arr = S.installed.filter(x => x !== s.drag.k);
+        const start = page === 0 ? 0 : PER_FIRST + (page - 1) * PER_PAGE;
+        const len = (pages[page] || []).length;
+        arr.splice(Math.min(arr.length, start + len), 0, s.drag.k); S.installed = arr;
+      }
+      extraPage = false; save(); renderHome(); return;
+    }
+    if (s.axis === 'x') {
+      const dx = (e && e.type !== 'lostpointercapture') ? pt(e).x - s.sx : 0, v = s.tr.v().x;
+      let np = page; if (dx < -W * .2 || v < -.45) np++; else if (dx > W * .2 || v > .45) np--;
+      setPage(np); return;
+    }
+    if (s.moved) return;
+    if (edit) {
+      if (s.ic && s.del && s.ic.dataset.user) uninstall(s.ic.dataset.k);
+      else if (!s.ic) setEdit(false);
+      return;
+    }
+    if (s.ic) openApp(s.ic.dataset.k, s.ic.querySelector('.ic'));
+  }
+  homeEl.addEventListener('pointerup', end); homeEl.addEventListener('pointercancel', () => end(null));
+  homeEl.addEventListener('lostpointercapture', e => { if (g) end(e); });
+  // keyboard (Enter/Space on a focused icon)
+  homeEl.addEventListener('click', e => {
+    if (e.detail !== 0) return; const ic = e.target.closest('.hicon'); if (!ic) return;
+    if (edit) { if (ic.dataset.user) uninstall(ic.dataset.k); } else openApp(ic.dataset.k, ic.querySelector('.ic'));
+  });
+  let wheelT = 0;
+  homeEl.addEventListener('wheel', e => {
+    if (mode !== 'home' || Math.abs(e.deltaX) < 25 && Math.abs(e.deltaY) < 40) return;
+    if (now() - wheelT < 450) return; wheelT = now();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; setPage(page + (d > 0 ? 1 : -1));
+  }, { passive: true });
+})();
+
+// ===================== App windows =====================
+const winsEl = $('#windows');
+function openApp(k, fromEl) {
+  if (locked) return; closeCC();
+  let r = running.get(k);
+  if (!r) {
+    const app = appOf(k); if (!app) return;
+    if (!BUILTIN[k] && kindOf(app) === 'tab') { openTab(app.url); toast(app, app.name, 'Opened in a new tab'); return; }
+    r = { key: k, app, el: el('div', 'win'), t: 0 };
+    r.el.dataset.k = k; winsEl.append(r.el); running.set(k, r);
+    if (BUILTIN[k]) NATIVE[k](r); else startWeb(r);
+  }
+  showApp(r, fromEl ? rectIn(fromEl) : null);
+}
+function openTab(url) { const w = window.open(url, '_blank'); if (!w) toast(VUS_ICON, 'Pop-up blocked', 'Allow pop-ups to open this app'); else try { w.opener = null; } catch (e) {} }
+function showApp(r, from) {
+  if (edit) setEdit(false);
+  const prev = mode; mode = 'app'; cur = r.key; r.t = Date.now();
+  $$('.swl', swEl).forEach(x => x.remove());
+  for (const o of running.values()) { o.dy = 0; if (o !== r) { o.el.classList.remove('on'); o.el.style.cssText = ''; } }
+  const e = r.el; e.style.zIndex = 5; e.classList.add('on');
+  if (from && prev === 'home') {
+    e.style.transition = 'none'; e.style.opacity = '.2';
+    e.style.transform = `translate(${from.x}px,${from.y}px) scale(${from.w / W},${from.h / H})`; e.style.borderRadius = '120px';
+    void e.offsetWidth; e.style.transition = '';
+  }
+  e.style.transform = ''; e.style.opacity = ''; e.style.borderRadius = '';
+  setBody();
+  if (r.onShow) r.onShow();
+  if (r.focus) setTimeout(r.focus, 350);
+}
+function goHome() {
+  closeCC();
+  if (mode === 'app' && cur) {
+    const r = running.get(cur);
+    if (r) {
+      const ic = $(`#home .hicon[data-k="${CSS.escape(cur)}"] .ic`);
+      let to = ic ? rectIn(ic) : null;
+      if (!to || to.x < -10 || to.x > W) to = { x: W / 2 - 30, y: H / 2 - 30, w: 60, h: 60 };
+      const e = r.el; e.style.transition = '';
+      e.style.transform = `translate(${to.x}px,${to.y}px) scale(${to.w / W},${to.h / H})`; e.style.opacity = '0'; e.style.borderRadius = '120px';
+      setTimeout(() => { if (cur !== r.key || mode !== 'app') { e.classList.remove('on'); e.style.cssText = ''; } }, 380);
+    }
+  } else if (mode === 'sw') {
+    for (const o of running.values()) { o.dy = 0; o.el.classList.remove('on'); o.el.style.cssText = ''; }
+    $$('.swl', swEl).forEach(x => x.remove());
+  }
+  mode = 'home'; cur = null; setBody();
+}
+function closeApp(k, quiet) {
+  const r = running.get(k); if (!r) return;
+  running.delete(k);
+  if (r.blob) setTimeout(() => URL.revokeObjectURL(r.blob), 1000);
+  if (!quiet && mode === 'sw') {
+    r.el.style.transition = ''; r.el.style.transform += ` translateY(${-H * 1.4}px)`; r.el.style.opacity = '0';
+    setTimeout(() => r.el.remove(), 350);
+  } else r.el.remove();
+  if (cur === k) { cur = null; if (mode === 'app') { mode = 'home'; setBody(); } }
+  if (mode === 'sw') { if (!running.size) goHome(); else layoutSw(true); }
+}
+
+// Web apps: GitHub files are downloaded from jsDelivr (GitHub as backup) and written into the app's frame,
+// with a <base> so the app's own pictures, scripts and pages load from jsDelivr with the right file types.
+function loadingPanel(r) {
+  const L = el('div', 'wload'), inn = el('div', 'in');
+  inn.append(iconEl(r.app), el('div', 'spin')); L.append(inn); r.el.append(L); return L;
+}
+function startWeb(r) {
+  r.el.classList.add('web');
+  const ifr = el('iframe', 'wf');
+  ifr.name = APP_FRAME;
+  ifr.setAttribute('allow', 'autoplay; fullscreen; clipboard-read; clipboard-write; camera; microphone; geolocation; gamepad; display-capture');
+  ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock allow-presentation');
+  ifr.setAttribute('allowfullscreen', '');
+  ifr.title = r.app.name;
+  r.el.append(ifr); r.ifr = ifr;
+  ifr.addEventListener('load', () => dragScroll(ifr.contentWindow));   // mouse drag scrolls the app (after every page it opens)
+  const L = loadingPanel(r);
+  const done = () => L.classList.add('done');
+  if (kindOf(r.app) === 'site') {
+    ifr.addEventListener('load', done, { once: true }); ifr.src = r.app.url;
+    setTimeout(done, 6000);
+    const o = el('button', 'wout', 'Not loading? Open in a new tab ↗'); o.onclick = () => openTab(r.app.url); r.el.append(o);
+    setTimeout(() => o.classList.add('show'), 2500); setTimeout(() => o.classList.remove('show'), 9000);
+    return;
+  }
+  loadRepo(r, L, done);
+}
+async function loadRepo(r, L, done) {
+  const p = repoParts(r.app.url), cdn = cdnUrl(p), raw = rawUrl(p);
+  // after an UPDATE the newest GitHub copy is used until jsDelivr has caught up (see checkUpdates)
+  const order = (r.app.cdn === false || (S.ver[r.key] && S.ver[r.key].pin)) ? [raw, cdn] : [cdn, raw];
+  let html = null, cdnOk = false;
+  for (const u of order) { try { html = await getText(u); cdnOk = u === cdn || cdnOk; break; } catch (e) {} }
+  if (!running.has(r.key)) return;
+  if (html == null) { failed(); return; }
+  noteVersion(r.key, html);
+  const base = dirOf(cdnOk || r.app.cdn !== false ? cdn : raw);
+  showHtml(r, prepHtml(html, base), done);
+  function failed() {
+    const inn = L.querySelector('.in'); inn.textContent = '';
+    const retry = el('button', 'pill blue', 'Try again');
+    retry.onclick = () => { inn.textContent = ''; inn.append(iconEl(r.app), el('div', 'spin')); loadRepo(r, L, done); };
+    inn.append(iconEl(r.app), el('div', 'err', `Couldn't download ${r.app.name}. Check the internet connection, then try again.`), retry);
+  }
+}
+// Puts a downloaded app into its frame (not on a temporary blob: address, where it couldn't save when the phone was
+// opened from a file). On http / https it is written in, so the app sees the phone's own address: normal referrer,
+// right https / wss choice. From a file it goes in as srcdoc, because a written page can't reload itself there.
+function showHtml(r, html, done) {
+  const ifr = r.ifr;
+  if (r.blob) URL.revokeObjectURL(r.blob);
+  r.blob = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  // some apps re-read or re-open "their own address": give them their own file, not the phone
+  const ownFile = w => {
+    const own = u => String(u).split('#')[0] === w.location.href.split('#')[0];
+    const get = w.fetch.bind(w), open = w.open.bind(w);
+    w.fetch = (u, o) => get(own(u) ? r.blob : u, o);
+    w.open = (u, ...rest) => open(own(u) ? r.blob : u, ...rest);
+  };
+  setTimeout(done, 8000);
+  if (location.protocol === 'file:') {
+    ifr.addEventListener('load', done);
+    ifr.vusOwnFile = ownFile;   // called by the line added below, before the app's own scripts run
+    ifr.srcdoc = prepHtml(html, null, '<script>try{frameElement.vusOwnFile(window)}catch(e){}<\/script>');
+    return;
+  }
+  const w = ifr.contentWindow, d = w.document;
+  d.open();
+  w.vusApp = true;
+  ownFile(w);
+  w.addEventListener('load', done, { once: true });
+  d.write(html);
+  d.close();
+  dragScroll(w);
+  // an app that reloads itself comes back as an empty page: write it in again
+  ifr.onload = () => { let empty = false; try { const n = ifr.contentWindow; empty = n.location.href === 'about:blank' && !n.vusApp; } catch (e) {} if (empty) restartWeb(r); };
+}
+function restartWeb(r) { r.el.textContent = ''; startWeb(r); }
+addEventListener('message', e => {
+  if (e.data !== 'vus-app-reload') return;
+  for (const r of running.values()) if (r.ifr && e.source === r.ifr.contentWindow) restartWeb(r);
+});
+// Adds a <base> (unless the app has a real one) and, when the phone is on https, turns the app's http requests
+// into https ones (browsers block plain http from an https page).
+function prepHtml(html, base, extra = '') {
+  let tags = location.protocol === 'https:' ? '<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">' : '';
+  // look for a real tag: several apps only mention "<base href" inside their scripts
+  if (base && !new DOMParser().parseFromString(html, 'text/html').querySelector('base[href]')) tags += `<base href="${base.replace(/"/g, '%22')}">`;
+  tags += extra;
+  // only look before the first script or body: some apps have "<head>" inside their code, and no real one
+  const cut = html.search(/<script\b|<body\b/i), top = cut < 0 ? html : html.slice(0, cut);
+  const m = top.match(/<head(\s[^>]*)?>/i) || top.match(/<!doctype[^>]*>/i), i = m ? m.index + m[0].length : 0;
+  return html.slice(0, i) + tags + html.slice(i);
+}
+
+// ===================== Home bar gestures =====================
+// quick flick up = Home, slow drag up and let go = app switcher, sideways = previous app
+(function homeBar() {
+  const hb = $('#homebar'); let g = null;
+  hb.addEventListener('pointerdown', e => {
+    if (locked || e.button > 0 || !e.isPrimary) return;
+    if (edit) { setEdit(false); return; }
+    closeCC();
+    const p = pt(e); g = { sx: p.x, sy: p.y, from: mode, tr: tracker() }; g.tr.add(p);
+    try { hb.setPointerCapture(e.pointerId); } catch (err) {}
+    gStart(ev => end(ev));   // also stops app frames from swallowing the drag
+    if (g.from === 'app' && cur) running.get(cur).el.style.transition = 'none';
+  });
+  hb.addEventListener('pointermove', e => {
+    if (!g) return; const p = pt(e); g.tr.add(p); g.last = p; gMove();
+    if (g.from === 'app' && cur) {
+      const up = Math.max(0, g.sy - p.y), dx = p.x - g.sx, s = Math.max(.42, 1 - up / (H * 1.05));
+      const e2 = running.get(cur).el;
+      e2.style.transform = `translate(${(W * (1 - s)) / 2 + dx * .5}px,${(H * (1 - s)) / 2 - up * .45}px) scale(${s})`;
+      e2.style.borderRadius = up > 4 ? '44px' : '';
+    }
+  });
+  const end = e => {
+    gDone();
+    if (!g) return; const s = g; g = null;
+    const p = e && e.clientX != null ? pt(e) : (s.last || { x: s.sx, y: s.sy });
+    const up = s.sy - p.y, dx = p.x - s.sx, v = s.tr.v();
+    if (s.from === 'app' && cur) {
+      const r = running.get(cur); r.el.style.transition = '';
+      if (up < 30 && Math.abs(dx) > 50) { const list = recents(); const other = list[1]; if (other) { showApp(other); return; } }
+      if (up < 22) { showApp(r); return; }
+      // a quick flick or a long swipe = Home; anything in between (slow, half way) = app switcher
+      if (v.y < -.55 || up > H * .42) goHome(); else openSwitcher();
+    } else if (s.from === 'home') { if (up > 24 || v.y < -.35) openSwitcher(); }
+    else if (s.from === 'sw') goHome();   // from the switcher, any touch of the bar goes Home
+  };
+  hb.addEventListener('pointerup', end); hb.addEventListener('pointercancel', () => end(null));
+  hb.addEventListener('lostpointercapture', e => { if (g) end(e); });
+})();
+
+// ===================== App switcher =====================
+const swEl = $('#switcher'); let swX = 0;
+function swM() { const cw = W * CARD, ch = H * CARD, gap = Math.round(W * .07); return { cw, ch, gap, x0: (W - cw) / 2, top: (H - ch) / 2 + 12, step: cw + gap }; }
+function openSwitcher() {
+  if (edit) setEdit(false);
+  if (!running.size) { goHome(); toast(VUS_ICON, 'No open apps', 'Apps you open show up here'); return; }
+  mode = 'sw'; cur = null; swX = 0; setBody(); layoutSw(true);
+}
+function layoutSw(anim) {
+  const m = swM(), list = recents(), maxX = (list.length - 1) * m.step;
+  swX = clamp(swX, -80, maxX + 80);
+  $$('.swl', swEl).forEach(x => x.remove());
+  list.forEach((r, i) => {
+    const x = m.x0 + i * m.step - swX, y = m.top + (r.dy || 0), e = r.el;
+    e.classList.add('on'); e.style.zIndex = 10 + i; e.style.opacity = '';
+    e.style.transition = anim ? '' : 'none';
+    e.style.transform = `translate(${x}px,${y}px) scale(${CARD})`;
+    e.style.borderRadius = '44px';
+    const lb = el('div', 'swl'); lb.append(iconEl(r.app), el('span', '', r.app.name));
+    lb.style.transform = `translate(${x + 4}px,${m.top - 36 + (r.dy || 0)}px)`; lb.style.transition = anim ? '' : 'none';
+    swEl.append(lb);
+  });
+}
+(function swGestures() {
+  let g = null;
+  swEl.addEventListener('pointerdown', e => {
+    if (mode !== 'sw' || e.button > 0 || !e.isPrimary) return;
+    const p = pt(e), m = swM(), list = recents();
+    const i = Math.round((p.x + swX - m.x0 - m.cw / 2) / m.step);
+    let card = null;
+    if (i >= 0 && i < list.length) { const cx = m.x0 + i * m.step - swX; if (p.x >= cx && p.x <= cx + m.cw && p.y >= m.top - 40 && p.y <= m.top + m.ch) card = list[i]; }
+    g = { sx: p.x, sy: p.y, x0: swX, card, axis: null, tr: tracker() }; g.tr.add(p);
+    try { swEl.setPointerCapture(e.pointerId); } catch (err) {}
+    gStart(ev => end(ev));
+  });
+  swEl.addEventListener('pointermove', e => {
+    if (!g) return; const p = pt(e); g.tr.add(p); gMove();
+    const dx = p.x - g.sx, dy = p.y - g.sy;
+    if (!g.axis && Math.hypot(dx, dy) > 8) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (g.axis === 'x') { swX = g.x0 - dx; layoutSw(false); }
+    else if (g.axis === 'y' && g.card) { g.card.dy = dy < 0 ? dy : dy * .2; layoutSw(false); }
+  });
+  const end = e => {
+    gDone();
+    if (!g) return; const s = g; g = null; const m = swM(), v = s.tr.v();
+    if (s.axis === 'x') { const n = recents().length; swX = clamp(Math.round((swX - v.x * 120) / m.step), 0, n - 1) * m.step; layoutSw(true); return; }
+    if (s.axis === 'y' && s.card) {
+      if (s.card.dy < -H * .1 || v.y < -.45) closeApp(s.card.key);
+      else { s.card.dy = 0; layoutSw(true); }
+      return;
+    }
+    if (s.axis === 'y' && !s.card) { goHome(); return; }   // swipe on empty space = Home
+    if (s.axis) return;
+    if (s.card) showApp(s.card); else goHome();
+  };
+  swEl.addEventListener('pointerup', end); swEl.addEventListener('pointercancel', end);
+  swEl.addEventListener('lostpointercapture', e => { if (g) end(e); });
+})();
+
+// ===================== Control Center (swipe down from the top right, or click the battery) =====================
+const ccEl = $('#cc');
+function openCC() {
+  if (edit) setEdit(false);
+  ccEl.textContent = '';
+  const inn = el('div', 'cc-in');
+  const tile = (svg, label, fn) => { const b = el('button', 'cc-t'); const d = el('div'); d.innerHTML = svg; d.append(el('div', '', label)); b.append(d); b.onclick = e => { e.stopPropagation(); fn(); }; return b; };
+  inn.append(
+    tile(SVG.lock, 'Lock', () => { closeCC(); lockPhone(); }),
+    tile(SVG.refresh.replace('currentColor', '#fff'), 'Refresh apps', () => { closeCC(); loadStore(true); toast(BUILTIN['b:store'], 'App Store', 'Checking for new apps…'); }),
+    tile(SVG.image, 'Wallpaper', () => { const ks = Object.keys(WALLS); S.wall = ks[(ks.indexOf(S.wall) + 1) % ks.length]; save(); applyWall(); }),
+    tile(SVG.gear, 'Settings', () => { closeCC(); openApp('b:settings'); })
+  );
+  const br = el('div', 'cc-t wide'); const bi = el('div'); bi.innerHTML = SVG.sun; const rg = el('input'); rg.type = 'range'; rg.min = 20; rg.max = 100; rg.value = S.bright;
+  rg.oninput = () => { S.bright = +rg.value; applyBright(); }; rg.onchange = save; rg.addEventListener('pointerdown', e => e.stopPropagation());
+  br.append(bi, rg); br.onclick = e => e.stopPropagation(); inn.append(br);
+  ccEl.append(inn, el('div', 'cc-hint', 'Tap anywhere to close'));
+  ccEl.classList.add('open'); requestAnimationFrame(() => ccEl.classList.add('vis'));
+}
+function closeCC() { if (!ccEl.classList.contains('open')) return; ccEl.classList.remove('vis'); setTimeout(() => { if (!ccEl.classList.contains('vis')) ccEl.classList.remove('open'); }, 260); }
+ccEl.addEventListener('click', closeCC);
+$('#statusR').addEventListener('click', () => ccEl.classList.contains('open') ? closeCC() : openCC());
+(function ccSwipe() {
+  // a downward swipe that starts in the top-right corner opens Control Center
+  let g = null;
+  scr.addEventListener('pointerdown', e => { const p = pt(e); if (p.y < 44 && p.x > W * .55) g = { y: p.y }; else g = null; }, true);
+  scr.addEventListener('pointermove', e => { if (g && pt(e).y - g.y > 40) { g = null; openCC(); } }, true);
+  scr.addEventListener('pointerup', () => { g = null; }, true);
+})();
+// tap the clock side of the status bar: the open app scrolls back to the top (like an iPhone)
+scr.addEventListener('click', e => {
+  if (mode !== 'app' || !cur || locked || e.target.closest('#statusR,#cc,#toast')) return;
+  const p = pt(e); if (p.y > 40 || p.x > W * .62) return;
+  const r = running.get(cur); if (!r) return;
+  const sc = $('.scroll', r.el);
+  if (sc) { sc.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  try { const w = r.ifr && r.ifr.contentWindow; if (w) w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+});
+$('#sidebtn').addEventListener('click', () => locked ? (lockEl.classList.remove('nudge'), void lockEl.offsetWidth, lockEl.classList.add('nudge')) : lockPhone());
+
+// ===================== App Store data =====================
+let STORE = { state: 'idle', apps: [], message: '', updated: '', from: '' };
+let storeBusy = false;
+function parseUpd(s) { const t = Date.parse(String(s || '').replace(/\s+-\s+/, ' ')); return isNaN(t) ? 0 : t; }
+async function loadStore() {
+  if (storeBusy) return; storeBusy = true;
+  if (STORE.state !== 'ok') { STORE.state = 'loading'; renderStore(); }
+  let data = null, from = '';
+  try { data = JSON.parse(await getText(SRC.cdn)); from = 'jsDelivr'; } catch (e) {}
+  if (!data) { try { data = JSON.parse(await getText(SRC.raw)); from = 'GitHub'; } catch (e) {} }
+  storeBusy = false;
+  if (!data) {
+    const saved = LS.get(K.store, null);
+    if (saved && STORE.state !== 'ok') applyStore(saved, 'saved copy (offline)');
+    else if (STORE.state !== 'ok') { STORE.state = 'error'; renderStore(); }
+    return;
+  }
+  applyStore(data, from); LS.set(K.store, data);
+  // jsDelivr can keep an old copy for hours: if GitHub has a newer list, use that instead
+  if (from === 'jsDelivr') getText(SRC.raw).then(t => { const d = JSON.parse(t); if (parseUpd(d.updated) > parseUpd(data.updated)) { applyStore(d, 'GitHub (newer than jsDelivr)'); LS.set(K.store, d); } }).catch(() => {});
+}
+function applyStore(d, from) {
+  const seen = new Set(), list = [];
+  for (const a of (Array.isArray(d && d.apps) ? d.apps : [])) { const n = normApp(a); if (!n) continue; const k = keyOf(n); if (seen.has(k)) continue; seen.add(k); list.push(n); }
+  STORE = { state: 'ok', apps: list, message: String(d.message || '').trim(), updated: String(d.updated || '').trim(), from };
+  let ch = false; for (const a of list) { const k = keyOf(a); if (S.apps[k] && JSON.stringify(S.apps[k]) !== JSON.stringify(a)) { S.apps[k] = a; ch = true; } }
+  if (ch) save();
+  renderStore(); drawLockNote(); if (!edit) renderHome();
+}
+
+// ===================== App updates =====================
+// The phone remembers a fingerprint of the code each web app was last loaded with (S.ver). If the newest copy on GitHub is
+// different, the app is "older": the App Store shows UPDATE and its icon gets a red badge. UPDATE downloads straight from
+// GitHub (jsDelivr can keep an old copy for hours), remembers it, and restarts the app if it is open. Only an app's main
+// page is compared (its pictures and scripts always load fresh). Websites that aren't on GitHub are always the live site.
+function fp(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
+const updating = new Set(); let checking = false;
+const updCount = () => S.installed.filter(k => S.upd[k]).length;
+function drawBadge() {
+  const n = updCount();
+  $$('.hicon[data-k="b:store"]').forEach(b => {
+    let x = $('.badge', b);
+    if (!n) { if (x) x.remove(); return; }
+    if (!x) { x = el('span', 'badge'); b.append(x); }
+    x.textContent = n > 99 ? '99+' : String(n);
+  });
+}
+function noteVersion(k, html) {   // called every time a web app is loaded
+  const h = fp(html), v = S.ver[k];
+  if (v && v.h === h) return;
+  S.ver[k] = Object.assign({}, v, { h, t: Date.now() });
+  if (S.upd[k] === h) delete S.upd[k];
+  save(); drawBadge(); renderStore();
+}
+async function checkUpdates(quiet) {
+  if (checking) return; checking = true;
+  const keys = S.installed.filter(k => S.apps[k] && repoParts(S.apps[k].url)), before = updCount();
+  let i = 0;
+  const work = async () => {
+    while (i < keys.length) {
+      const k = keys[i++], p = repoParts(S.apps[k].url);
+      try {
+        const raw = fp(await getText(rawUrl(p) + '?t=' + Date.now())), v = S.ver[k];
+        if (!v) S.ver[k] = { h: raw, t: Date.now() };          // never opened here yet: the newest copy is the starting point
+        else if (v.h !== raw) S.upd[k] = raw;                  // GitHub has a different copy than the one it ran: older
+        else { delete S.upd[k]; if (v.pin) { try { if (fp(await getText(cdnUrl(p))) === raw) delete v.pin; } catch (e) {} } }
+      } catch (e) {}
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  S.lastCheck = Date.now();
+  for (const k of Object.keys(S.upd)) if (!S.installed.includes(k)) delete S.upd[k];
+  save(); checking = false; drawBadge(); renderStore();
+  const n = updCount();
+  if (n > before && !quiet) toast(BUILTIN['b:store'], 'App Store', n === 1 ? '1 app update available' : n + ' app updates available');
+}
+async function updateApp(k) {
+  const app = S.apps[k], p = app && repoParts(app.url);
+  if (!p || updating.has(k)) return false;
+  updating.add(k); renderStore();
+  try {
+    const html = await getText(rawUrl(p) + '?t=' + Date.now());
+    S.ver[k] = { h: fp(html), t: Date.now(), pin: true }; delete S.upd[k]; save();
+    const r = running.get(k); if (r && r.ifr) restartWeb(r);
+    toast(app, app.name, 'Updated');
+    return true;
+  } catch (e) { toast(app, app.name, "Couldn't update. Check your internet connection."); return false; }
+  finally { updating.delete(k); drawBadge(); renderStore(); }
+}
+async function updateAll() { for (const k of S.installed.filter(x => S.upd[x])) await updateApp(k); }
+
+// ===================== Built-in apps: App Store, Notes, Calculator, Settings =====================
+let storeUI = null, lastStoreReq = 0;
+function refreshStore(force) { lastStoreReq = Date.now(); loadStore(); if (force || Date.now() - S.lastCheck > 120000) checkUpdates(); }   // the refresh buttons force an update check too
+function renderStore() { if (storeUI && storeUI.r === running.get('b:store')) storeUI.render(); }
+function fmtWhen(t) {
+  const d = new Date(t), n = new Date();
+  if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
+}
+
+// ----- App Store: lists apps.json, GET adds an app to the Home Screen -----
+function storeApp(r) {
+  const root = el('div', 'napp'); r.el.append(root);
+  const sc = el('div', 'scroll'); root.append(sc);
+  const head = el('div', 'nh'); head.append(el('h1', '', 'Apps'));
+  const rf = el('button', 'ib'); rf.innerHTML = SVG.refresh; rf.setAttribute('aria-label', 'Refresh app list');
+  rf.onclick = () => { refreshStore(true); toast(BUILTIN['b:store'], 'App Store', 'Checking for new apps…'); };
+  head.append(rf);
+  const sq = el('div', 'sq'); sq.innerHTML = SVG.search;
+  const inp = el('input'); inp.type = 'text'; inp.placeholder = 'Search VUS apps'; inp.setAttribute('aria-label', 'Search VUS apps');
+  inp.setAttribute('autocomplete', 'off'); inp.setAttribute('spellcheck', 'false'); inp.setAttribute('enterkeyhint', 'search'); sq.append(inp);
+  const seg = el('div', 'seg'), bAll = el('button', 'on', 'All'), bMine = el('button', '', 'On this phone'), bUpd = el('button', '', 'Updates'); seg.append(bAll, bMine, bUpd);
+  const ub = el('div', 'banner ub'), banner = el('div', 'banner'), list = el('div');
+  sc.append(head, sq, seg, ub, banner, list);
+  const sheet = el('div', 'sheet'), bd = el('div', 'bd'); sheet.append(bd); root.append(sheet);
+  let tab = 'all', q = '';
+
+  function closeSheet() { sheet.classList.remove('on'); }
+  function showSheet(app) {
+    const k = keyOf(app), have = S.installed.includes(k), kind = kindOf(app);
+    bd.textContent = '';
+    const top = el('div', 'top'), t = el('div'); t.append(el('h2', '', app.name), el('div', 'src', hostOf(app.url))); top.append(iconEl(app), t);
+    const acts = el('div', 'acts');
+    const btn = (label, cls, fn) => { const b = el('button', cls || '', label); b.onclick = fn; acts.append(b); };
+    const upd = have && !!S.upd[k];
+    if (upd) btn('Update', 'p', () => { closeSheet(); updateApp(k); });
+    btn(have ? 'Open' : 'Get', upd ? '' : 'p', () => { closeSheet(); if (have) openApp(k); else install(app); });
+    if (have) btn('Remove from Home Screen', 'red', () => { closeSheet(); uninstall(k); });
+    if (kind !== 'repo') btn('Open in a new tab', '', () => openTab(app.url));
+    btn('Close', '', closeSheet);
+    bd.append(top, el('p', '', app.desc || 'No description.'), el('div', 'src', app.url), acts);
+    sheet.classList.add('on');
+  }
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+
+  function row(app) {
+    const k = keyOf(app), have = S.installed.includes(k), kind = kindOf(app);
+    const rw = el('div', 'srow'); rw.dataset.k = k; rw.append(iconEl(app));
+    const mt = el('div', 'mt'), tx = el('div', 'tx');
+    tx.append(el('b', '', app.name), el('div', 'd', app.desc || hostOf(app.url)));
+    const upd = have && !!S.upd[k], busy = updating.has(k);
+    if (upd) tx.append(el('span', 'tag u', 'Update available'));
+    else if (kind === 'tab') tx.append(el('span', 'tag', 'Opens in a new tab'));
+    const gb = el('button', 'get' + (busy ? ' busy' : upd ? ' upd' : have ? ' open' : ''), busy ? 'UPDATING…' : upd ? 'UPDATE' : have ? 'OPEN' : 'GET'); gb.setAttribute('aria-label', (upd ? 'Update ' : have ? 'Open ' : 'Get ') + app.name);
+    gb.onclick = e => { e.stopPropagation(); if (upd) updateApp(k); else if (have) openApp(k); else install(app); };
+    mt.append(tx, gb); rw.append(mt); rw.onclick = () => showSheet(app);
+    return rw;
+  }
+  function render() {
+    bAll.classList.toggle('on', tab === 'all'); bMine.classList.toggle('on', tab === 'mine'); bUpd.classList.toggle('on', tab === 'upd');
+    const nu = updCount(); bUpd.textContent = nu ? 'Updates (' + nu + ')' : 'Updates';
+    ub.textContent = ''; ub.style.display = nu ? '' : 'none';
+    if (nu) { const b = el('button', 'pill blue', 'Update All'); b.onclick = updateAll; ub.append(el('span', '', nu === 1 ? '1 app update available' : nu + ' app updates available'), b); }
+    banner.textContent = '';
+    if (STORE.state === 'ok') {
+      banner.style.display = '';
+      if (STORE.message) banner.append(document.createTextNode(STORE.message));
+      banner.append(el('small', '', [STORE.updated && 'Updated ' + STORE.updated, STORE.apps.length + ' apps', 'from ' + STORE.from].filter(Boolean).join(' · ')));
+    } else banner.style.display = 'none';
+    list.textContent = '';
+    if (tab === 'all' && STORE.state !== 'ok') {
+      const e = el('div', 'empty');
+      if (STORE.state === 'error') {
+        const b = el('button', 'pill blue', 'Try again'); b.style.marginTop = '14px'; b.onclick = refreshStore;
+        e.append(document.createTextNode("Couldn't load the app list. Check your internet connection."), el('br'), b);
+      } else { const sp = el('div', 'spin'); sp.style.margin = '0 auto 12px'; e.append(sp, document.createTextNode('Loading apps…')); }
+      list.append(e); return;
+    }
+    let arr = tab === 'upd' ? S.installed.filter(k => S.upd[k]).map(k => S.apps[k]).filter(Boolean) : tab === 'mine' ? S.installed.map(k => S.apps[k]).filter(Boolean) : STORE.apps;
+    if (q) { const s = q.toLowerCase(); arr = arr.filter(a => (a.name + ' ' + a.desc + ' ' + hostOf(a.url)).toLowerCase().includes(s)); }
+    if (!arr.length) { list.append(el('div', 'empty', q ? 'No apps match “' + q + '”.' : tab === 'upd' ? 'All your apps are up to date.' + (S.lastCheck ? ' Last checked ' + fmtWhen(S.lastCheck) + '.' : '') : tab === 'mine' ? 'Nothing here yet. Tap GET on an app in the All tab.' : 'No apps.')); return; }
+    arr.forEach(a => list.append(row(a)));
+  }
+  inp.oninput = () => { q = inp.value.trim(); render(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+  bAll.onclick = () => { tab = 'all'; render(); };
+  bMine.onclick = () => { tab = 'mine'; render(); };
+  bUpd.onclick = () => { tab = 'upd'; render(); };
+  r.esc = () => { if (sheet.classList.contains('on')) { closeSheet(); return true; } return false; };
+  r.onShow = () => { render(); if (STORE.state === 'error' || (STORE.state === 'ok' && Date.now() - lastStoreReq > 300000)) refreshStore(); };
+  storeUI = { r, render }; render();
+}
+
+// ----- Notes: saved on this phone (browser storage) -----
+function notesApp(r) {
+  const root = el('div', 'napp notes'); r.el.append(root);
+  let list = LS.get(K.notes, []);
+  list = Array.isArray(list) ? list.filter(n => n && typeof n.id === 'string' && typeof n.text === 'string') : [];
+  const persist = () => { if (!LS.set(K.notes, list)) toast(BUILTIN['b:notes'], 'Notes', "Couldn't save (storage is full)"); };
+  const lines = n => n.text.split('\n').map(l => l.trim()).filter(Boolean);
+  function showList() {
+    r.focus = null; root.textContent = '';
+    const sc = el('div', 'scroll'); root.append(sc);
+    const h = el('div', 'nh'); h.append(el('h1', '', 'Notes'));
+    const add = el('button', 'ib'); add.innerHTML = SVG.plus; add.setAttribute('aria-label', 'New note');
+    add.onclick = () => { const n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: '', t: Date.now() }; list.unshift(n); showEditor(n); };
+    h.append(add); sc.append(h);
+    if (!list.length) { sc.append(el('div', 'empty', 'No notes yet. Tap + to write one.')); return; }
+    const box = el('div');
+    [...list].sort((a, b) => b.t - a.t).forEach(n => {
+      const l = lines(n), row = el('div', 'nrow');
+      row.append(el('b', '', l[0] || 'New Note'), el('span', '', fmtWhen(n.t) + '   ' + (l[1] || 'No additional text')));
+      row.onclick = () => showEditor(n); box.append(row);
+    });
+    sc.append(box);
+  }
+  function showEditor(n) {
+    root.textContent = '';
+    const bar = el('div', 'nbar'), back = el('button', '', '‹ Notes'), del = el('button', '', 'Delete');
+    bar.append(back, del);
+    const ta = el('textarea', 'ned'); ta.value = n.text; ta.placeholder = 'Start typing…'; ta.setAttribute('aria-label', 'Note');
+    ta.oninput = () => { n.text = ta.value; n.t = Date.now(); persist(); };
+    back.onclick = () => { if (!n.text.trim()) list = list.filter(x => x !== n); persist(); showList(); };
+    let armed = false;
+    del.onclick = () => {
+      if (!armed) { armed = true; del.textContent = 'Tap again'; del.style.color = '#ff453a'; setTimeout(() => { armed = false; del.textContent = 'Delete'; del.style.color = ''; }, 2500); return; }
+      list = list.filter(x => x !== n); persist(); showList();
+    };
+    root.append(bar, ta); r.focus = () => ta.focus(); if (mode === 'app' && cur === r.key) setTimeout(() => ta.focus(), 50);
+  }
+  showList();
+}
+
+// ----- Calculator: works like the iPhone one (left to right, no order of operations) -----
+function calcApp(r) {
+  const root = el('div', 'napp calc'); r.el.append(root);
+  const disp = el('div', 'cdisp', '0'), keys = el('div', 'ckeys'); root.append(disp, keys);
+  let entry = '0', acc = null, op = null, fresh = true, err = false, rep = null;
+  const btns = {};
+  const OPS = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, '÷': (a, b) => b === 0 ? NaN : a / b };
+  const rnd = x => parseFloat(x.toPrecision(12));
+  const str = x => {
+    x = rnd(x); if (!isFinite(x)) return null;
+    if (Math.abs(x) >= 1e9 || (x !== 0 && Math.abs(x) < 1e-6)) return x.toExponential(5).replace(/\.?0+e/, 'e').replace('e+', 'e');
+    let s = String(x); if (s.length > 10) s = String(parseFloat(x.toPrecision(9))); return s;
+  };
+  const fmt = s => {
+    if (/e/i.test(s)) return s;
+    const neg = s[0] === '-', p = s.replace('-', '').split('.');
+    return (neg ? '-' : '') + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] != null ? '.' + p[1] : '');
+  };
+  function show() {
+    disp.textContent = err ? 'Error' : fmt(entry);
+    const n = disp.textContent.length; disp.style.fontSize = n <= 6 ? '' : Math.max(40, 84 - (n - 6) * 9) + 'px';
+    btns.AC.textContent = (!err && !fresh && entry !== '0') ? 'C' : 'AC';
+    for (const o in OPS) btns[o].classList.toggle('sel', !err && fresh && op === o);
+  }
+  function clearAll() { entry = '0'; acc = null; op = null; fresh = true; err = false; rep = null; show(); }
+  function fail() { clearAll(); err = true; show(); }
+  function digit(d) {
+    if (err) clearAll();
+    if (fresh) { entry = d === '.' ? '0.' : d; fresh = false; }
+    else if (d === '.') { if (entry.includes('.')) return; entry += '.'; }
+    else if (entry === '0') entry = d;
+    else if (entry === '-0') entry = '-' + d;
+    else if (entry.replace(/[-.]/g, '').length < 9) entry += d;
+    show();
+  }
+  function setOp(o) {
+    if (err) return;
+    const v = parseFloat(entry);
+    if (op && !fresh) { const x = OPS[op](acc, v), s = isFinite(x) ? str(x) : null; if (s == null) return fail(); acc = parseFloat(s); entry = s; }
+    else if (!op) acc = v;
+    op = o; fresh = true; rep = null; show();
+  }
+  function equals() {
+    if (err) return;
+    const v = parseFloat(entry); let x;
+    if (op) { rep = { op, v }; x = OPS[op](acc, v); op = null; }
+    else if (rep) x = OPS[rep.op](v, rep.v);
+    else return;
+    const s = isFinite(x) ? str(x) : null; if (s == null) return fail();
+    acc = parseFloat(s); entry = s; fresh = true; show();
+  }
+  function percent() { if (err) return; const s = str(parseFloat(entry) / 100); if (s != null) { entry = s; show(); } }
+  function negate() { if (err) return; entry = entry === '0' ? '-0' : entry[0] === '-' ? entry.slice(1) : '-' + entry; if (fresh && op) fresh = false; show(); }
+  function back() { if (err || fresh) return; entry = entry.length > 1 && !(entry.length === 2 && entry[0] === '-') ? entry.slice(0, -1) : '0'; show(); }
+  function press(k) {
+    if (/^\d$/.test(k) || k === '.') digit(k);
+    else if (k === 'AC') { if (btns.AC.textContent === 'C') { entry = '0'; fresh = true; show(); } else clearAll(); }
+    else if (k === '±') negate(); else if (k === '%') percent(); else if (k === '=') equals(); else if (OPS[k]) setOp(k);
+  }
+  [['AC', 'fn'], ['±', 'fn'], ['%', 'fn'], ['÷', 'op'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['−', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0', 'zero'], ['.'], ['=', 'op']].forEach(([k, c]) => {
+    const b = el('button', c || '', k); b.dataset.k = k; btns[k] = b; b.onclick = () => press(k); keys.append(b);
+  });
+  r.keyFn = e => {
+    const k = e.key; let h = true;
+    if (/^\d$/.test(k)) digit(k);
+    else if (k === '.' || k === ',') digit('.');
+    else if (k === '+') setOp('+'); else if (k === '-') setOp('−');
+    else if (k === '*' || k === 'x' || k === 'X') setOp('×'); else if (k === '/') setOp('÷');
+    else if (k === 'Enter' || k === '=') equals(); else if (k === '%') percent();
+    else if (k === 'Backspace') back(); else if (k === 'Delete' || k === 'c' || k === 'C') clearAll();
+    else h = false;
+    if (h) e.preventDefault();
+  };
+  show();
+}
+
+// ----- Settings -----
+function photoToDataUrl(file, maxDim, q) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      try {
+        const s = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q));
+      } catch (e) { rej(e); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    img.src = url;
+  });
+}
+async function setPhotoWall(file) {
+  try {
+    let d = await photoToDataUrl(file, 1400, .85);
+    if (!LS.set(K.wall, d)) { d = await photoToDataUrl(file, 900, .7); if (!LS.set(K.wall, d)) throw new Error('storage'); }
+    customImg = d; S.wall = 'custom'; save(); applyWall(); return true;
+  } catch (e) { toast(BUILTIN['b:settings'], 'Wallpaper', "Couldn't use that photo"); return false; }
+}
+function settingsApp(r) {
+  const root = el('div', 'napp'); r.el.append(root);
+  const sc = el('div', 'scroll'); root.append(sc);
+  const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true; root.append(file);
+  file.onchange = async () => { const f = file.files && file.files[0]; file.value = ''; if (f && await setPhotoWall(f)) draw(); };
+  const grp = (title, ...rows) => { const g = el('div', 'sgrp'), b = el('div', 'sbox'); b.append(...rows); g.append(el('h3', '', title), b); return g; };
+  const item = (label, value, small) => { const d = el('div', 'si'), g = el('div', 'gr', label); if (small) g.append(el('small', '', small)); d.append(g); if (value != null) d.append(el('span', 'v', String(value))); return d; };
+  const act = (label, fn, red) => { const d = el('div', 'si btn' + (red ? ' red' : ''), label); d.setAttribute('role', 'button'); d.tabIndex = 0; d.onclick = fn; d.onkeydown = e => { if (e.key === 'Enter') fn(); }; return d; };
+  const sure = (label, fn) => { const d = act(label, () => { if (d.dataset.armed) return fn(); d.dataset.armed = '1'; d.textContent = 'Tap again to confirm'; setTimeout(() => { delete d.dataset.armed; d.textContent = label; }, 3000); }, true); return d; };
+  const toggle = (label, small, on, fn) => {
+    const d = el('div', 'si'), g = el('div', 'gr', label); if (small) g.append(el('small', '', small));
+    const t = el('label', 'tg'), i = el('input'); i.type = 'checkbox'; i.checked = !!on; i.setAttribute('aria-label', label); i.onchange = () => fn(i.checked);
+    t.append(i, el('span')); d.append(g, t); return d;
+  };
+  function draw() {
+    const st = sc.scrollTop; sc.textContent = '';
+    const h = el('div', 'nh'); h.append(el('h1', '', 'Settings')); sc.append(h);
+    const wl = el('div', 'walls');
+    Object.keys(WALLS).forEach(k => { const b = el('button', S.wall === k ? 'on' : ''); b.style.background = WALLS[k]; b.setAttribute('aria-label', k + ' wallpaper'); b.onclick = () => { S.wall = k; save(); applyWall(); draw(); }; wl.append(b); });
+    if (customImg) { const b = el('button', S.wall === 'custom' ? 'on' : ''); b.style.background = `center/cover no-repeat url("${customImg}")`; b.setAttribute('aria-label', 'Your photo'); b.onclick = () => { S.wall = 'custom'; save(); applyWall(); draw(); }; wl.append(b); }
+    const up = el('button', 'up', '+'); up.setAttribute('aria-label', 'Choose a photo'); up.onclick = () => file.click(); wl.append(up);
+    const br = el('div', 'si'), rg = el('input'); rg.type = 'range'; rg.min = 20; rg.max = 100; rg.value = S.bright; rg.setAttribute('aria-label', 'Brightness');
+    rg.style.width = '52%'; rg.oninput = () => { S.bright = +rg.value; applyBright(); }; rg.onchange = save; br.append(el('div', 'gr', 'Brightness'), rg);
+    sc.append(
+      grp('Wallpaper', wl),
+      grp('Display', br,
+        toggle('Phone frame on computers', 'Off = fill the whole browser window', S.frame, v => { S.frame = v; save(); layout(); }),
+        toggle('Lock screen when VUS Phone opens', '', S.lockOnStart, v => { S.lockOnStart = v; save(); }),
+        toggle('Mouse drag scrolls', 'Drag like a finger. Off = wheel only, so text can be selected', S.dragScroll, v => { S.dragScroll = v; save(); })),
+      grp('Apps', item('App list', null, SRC.cdn), item('Apps on Home Screen', S.installed.length), item('Last update check', S.lastCheck ? fmtWhen(S.lastCheck) : 'Not yet'),
+        act('Refresh app list now', () => { refreshStore(true); toast(BUILTIN['b:store'], 'App Store', 'Checking for new apps…'); }),
+        act('Check apps for updates', async () => { toast(BUILTIN['b:store'], 'App Store', 'Checking for updates…'); await checkUpdates(true); const n = updCount(); toast(BUILTIN['b:store'], 'App Store', n ? (n === 1 ? '1 app update available' : n + ' app updates available') : 'All apps are up to date'); draw(); }),
+        act('Close all open apps', () => { let n = 0; for (const k of [...running.keys()]) if (k !== r.key) { closeApp(k, true); n++; } toast(BUILTIN['b:settings'], 'Settings', n ? 'Closed ' + n + (n === 1 ? ' app' : ' apps') : 'No other apps are open'); }),
+        sure('Remove all apps from Home Screen', () => { for (const k of [...S.installed]) if (running.has(k)) closeApp(k, true); S.installed = []; S.apps = {}; S.ver = {}; S.upd = {}; save(); drawBadge(); renderHome(); renderStore(); draw(); toast(BUILTIN['b:settings'], 'Settings', 'All apps removed'); })),
+      grp('Phone', act('Lock now', lockPhone),
+        sure('Erase all phone data', () => { Object.values(K).forEach(LS.del); location.reload(); })),
+      grp('About', item('VUS Phone', 'Version ' + VERSION),
+        item('Tips', null, 'Swipe up from the bottom bar: quick = Home, slow = open apps. Hold an icon to move or remove it. Tap the clock to jump to the top. Esc = Home.'))
+    );
+    sc.scrollTop = st;
+  }
+  r.onShow = draw; draw();
+}
+
+const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b:settings': settingsApp };
+
+// ===================== Keyboard (computer) =====================
+addEventListener('keydown', e => {
+  const t = e.target, typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'), k = e.key;
+  if (locked) { if (!typing && (k === 'ArrowUp' || k === 'Enter' || k === ' ')) { e.preventDefault(); unlock(); } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (k === 'Escape') {
+    const r = mode === 'app' && cur ? running.get(cur) : null;
+    if (ccEl.classList.contains('open')) closeCC();
+    else if (edit) setEdit(false);
+    else if (r && r.esc && r.esc()) { /* the app used Esc itself (for example, closed a sheet) */ }
+    else if (mode !== 'home') goHome();
+    return;
+  }
+  if (mode === 'app' && cur) { const r = running.get(cur); if (r && typeof r.keyFn === 'function' && !typing) r.keyFn(e); return; }
+  if (typing) return;
+  if (mode === 'home' && (k === 'ArrowRight' || k === 'ArrowLeft')) { e.preventDefault(); setPage(page + (k === 'ArrowRight' ? 1 : -1)); }
+  else if (mode === 'sw') {
+    const m = swM(), n = recents().length, i = clamp(Math.round(swX / m.step), 0, n - 1);
+    if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); swX = clamp(i + (k === 'ArrowRight' ? 1 : -1), 0, n - 1) * m.step; layoutSw(true); }
+    else if (k === 'Enter') showApp(recents()[i]);
+  }
+});
+// mouse wheel / trackpad scrolls the app switcher sideways
+let swWheelT;
+swEl.addEventListener('wheel', e => {
+  if (mode !== 'sw') return; e.preventDefault();
+  swX += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; layoutSw(false);
+  clearTimeout(swWheelT); swWheelT = setTimeout(() => { const m = swM(); swX = clamp(Math.round(swX / m.step), 0, recents().length - 1) * m.step; layoutSw(true); }, 140);
+}, { passive: false });
+
+// ===================== Start =====================
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#home,#switcher,#lock,#status')) e.preventDefault(); });
+addEventListener('resize', layout);
+if (qs.has('reset')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+applyWall(); applyBright(); drawStatus(); layout(); renderHome(); drawBadge(); drawLockNote(); tick(); setInterval(tick, 2000);
+if (S.lockOnStart && !qs.has('nolock')) { locked = true; setBody(); }
+else { locked = false; lockEl.classList.add('gone'); lockEl.style.transform = 'translateY(-100%)'; setBody(); }
+refreshStore();
+setInterval(() => { if (!document.hidden && Date.now() - S.lastCheck > 20 * 60000) checkUpdates(); }, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.lastCheck > 10 * 60000) checkUpdates(); });
+// read-only peek at the phone's state (handy for testing)
+window.vusPhone = { version: VERSION, get state() { return { mode, cur, locked, edit, page, running: [...running.keys()], installed: [...S.installed], store: STORE.state, storeCount: STORE.apps.length, storeFrom: STORE.from, wall: S.wall, upd: Object.keys(S.upd), ver: S.ver }; } };
+})();
+</script>
+</body>
+</html>
+
