@@ -131,6 +131,10 @@ body.frameless .wf{top:calc(46px + env(safe-area-inset-top,0px));height:calc(100
 .pill.blue{background:var(--blue)}
 .wout{position:absolute;right:12px;bottom:36px;z-index:3;font-size:12.5px;padding:7px 12px;border-radius:16px;background:rgba(30,30,34,.88);backdrop-filter:blur(10px);opacity:0;transform:translateY(8px);transition:.3s;pointer-events:none}
 .wout.show{opacity:1;transform:none;pointer-events:auto}
+.whint{position:absolute;left:10px;right:10px;bottom:36px;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:18px;background:rgba(30,30,34,.95);font-size:12.5px;line-height:1.3}
+.whint span{flex:1}
+.whint button{border:0;border-radius:14px;padding:7px 11px;background:rgba(255,255,255,.14);color:#fff;font:inherit}
+.ask small{display:block;margin-top:6px;font-weight:400;font-size:13px;opacity:.7;line-height:1.35}
 .swl{position:absolute;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;transition:transform .38s var(--ease),opacity .3s;pointer-events:none}
 .swl .ic{--is:26px;box-shadow:none}
 .swempty{position:absolute;left:0;right:0;top:45%;text-align:center;opacity:.6}
@@ -441,7 +445,8 @@ const SRC = {
 // Sites that refuse to be shown inside another page: they open in a new browser tab.
 const NO_EMBED = ['zoom.us', 'meet.google.com', 'accounts.google.com', 'google.com', 'discord.com', 'github.com', 'youtube.com'];
 // Saved data keys (localStorage)
-const K = { state: 'vusph1', wall: 'vusph1_wall', store: 'vusph1_store', notes: 'vusph1_notes', code: 'vusph1_code' };
+const K = { state: 'vusph1', wall: 'vusph1_wall', store: 'vusph1_store', notes: 'vusph1_notes', code: 'vusph1_code', cookies: 'vusph1_cookies' };
+const MEDIA_DB = 'vusph1_media';   // photos and videos (IndexedDB)
 const COLS = 4, ROWS_FIRST = 4, ROWS = 6;   // Home Screen grid: rows on page 1 (under the widget) and on later pages
 const CARD = 0.6;                       // size of app cards in the app switcher
 
@@ -457,11 +462,25 @@ const LS = {
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 const qs = new URLSearchParams(location.search);
-if (qs.has('reset')) Object.values(K).forEach(LS.del);
+let mediaDb = null;   // the open photo database (see "Photos and videos")
+function eraseData() {   // everything the phone has saved; apps' own saves are left alone
+  Object.values(K).forEach(LS.del);
+  return new Promise(done => {
+    try {
+      if (mediaDb) mediaDb.then(d => d.close(), () => {});
+      mediaDb = null;
+      const q = indexedDB.deleteDatabase(MEDIA_DB); q.onsuccess = q.onerror = q.onblocked = () => done(); setTimeout(done, 2000);
+    } catch (e) { done(); }
+  });
+}
+// asks first: an app could open this address by itself
+if (qs.has('reset') && confirm('Erase everything on VUS Phone, including photos and videos?')) eraseData();
 
 // Saved phone state
 const S = Object.assign({ installed: [], apps: {}, wall: 'aurora', lockOnStart: true, frame: true, bright: 100, ver: {}, upd: {}, lastCheck: 0, dragScroll: true, pos: {}, hidden: [], src: 'cdn',
-  island: true, homeBar: true, batPct: false, lowPower: false, bold: false, solid: false, still: false, h24: null, lockNote: true, badge: true }, LS.get(K.state, {}));
+  island: true, homeBar: true, batPct: false, lowPower: false, bold: false, solid: false, still: false, h24: null, lockNote: true, badge: true, trust: {}, hinted: {} }, LS.get(K.state, {}));
+if (!S.trust || typeof S.trust !== 'object') S.trust = {};     // app key -> true: the user gave it full access (see "The wall")
+if (!S.hinted || typeof S.hinted !== 'object') S.hinted = {};  // app key -> its "walled off" banner was closed
 if (!Array.isArray(S.installed)) S.installed = [];
 if (!S.pos || typeof S.pos !== 'object') S.pos = {};   // app key -> [page, cell], page -1 = dock
 if (!S.apps || typeof S.apps !== 'object') S.apps = {};
@@ -902,6 +921,7 @@ function setBody() {
   b.toggle('m-home', mode === 'home'); b.toggle('m-app', mode === 'app'); b.toggle('m-sw', mode === 'sw');
   b.toggle('locked', locked); b.toggle('edit', edit);
   for (const n of ['#home', '#windows', '#switcher']) $(n).inert = locked;   // nothing behind the Lock Screen can be reached
+  for (const d of $$('.ask[data-k]', scr)) if (locked || mode !== 'app' || cur !== d.dataset.k) d.remove();   // an app's question leaves with it
   const bk = mode + (locked ? 'L' : '');   // the home bar springs in whenever the screen changes
   if (bk !== lastBar) { lastBar = bk; const h = $('#homebar'); h.classList.remove('bob'); void h.offsetWidth; h.classList.add('bob'); }
   repaint();
@@ -974,7 +994,7 @@ function codePad(o) {
     if (c && c.fails >= 10 && !$('.red', foot)) {
       const er = el('button', 'red', 'Erase phone');
       er.onclick = () => {
-        if (er.dataset.armed) { Object.values(K).forEach(LS.del); location.reload(); return; }
+        if (er.dataset.armed) { er.disabled = true; eraseData().then(() => location.reload()); return; }
         er.dataset.armed = '1'; er.textContent = 'Tap again to erase everything'; setTimeout(() => { delete er.dataset.armed; er.textContent = 'Erase phone'; }, 3000);
       };
       foot.append(er);
@@ -1243,7 +1263,7 @@ function uninstall(k) {
   const a = S.apps[k];
   if (running.has(k)) closeApp(k, true);
   S.hidden = S.hidden.filter(x => x !== k);
-  S.installed = S.installed.filter(x => x !== k); delete S.apps[k]; delete S.ver[k]; delete S.upd[k];
+  S.installed = S.installed.filter(x => x !== k); delete S.apps[k]; delete S.ver[k]; delete S.upd[k]; delete S.trust[k]; delete S.hinted[k];
   save(); renderHome(); renderStore(); drawBadge();
   if (a) toast(a, a.name, 'Deleted');
 }
@@ -1439,17 +1459,24 @@ function loadingPanel(r) {
 }
 function startWeb(r) {
   r.el.classList.add('web');
-  const ifr = el('iframe', 'wf');
+  const ifr = el('iframe', 'wf'), full = !walled(r.key), site = kindOf(r.app) === 'site';
+  // a website has its own address, so the browser already keeps it out of the phone (unless it lives at the phone's address)
+  const shut = !full && (!site || siteHere(r.app.url));
+  r.shim = shut && !site; r.boot = null;
   ifr.name = APP_FRAME;
-  ifr.setAttribute('allow', 'autoplay; fullscreen; clipboard-read; clipboard-write; camera; microphone; geolocation; gamepad; display-capture');
-  ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock allow-presentation');
+  const may = ['autoplay', 'fullscreen', 'clipboard-read', 'clipboard-write', 'geolocation', 'gamepad', 'display-capture'];
+  // "*" because an app without an address, or on a phone opened as a file, doesn't count as the phone's own page
+  if (!site) may.push('accelerometer', 'gyroscope', 'encrypted-media', 'picture-in-picture');
+  if (full) may.push('camera', 'microphone');
+  ifr.setAttribute('allow', may.map(f => site ? f : f + ' *').join('; ') + (full ? '' : "; camera 'none'; microphone 'none'"));
+  ifr.setAttribute('sandbox', 'allow-scripts ' + (shut ? '' : 'allow-same-origin ') + 'allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock allow-presentation');
   ifr.setAttribute('allowfullscreen', '');
   ifr.title = r.app.name;
   r.el.append(ifr); r.ifr = ifr;
   ifr.addEventListener('load', () => dragScroll(ifr.contentWindow));   // mouse drag scrolls the app (after every page it opens)
   const L = loadingPanel(r);
   const done = () => L.classList.add('done');
-  if (kindOf(r.app) === 'site') {
+  if (site) {
     ifr.addEventListener('load', done, { once: true }); ifr.src = r.app.url;
     setTimeout(done, 6000);
     const o = el('button', 'wout', 'Not loading? Open in a new tab ↗'); o.onclick = () => openTab(r.app.url); r.el.append(o);
@@ -1468,7 +1495,8 @@ async function loadRepo(r, L, done) {
   if (html == null) { failed(); return; }
   noteVersion(r.key, html);
   const base = dirOf(cdnOk || r.app.cdn !== false ? cdn : raw);
-  showHtml(r, prepHtml(html, base), done);
+  showHtml(r, prepHtml(html, base), done, html);
+  if (r.shim && NEEDS_ACCESS.test(html)) wallHint(r);
   function failed() {
     const inn = L.querySelector('.in'); inn.textContent = '';
     const retry = el('button', 'pill blue', 'Try again');
@@ -1479,9 +1507,14 @@ async function loadRepo(r, L, done) {
 // Puts a downloaded app into its frame (not on a temporary blob: address, where it couldn't save when the phone was
 // opened from a file). On http / https it is written in, so the app sees the phone's own address: normal referrer,
 // right https / wss choice. From a file it goes in as srcdoc, because a written page can't reload itself there.
-function showHtml(r, html, done) {
+function showHtml(r, html, done, source) {
   const ifr = r.ifr;
   if (r.blob) URL.revokeObjectURL(r.blob);
+  if (r.shim) {   // walled off: no address of its own, and wallShim stands in for what the browser then takes away
+    r.blob = null; setTimeout(done, 8000); ifr.addEventListener('load', done);
+    ifr.srcdoc = prepHtml(html, null, wallScript(r, source));
+    return;
+  }
   r.blob = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
   // some apps re-read or re-open "their own address": give them their own file, not the phone
   const ownFile = w => {
@@ -1509,10 +1542,132 @@ function showHtml(r, html, done) {
   ifr.onload = () => { let empty = false; try { const n = ifr.contentWindow; empty = n.location.href === 'about:blank' && !n.vusApp; } catch (e) {} if (empty) restartWeb(r); };
 }
 function restartWeb(r) { r.el.textContent = ''; startWeb(r); }
+
+// ===================== The wall =====================
+// Apps are walled off from the phone. A GitHub app runs in a frame with no address of its own, so it can't reach the
+// phone's photos, notes or passcode, or use the camera. The user can give single apps full access (S.trust).
+// A walled app still gets the browser's saved data, except the phone's own (names starting "vusph"), through the
+// stand-in storage in wallShim, which sends every change back here. So most saves keep working, walled or not.
+const NEEDS_ACCESS = /youtube(?:-nocookie)?\.com\/embed|youtube\.com\/iframe_api|\.contentDocument\b|\bindexedDB\.open\b|getUserMedia/;
+const walled = k => !S.trust[k];
+const siteHere = url => { try { return new URL(url).origin === location.origin; } catch (e) { return false; } };
+const appData = k => typeof k === 'string' && !k.startsWith('vusph');
+function appStorage() {
+  const o = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (appData(k)) o[k] = localStorage.getItem(k); } } catch (e) {}
+  return o;
+}
+// Runs inside a walled app, before its own code. It is copied in as text, so it can't use anything from the phone.
+function wallShim(c, drag) {
+  const boot = Math.random().toString(36).slice(2), send = m => parent.postMessage(Object.assign({ vus: 1, boot }, m), '*');
+  send({ t: 'boot' });
+  const give = (o, name, value) => { try { Object.defineProperty(o, name, { configurable: true, enumerable: true, value }); } catch (e) {} };
+  function box(start, put) {
+    const map = new Map(Object.entries(start)); let used = 0; for (const [k, v] of map) used += k.length + v.length;
+    const set = (k, v) => {
+      const had = map.has(k) ? k.length + map.get(k).length : 0;
+      if (v == null) { used -= had; map.delete(k); } else { used += k.length + v.length - had; map.set(k, v); }
+    };
+    const api = {
+      getItem: k => map.has(k = String(k)) ? map.get(k) : null,
+      setItem(k, v) {
+        k = String(k); v = String(v);
+        if (used + k.length + v.length > 4800000 && !map.has(k)) throw new DOMException('Storage is full', 'QuotaExceededError');
+        set(k, v); put(k, v);
+      },
+      removeItem(k) { k = String(k); if (map.has(k)) { set(k, null); put(k, null); } },
+      clear() { for (const k of [...map.keys()]) api.removeItem(k); },
+      key: i => [...map.keys()][i] ?? null,
+      get length() { return map.size; }
+    };
+    const face = new Proxy(api, {
+      get: (a, p) => p in a ? a[p] : map.has(p) ? map.get(p) : undefined,
+      set: (a, p, v) => { if (typeof p === 'string') api.setItem(p, v); return true; },
+      deleteProperty: (a, p) => { if (typeof p === 'string') api.removeItem(p); return true; },
+      has: (a, p) => p in a || map.has(p),
+      ownKeys: () => [...map.keys()],
+      getOwnPropertyDescriptor: (a, p) => map.has(p) ? { value: map.get(p), writable: true, enumerable: true, configurable: true } : undefined
+    });
+    return { face, set };
+  }
+  const local = box(c.local, (k, v) => send({ t: 'set', k, v })), session = box(c.session, (k, v) => send({ t: 'ses', k, v }));
+  give(window, 'localStorage', local.face); give(window, 'sessionStorage', session.face);
+  const jar = new Map(c.cookies);
+  try {
+    Object.defineProperty(document, 'cookie', { configurable: true,
+      get: () => [...jar].map(([k, v]) => k ? k + '=' + v : v).join('; '),
+      set: s => {
+        const [pair, ...rest] = String(s).split(';'), i = pair.indexOf('='), k = i < 0 ? '' : pair.slice(0, i).trim();
+        const gone = rest.some(x => /^\s*max-age\s*=\s*(0|-)/i.test(x) || /^\s*expires\s*=/i.test(x) && Date.parse(x.split('=')[1]) < Date.now());
+        if (gone) jar.delete(k); else jar.set(k, pair.slice(i + 1).trim());
+        send({ t: 'cookies', list: [...jar] });
+      } });
+  } catch (e) {}
+  try { delete Navigator.prototype.serviceWorker; delete window.caches; } catch (e) {}   // not there for walled apps, so they skip it
+  const md = navigator.mediaDevices;
+  if (md && md.getUserMedia) { const ask = md.getUserMedia.bind(md); md.getUserMedia = o => { send({ t: 'cam' }); return ask(o); }; }
+  // an app that reads or opens "its own address" gets its own file
+  const own = u => String(u && u.url || u).split('#')[0] === 'about:srcdoc';
+  const get = window.fetch.bind(window), open = window.open.bind(window);
+  window.fetch = (u, o) => own(u) ? Promise.resolve(new Response(c.source, { headers: { 'Content-Type': 'text/html' } })) : get(u, o);
+  window.open = (u, ...rest) => open(own(u) ? URL.createObjectURL(new Blob([c.source], { type: 'text/html' })) : u, ...rest);
+  addEventListener('message', e => {
+    const d = e.data; if (e.source !== parent || !d || d.vus !== 1) return;
+    if (d.t === 'sync') local.set(d.k, d.v);
+    else if (d.t === 'top') scrollTo({ top: 0, behavior: 'smooth' });
+    else if (d.t === 'drag') drag.dragScroll = d.v;
+  });
+}
+// wallShim and the mouse-drag scrolling, as a script to put at the top of the app
+function wallScript(r, source) {
+  const c = { local: appStorage(), session: r.session || (r.session = {}), cookies: LS.get(K.cookies, []), source };
+  return '<script>(function(){const now=()=>performance.now(),SC=1,S={dragScroll:' + !!S.dragScroll + '},dsSeen=new WeakSet(),dsEnders=new Set();let dsFling=0,dsFlinging=false;' +
+    'addEventListener("pointerup",()=>dsEnders.forEach(f=>f()),true);(' + wallShim + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ',S);(' + dragScroll + ')(window,false)})()<\/script>';
+}
+const toApp = (r, m) => { if (r.shim && r.ifr && r.ifr.contentWindow) r.ifr.contentWindow.postMessage(Object.assign({ vus: 1 }, m), '*'); };
+function shareSave(k, v, from) { for (const o of running.values()) if (o !== from) toApp(o, { t: 'sync', k, v }); }
+addEventListener('storage', e => { if (e.key && appData(e.key)) shareSave(e.key, e.newValue); });
 addEventListener('message', e => {
-  if (e.data !== 'vus-app-reload') return;
-  for (const r of running.values()) if (r.ifr && e.source === r.ifr.contentWindow) restartWeb(r);
+  const d = e.data, r = [...running.values()].find(x => x.ifr && x.ifr.contentWindow === e.source);
+  if (!r) return;
+  if (d === 'vus-app-reload') { restartWeb(r); return; }
+  if (!d || d.vus !== 1 || !r.shim) return;
+  if (d.t === 'boot') {   // a second start in the same frame = the app reloaded itself: put it in again with the saves as they are now
+    if (r.boot && d.boot !== r.boot) {
+      r.boots = (r.boots || []).filter(t => Date.now() - t < 20000);
+      if (r.boots.length < 4) { r.boots.push(Date.now()); restartWeb(r); return; }
+    }
+    r.boot = d.boot; return;
+  }
+  if (d.boot !== r.boot) return;
+  if (d.t === 'set' && appData(d.k)) {
+    try { if (d.v == null) localStorage.removeItem(d.k); else localStorage.setItem(d.k, String(d.v)); shareSave(d.k, d.v, r); }
+    catch (err) { toast(r.app, r.app.name, "Couldn't save: the browser's storage is full"); }
+  } else if (d.t === 'ses' && typeof d.k === 'string') { if (d.v == null) delete r.session[d.k]; else r.session[d.k] = String(d.v); }
+  else if (d.t === 'cookies' && Array.isArray(d.list)) LS.set(K.cookies, d.list.slice(0, 100));
+  else if (d.t === 'cam') askAccess(r, true);
 });
+function setTrust(k, on) {
+  if (on) S.trust[k] = true; else delete S.trust[k];
+  save(); const r = running.get(k); if (r && r.ifr) restartWeb(r);
+}
+function askAccess(r, camera) {
+  if (locked || mode !== 'app' || cur !== r.key || $('.ask', scr) || (camera && r.asked)) return;
+  r.asked = true;
+  const d = el('div', 'ask'), b = el('b', '', camera ? `${r.app.name} wants the camera` : `Give ${r.app.name} full access?`);
+  b.append(el('small', '', 'It is walled off from this phone. Full access also lets it see your photos, notes and passcode, so only give it to apps you trust.'));
+  const yes = el('button', '', 'Give Full Access'), no = el('button', '', 'Keep Walled Off');
+  yes.onclick = () => { d.remove(); setTrust(r.key, true); }; no.onclick = () => d.remove();
+  d.dataset.k = r.key; d.append(b, yes, no); scr.append(d);
+}
+function wallHint(r) {
+  if (S.hinted[r.key]) return;
+  const h = el('div', 'whint'), go = el('button', '', 'Full access…'), x = el('button', '', '✕');
+  x.setAttribute('aria-label', 'Hide this'); go.onclick = () => askAccess(r);
+  x.onclick = () => { S.hinted[r.key] = 1; save(); h.remove(); };
+  h.append(el('span', '', 'Walled off: parts of this app may not work.'), go, x);
+  r.el.append(h);
+}
 // Adds a <base> (unless the app has a real one) and, when the phone is on https, turns the app's http requests
 // into https ones (browsers block plain http from an https page).
 function prepHtml(html, base, extra = '') {
@@ -1702,6 +1857,7 @@ scr.addEventListener('click', e => {
   const r = running.get(cur); if (!r) return;
   const sc = $('.scroll', r.el);
   if (sc) { sc.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (r.shim) { toApp(r, { t: 'top' }); return; }
   try { const w = r.ifr && r.ifr.contentWindow; if (w) w.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
 });
 $('#sidebtn').addEventListener('click', () => locked ? (lockEl.classList.remove('nudge'), void lockEl.offsetWidth, lockEl.classList.add('nudge')) : lockPhone());
@@ -2032,7 +2188,8 @@ let setPath = [];   // the open Settings page; it stays when you leave Settings 
 const SICON = {
   bat: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="16" height="9" rx="2.5"/><path d="M21 11v3M6.5 12.5h6"/></svg>',
   access: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.7"/><path d="M5 8.5c4.5 1.3 9.5 1.3 14 0M12 9v4.5M8.5 20l3.5-6.5 3.5 6.5"/></svg>',
-  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>'
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/></svg>'
 };
 const deviceH24 = () => { try { const c = new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hourCycle; return c === 'h23' || c === 'h24'; } catch (e) { return false; } };
 function settingsApp(r) {
@@ -2082,7 +2239,8 @@ function settingsApp(r) {
         grp('', nav('Battery', 'battery', { svg: SICON.bat, bg: '#34c759', val: pct() })),
         grp('', nav('General', 'general', { svg: SVG.gear, bg: '#8e8e93' }), nav('Accessibility', 'access', { svg: SICON.access, bg: '#0a84ff' }),
           nav('Display & Brightness', 'display', { svg: SVG.sun, bg: '#0a84ff' }), nav('Wallpaper', 'wall', { svg: SVG.image, bg: '#32ade6' })),
-        grp('', nav('Notifications', 'notif', { svg: SICON.bell, bg: '#ff3b30' }), nav('Lock Screen', 'lock', { svg: SVG.lock, bg: '#30b0c7' })),
+        grp('', nav('Notifications', 'notif', { svg: SICON.bell, bg: '#ff3b30' }), nav('Lock Screen', 'lock', { svg: SVG.lock, bg: '#30b0c7' }),
+          nav('Privacy & Security', 'privacy', { svg: SICON.shield, bg: '#0a84ff' })),
         grp('', nav('App Store', 'store', { svg: SVG.bag, bg: '#0a64e6' }))
       ];
     } },
@@ -2101,7 +2259,7 @@ function settingsApp(r) {
       return [
         grp('', nav('About', 'about'), nav('Storage', 'storage')),
         grp('Date & Time', toggle('24-Hour Time', '', S.h24 == null ? deviceH24() : S.h24, v => { S.h24 = v; save(); tick(); })),
-        grp('Reset', sure('Erase all phone data', () => { Object.values(K).forEach(LS.del); location.reload(); }))
+        grp('Reset', sure('Erase all phone data', () => { eraseData().then(() => location.reload()); }))
       ];
     } },
     about: { title: 'About', build() {
@@ -2114,14 +2272,14 @@ function settingsApp(r) {
         grp('', item('Apps on Home Screen', S.installed.length), item('Open apps', running.size), item('Notes', Array.isArray(notes) ? notes.length : 0),
           item('Wallpaper photo', customImg ? Math.round(customImg.length / 1024) + ' KB' : 'None')),
         grp('', act('Close all open apps', () => { let n = 0; for (const k of [...running.keys()]) if (k !== r.key) { closeApp(k, true); n++; } toast(BUILTIN['b:settings'], 'Settings', n ? 'Closed ' + n + (n === 1 ? ' app' : ' apps') : 'No other apps are open'); draw(); }),
-          sure('Remove all apps from Home Screen', () => { for (const k of [...S.installed]) if (running.has(k)) closeApp(k, true); S.installed = []; S.apps = {}; S.ver = {}; S.upd = {}; save(); drawBadge(); renderHome(); renderStore(); draw(); toast(BUILTIN['b:settings'], 'Settings', 'All apps removed'); }))
+          sure('Remove all apps from Home Screen', () => { for (const k of [...S.installed]) if (running.has(k)) closeApp(k, true); S.installed = []; S.apps = {}; S.ver = {}; S.upd = {}; S.trust = {}; S.hinted = {}; save(); drawBadge(); renderHome(); renderStore(); draw(); toast(BUILTIN['b:settings'], 'Settings', 'All apps removed'); }))
       ];
     } },
     access: { title: 'Accessibility', build() {
       return [
         grp('Vision', toggle('Bold Text', '', S.bold, look('bold')), toggle('Reduce Transparency', 'Solid panels instead of see-through glass', S.solid, look('solid'))),
         grp('Motion', toggle('Reduce Motion', 'Turns all animations off', S.still, look('still'))),
-        grp('Pointer', toggle('Mouse drag scrolls', 'Drag like a finger. Off = wheel only, so text can be selected', S.dragScroll, v => { S.dragScroll = v; save(); }))
+        grp('Pointer', toggle('Mouse drag scrolls', 'Drag like a finger. Off = wheel only, so text can be selected', S.dragScroll, v => { S.dragScroll = v; save(); for (const o of running.values()) toApp(o, { t: 'drag', v }); }))
       ];
     } },
     display: { title: 'Display & Brightness', build() {
@@ -2144,7 +2302,13 @@ function settingsApp(r) {
           act('Turn Passcode Off', () => askCode(() => { LS.del(K.code); draw(); toast(BUILTIN['b:settings'], 'Passcode', 'The passcode is off'); }), true)]
         : [act('Turn on with 4 digits', () => newCode(4)), act('Turn on with 6 digits', () => newCode(6))];
       return [grp('', first, act('Lock now', lockPhone)),
-        foot(grp('Passcode', ...rows), "This only locks the screen. Apps inside the phone, or anyone using the browser's developer tools, can get around it, so don't reuse a PIN that protects something important.")];
+        foot(grp('Passcode', ...rows), "This only locks the screen. An app you gave full access, or anyone using the browser's developer tools, can get around it, so don't reuse a PIN that protects something important.")];
+    } },
+    privacy: { title: 'Privacy & Security', build() {
+      const rows = S.installed.filter(k => kindOf(S.apps[k]) !== 'tab').map(k =>
+        toggle(S.apps[k].name, kindOf(S.apps[k]) === 'site' ? 'Website: this gives it the camera and microphone' : '', !walled(k), v => setTrust(k, v)));
+      return [foot(grp('Full access', ...(rows.length ? rows : [item('No apps yet')])),
+        "Off means walled off: the app can't see your photos, notes or passcode, or use the camera or microphone. Some things only work with full access: video players, apps that run other apps inside them, and some saves. Walling an app off deletes nothing. Turn this on only for apps you trust.")];
     } },
     store: { title: 'App Store', build() {
       const src = el('select', 'srcsel'); src.append(new Option('App list: jsDelivr', 'cdn'), new Option('App list: GitHub (updates faster)', 'raw')); src.value = S.src === 'raw' ? 'raw' : 'cdn';
