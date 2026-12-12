@@ -356,6 +356,65 @@ body.land.frameless .wf{left:env(safe-area-inset-left,0px);width:calc(100% - env
 body.side:not(.noisland) .napp{padding-left:52px}
 body.side:not(.noisland) .wf{left:52px;width:calc(100% - 52px)}
 body.side:not(.noisland) .calc{padding-right:52px}
+/* Camera: the viewfinder, the mode strip, the shutter and a small viewer */
+.cam{overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none}
+.cam-stage{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+.cam-view{position:relative;flex:none;overflow:hidden;border-radius:14px;background:#0b0b0d}
+.cam-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;pointer-events:none}
+.cam-view.mir video{transform:scaleX(-1)}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cam-flash.go{animation:camfl .3s ease-out}
+@keyframes camfl{from{opacity:.9}to{opacity:0}}
+.cam-time{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:none;padding:3px 11px;border-radius:9px;background:#ff3b30;font-weight:600;font-size:15px;line-height:1.25;font-variant-numeric:tabular-nums}
+.cam.rec .cam-time{display:block}
+.cam-chip{position:absolute;top:10px;left:10px;display:none;padding:2px 9px;border-radius:9px;background:rgba(0,0,0,.45);color:#ffd60a;font-weight:700;font-size:13px}
+.cam-chip.on{display:block}
+.cam-msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center}
+.cam-msg.on{display:flex}
+.cam-msg svg{width:44px;height:44px;opacity:.55;margin-bottom:6px}
+.cam-msg b{font-size:18px}
+.cam-msg p{margin:0 0 8px;max-width:300px;opacity:.65;font-size:14px;line-height:1.4}
+.cam-ctl{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 2px}
+.cam-modes{position:relative;width:100%;height:30px;overflow:hidden}
+.cam-mi{position:absolute;left:0;top:0;display:flex;gap:6px;white-space:nowrap;transition:transform .25s ease}
+.cam-mi button{padding:6px 10px;font-weight:700;font-size:12.5px;letter-spacing:.4px;color:rgba(255,255,255,.72)}
+.cam-mi button.on{color:#ffd60a}
+.cam-row{display:flex;align-items:center;justify-content:space-between;width:min(100%,340px);height:84px;padding:0 28px}
+.cam-thumb{width:48px;height:48px;border-radius:11px;background:#1c1c1f center/cover no-repeat;border:1.5px solid rgba(255,255,255,.3)}
+.cam-thumb.nopic{border-style:dashed;pointer-events:none}
+.cam-shut{width:72px;height:72px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+.cam-shut i{width:58px;height:58px;border-radius:50%;background:#fff;transition:all .18s}
+.cam:not([data-cam=photo]) .cam-shut i{background:#ff3b30}
+.cam.rec .cam-shut i{width:30px;height:30px;border-radius:8px}
+.cam-shut:active i{transform:scale(.9)}
+.cam-flip{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}
+.cam-flip svg{width:26px;height:26px}
+.cam-flip:disabled,.cam-shut:disabled{opacity:.35;pointer-events:none}
+.cam.rec .cam-modes{opacity:0;pointer-events:none}
+.cam.rec .cam-thumb{opacity:.4;pointer-events:none}
+.cam-viewer{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;padding:inherit;background:#000}
+.cv-top{flex:none;display:grid;grid-template-columns:80px 1fr 80px;align-items:center;height:44px;padding:0 10px}
+.cv-done{justify-self:start;padding:8px 6px;color:var(--blue);font-weight:600;font-size:17px}
+.cv-when{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3}
+.cv-when b{font-size:13px}.cv-when span{opacity:.65}
+.cv-media{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.cv-media img,.cv-media video{max-width:100%;max-height:100%;object-fit:contain;background:#000}
+.cv-bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 14px}
+.cv-bar button{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:var(--blue)}
+.cv-bar button svg{width:24px;height:24px}
+.cv-bar button.sure{padding:0 18px;background:#ff3b30;color:#fff;font-weight:600}
+.cv-info{font-size:13px;opacity:.7}
+body.land .cam{flex-direction:row}
+body.land .cam-ctl{width:132px;justify-content:center;gap:4px;padding:0 6px 0 0}
+body.land .cam-modes{height:auto;overflow:visible}
+body.land .cam-mi{position:static;flex-direction:column;align-items:center;gap:0;transform:none!important}
+body.land .cam-mi button{padding:4px 8px;font-size:11.5px}
+body.land .cam-row{display:grid;grid-template-columns:1fr 1fr;gap:8px 0;justify-items:center;width:100%;height:auto;padding:0}
+body.land .cam-shut{grid-column:1/-1;grid-row:1;width:64px;height:64px}
+body.land .cam-shut i{width:50px;height:50px}
+body.land .cam.rec .cam-shut i{width:26px;height:26px}
+body.land .cam-thumb,body.land .cam-flip{width:42px;height:42px}
+body.land .cam-thumb{grid-row:2;grid-column:1}body.land .cam-flip{grid-row:2;grid-column:2}
 /* app details sheet: short and centred, buttons in a row */
 body.land .sheet{justify-content:center}
 body.land .sheet .bd{max-width:560px;max-height:calc(100% - 34px);overflow-y:auto;padding:14px 20px 26px}
@@ -436,7 +495,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.0 (12.10.2026)';
+const VERSION = '2.1 (12.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -506,7 +565,8 @@ const BUILTIN = {
   'b:store':    { name: 'App Store',  svg: SVG.bag,   bg: 'linear-gradient(160deg,#4aa3ff,#1463e6)' },
   'b:notes':    { name: 'Notes',      svg: SVG.notes, bg: 'linear-gradient(160deg,#ffe066,#f5b301)' },
   'b:calc':     { name: 'Calculator', svg: SVG.calc,  bg: 'linear-gradient(160deg,#4a4a50,#1c1c1f)' },
-  'b:settings': { name: 'Settings',   svg: SVG.gear,  bg: 'linear-gradient(160deg,#a3a7b0,#5f646d)' }
+  'b:settings': { name: 'Settings',   svg: SVG.gear,  bg: 'linear-gradient(160deg,#a3a7b0,#5f646d)' },
+  'b:camera':   { name: 'Camera',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></svg>', bg: 'linear-gradient(160deg,#9b9ea8,#474a52)' }
 };
 const VUS_ICON = { name: 'VUS', icon: 'V', color: 'green' };
 
@@ -924,6 +984,7 @@ function setBody() {
   for (const d of $$('.ask[data-k]', scr)) if (locked || mode !== 'app' || cur !== d.dataset.k) d.remove();   // an app's question leaves with it
   const bk = mode + (locked ? 'L' : '');   // the home bar springs in whenever the screen changes
   if (bk !== lastBar) { lastBar = bk; const h = $('#homebar'); h.classList.remove('bob'); void h.offsetWidth; h.classList.add('bob'); }
+  for (const o of running.values()) if (o.sync) o.sync();   // apps that must stop when they leave the screen (the camera)
   repaint();
 }
 
@@ -1442,6 +1503,7 @@ function goHome() {
 function closeApp(k, quiet) {
   const r = running.get(k); if (!r) return;
   running.delete(k);
+  if (r.dispose) r.dispose();
   if (r.blob) setTimeout(() => URL.revokeObjectURL(r.blob), 1000);
   if (!quiet && mode === 'sw') {
     r.el.style.transition = ''; r.el.style.transform += ` translateY(${-H * 1.4}px)`; r.el.style.opacity = '0';
@@ -2259,7 +2321,7 @@ function settingsApp(r) {
       return [
         grp('', nav('About', 'about'), nav('Storage', 'storage')),
         grp('Date & Time', toggle('24-Hour Time', '', S.h24 == null ? deviceH24() : S.h24, v => { S.h24 = v; save(); tick(); })),
-        grp('Reset', sure('Erase all phone data', () => { eraseData().then(() => location.reload()); }))
+        foot(grp('Reset', sure('Erase all phone data', () => { eraseData().then(() => location.reload()); })), 'This also deletes the photos and videos taken with Camera.')
       ];
     } },
     about: { title: 'About', build() {
@@ -2267,9 +2329,10 @@ function settingsApp(r) {
         item('Tips', null, 'Swipe up from the bottom bar: quick = Home, slow = open apps. Hold an icon to move or remove it. Tap the clock to jump to the top. Esc = go back, or Home.'))];
     } },
     storage: { title: 'Storage', build() {
-      const notes = LS.get(K.notes, []);
+      const notes = LS.get(K.notes, []), pv = item('Photos and videos', '…');
+      Media.count().then(n => { const v = pv.querySelector('.v'); if (v) v.textContent = n; }).catch(() => { const v = pv.querySelector('.v'); if (v) v.textContent = '0'; });
       return [
-        grp('', item('Apps on Home Screen', S.installed.length), item('Open apps', running.size), item('Notes', Array.isArray(notes) ? notes.length : 0),
+        grp('', item('Apps on Home Screen', S.installed.length), item('Open apps', running.size), item('Notes', Array.isArray(notes) ? notes.length : 0), pv,
           item('Wallpaper photo', customImg ? Math.round(customImg.length / 1024) + ' KB' : 'None')),
         grp('', act('Close all open apps', () => { let n = 0; for (const k of [...running.keys()]) if (k !== r.key) { closeApp(k, true); n++; } toast(BUILTIN['b:settings'], 'Settings', n ? 'Closed ' + n + (n === 1 ? ' app' : ' apps') : 'No other apps are open'); draw(); }),
           sure('Remove all apps from Home Screen', () => { for (const k of [...S.installed]) if (running.has(k)) closeApp(k, true); S.installed = []; S.apps = {}; S.ver = {}; S.upd = {}; S.trust = {}; S.hinted = {}; save(); drawBadge(); renderHome(); renderStore(); draw(); toast(BUILTIN['b:settings'], 'Settings', 'All apps removed'); }))
@@ -2308,7 +2371,7 @@ function settingsApp(r) {
       const rows = S.installed.filter(k => kindOf(S.apps[k]) !== 'tab').map(k =>
         toggle(S.apps[k].name, kindOf(S.apps[k]) === 'site' ? 'Website: this gives it the camera and microphone' : '', !walled(k), v => setTrust(k, v)));
       return [foot(grp('Full access', ...(rows.length ? rows : [item('No apps yet')])),
-        "Off means walled off: the app can't see your photos, notes or passcode, or use the camera or microphone. Some things only work with full access: video players, apps that run other apps inside them, and some saves. Walling an app off deletes nothing. Turn this on only for apps you trust.")];
+        "Off means walled off: the app can't see your photos and videos, notes or passcode, or use the camera or microphone. Some things only work with full access: video players, apps that run other apps inside them, and some saves. Walling an app off deletes nothing. Turn this on only for apps you trust.")];
     } },
     store: { title: 'App Store', build() {
       const src = el('select', 'srcsel'); src.append(new Option('App list: jsDelivr', 'cdn'), new Option('App list: GitHub (updates faster)', 'raw')); src.value = S.src === 'raw' ? 'raw' : 'cdn';
@@ -2347,7 +2410,342 @@ function settingsApp(r) {
   r.onShow = () => { closePad(); draw(); }; draw();
 }
 
-const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b:settings': settingsApp };
+// ===================== Photos and videos (saved in this browser, IndexedDB) =====================
+// One record per item: { id, type: 'photo' | 'video' | 'slomo' | 'timelapse', t (when), w, h, dur (seconds), fps, rate (playback speed),
+//   mime, blob (the file itself), thumb (a small picture, as text) }. Nothing else in the phone, and no app, can open this database.
+const Media = (() => {
+  const open = () => mediaDb || (mediaDb = new Promise((ok, no) => {
+    let q; try { q = indexedDB.open(MEDIA_DB, 1); } catch (e) { mediaDb = null; no(e); return; }
+    q.onupgradeneeded = () => { const s = q.result.createObjectStore('items', { keyPath: 'id' }); s.createIndex('t', 't'); };
+    q.onsuccess = () => { q.result.onversionchange = () => { q.result.close(); mediaDb = null; }; ok(q.result); };
+    q.onerror = () => { mediaDb = null; no(q.error); };
+    q.onblocked = () => { mediaDb = null; no(new Error('blocked')); };
+  }));
+  // runs fn(store) in one transaction; a request it returns is read when the transaction has finished
+  const run = (how, fn) => open().then(d => new Promise((ok, no) => {
+    let t, out;
+    try { t = d.transaction('items', how); out = fn(t.objectStore('items')); } catch (e) { no(e); return; }
+    t.oncomplete = () => ok(out && typeof out === 'object' && 'result' in out ? out.result : out);
+    t.onabort = () => no(t.error || new Error('aborted'));
+  }));
+  return {
+    add: item => run('readwrite', s => s.put(item)),
+    get: id => run('readonly', s => s.get(id)),
+    del: ids => run('readwrite', s => { for (const id of [].concat(ids)) s.delete(id); }),
+    count: () => run('readonly', s => s.count()),
+    all: () => run('readonly', s => s.getAll()).then(a => a.sort((x, y) => y.t - x.t)),
+    last: () => run('readonly', s => { const o = {}, q = s.index('t').openCursor(null, 'prev'); q.onsuccess = () => { o.result = q.result ? q.result.value : null; }; return o; })
+  };
+})();
+
+// ===================== Camera =====================
+const CAM_MODES = [['timelapse', 'TIME-LAPSE'], ['slomo', 'SLO-MO'], ['video', 'VIDEO'], ['photo', 'PHOTO']];
+const CAM_MAX = { video: 600, slomo: 300, timelapse: 1800 };   // longest recording, in seconds (it all sits in memory until it is saved)
+const CAM_EVERY = 500, CAM_FRAME = 40;                         // time-lapse: one picture every 500 ms, each shown for about 40 ms
+const camClock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const camFile = it => {
+  const d = new Date(it.t), p = n => String(n).padStart(2, '0'), m = it.mime || '';
+  return 'VUS_' + { photo: 'Photo', video: 'Video', slomo: 'SloMo', timelapse: 'TimeLapse' }[it.type] + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.' + (/mp4/.test(m) ? 'mp4' : /webm/.test(m) ? 'webm' : 'jpg');
+};
+function cameraApp(r) {
+  const root = el('div', 'napp cam'); r.el.append(root);
+  const stage = el('div', 'cam-stage'), view = el('div', 'cam-view'), vid = el('video');
+  vid.muted = true; vid.autoplay = true; vid.playsInline = true; vid.setAttribute('playsinline', '');
+  const flash = el('div', 'cam-flash'), tim = el('div', 'cam-time', '0:00'), chip = el('div', 'cam-chip'), msg = el('div', 'cam-msg');
+  view.append(vid, flash, tim, chip); stage.append(view, msg);
+  const ctl = el('div', 'cam-ctl'), strip = el('div', 'cam-modes'), mi = el('div', 'cam-mi'), row = el('div', 'cam-row');
+  const modeBtns = CAM_MODES.map(([k, label], i) => { const b = el('button', '', label); b.dataset.m = k; b.onclick = () => setMode(i); mi.append(b); return b; });
+  strip.append(mi);
+  const thumb = el('button', 'cam-thumb nopic'), shut = el('button', 'cam-shut'), flip = el('button', 'cam-flip');
+  thumb.setAttribute('aria-label', 'Latest photo or video'); shut.setAttribute('aria-label', 'Shutter'); flip.setAttribute('aria-label', 'Flip camera');
+  shut.append(el('i'));
+  flip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2M20 20v-4.5h-4.5"/></svg>';
+  flip.disabled = true;
+  row.append(thumb, shut, flip); ctl.append(strip, row); root.append(stage, ctl);
+
+  let idx = 3, stream = null, track = null, gen = 0, opening = false, again = false, want = false;
+  let facing = 'environment', flipped = false, devId = null, curDev = null, devs = [], fps = 30, ar = 3 / 4, sentAr = 0, key = '';
+  let rec = null, starting = false, offT = 0, shotT = 0, slowWarned = false, viewer = null, last = null;
+  const kind = () => CAM_MODES[idx][0];
+  const live = () => !!track && track.readyState === 'live';
+  const isOn = () => mode === 'app' && cur === r.key && !locked && !document.hidden;   // only then may the camera be on
+
+  // ----- layout: photos are 3:4 like an iPhone's, videos fill the screen -----
+  function layout() {
+    const sw = stage.clientWidth, sh = stage.clientHeight; if (!sw || !sh) return;
+    let w = sw, h = sh;
+    if (kind() === 'photo') { const a = sh >= sw ? 3 / 4 : 4 / 3; w = Math.min(sw, sh * a); h = w / a; ar = a; }
+    else ar = clamp(sw / sh, .5, 2);
+    view.style.width = Math.floor(w) + 'px'; view.style.height = Math.floor(h) + 'px';
+    placeModes();
+    if (live() && !rec && sentAr && Math.abs(Math.log(ar / sentAr)) > .02) fitStream();
+  }
+  function placeModes() {   // the chosen mode slides to the middle of the strip (sideways it is a plain list)
+    const b = modeBtns[idx]; if (!strip.clientWidth) return;
+    mi.style.transform = 'translateX(' + Math.round(strip.clientWidth / 2 - (b.offsetLeft + b.offsetWidth / 2)) + 'px)';
+  }
+  function fitStream() {   // asks the camera for the new shape (computer webcams crop to it)
+    sentAr = ar; const t = track;
+    try { t.applyConstraints({ aspectRatio: { ideal: ar } }).catch(() => {}); } catch (e) {}
+  }
+  function setMode(i) {
+    if (rec || starting || viewer || i === idx || i < 0 || i >= CAM_MODES.length) return;
+    idx = i; modeBtns.forEach((b, j) => b.classList.toggle('on', j === idx)); root.dataset.cam = kind();
+    layout(); ensure(); note();
+  }
+  modeBtns[idx].classList.add('on'); root.dataset.cam = kind();
+
+  // ----- the camera -----
+  const wantKey = () => (kind() === 'slomo' ? 'slo' : 'std') + '|' + facing + '|' + (devId || '');
+  function ensure() { if (want && !(live() && key === wantKey())) open(); }
+  async function open() {
+    clearTimeout(offT);
+    if (opening) { again = true; return; }
+    if (!want) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { problem('nocam'); return; }
+    opening = true; again = false; const my = ++gen;
+    try { const k = wantKey(), s = await getCam(); if (my !== gen || !want) s.getTracks().forEach(t => t.stop()); else attach(s, k); }
+    catch (e) { if (my === gen) problem(e && e.name); }
+    opening = false;
+    if (again && want) open();
+  }
+  async function getCam() {
+    const slo = kind() === 'slomo', big = kind() === 'photo' ? 1920 : 1280;
+    const v = { width: { ideal: big }, height: { ideal: big }, frameRate: { ideal: slo ? 240 : 30 }, aspectRatio: { ideal: ar } };
+    if (devId) v.deviceId = { exact: devId }; else v.facingMode = flipped ? { exact: facing } : { ideal: facing };
+    try { return await navigator.mediaDevices.getUserMedia({ video: v, audio: false }); }
+    catch (e) {
+      if (!e || (e.name !== 'OverconstrainedError' && e.name !== 'NotFoundError' && e.name !== 'TypeError')) throw e;
+      return navigator.mediaDevices.getUserMedia({ video: true, audio: false });   // the plain camera, whatever it can do
+    }
+  }
+  function attach(s, k) {
+    const old = stream; stream = s; track = s.getVideoTracks()[0]; key = k; flipped = false;
+    msg.classList.remove('on');
+    const st = track.getSettings ? track.getSettings() : {};
+    view.classList.toggle('mir', st.facingMode !== 'environment');   // a selfie preview is a mirror; the saved picture is not
+    curDev = st.deviceId || null; fps = st.frameRate ? Math.round(st.frameRate) : 30; sentAr = ar;
+    vid.srcObject = s; const p = vid.play(); if (p && p.catch) p.catch(() => {});
+    vid.onloadedmetadata = () => { if (stream === s && vid.videoHeight && Math.abs(Math.log(vid.videoWidth / vid.videoHeight / ar)) > .08) fitStream(); };   // some cameras ignore the shape at first
+    track.onended = () => { if (stream === s) { killStream(); problem('ended'); } };
+    if (old) old.getTracks().forEach(t => t.stop());
+    navigator.mediaDevices.enumerateDevices().then(l => { devs = l.filter(d => d.kind === 'videoinput'); flip.disabled = devs.length < 2 || !!rec; }).catch(() => {});
+    note();
+  }
+  function killStream() {
+    gen++; const s = stream; stream = null; track = null; key = '';
+    if (s) s.getTracks().forEach(t => t.stop());
+    vid.srcObject = null; note();
+  }
+  function note() {   // the frame-rate label for slow motion
+    const slo = kind() === 'slomo' && live();
+    chip.textContent = slo ? fps + ' fps' : ''; chip.classList.toggle('on', slo);
+    if (slo && fps <= 35 && !slowWarned) { slowWarned = true; toast(r.app, 'Slo-mo', 'This camera records ' + fps + ' frames a second, so slow motion will look choppy'); }
+  }
+  const PROBLEMS = {
+    NotAllowedError: ['Camera access is off', 'Allow the camera for this page in your browser (look next to the address bar), then try again.'],
+    SecurityError: ['Camera access is off', 'Allow the camera for this page in your browser (look next to the address bar), then try again.'],
+    NotFoundError: ['No camera found', 'Plug one in or check that it is turned on, then try again.'],
+    NotReadableError: ['The camera is busy', 'Another app or tab may be using it. Close it, then try again.'],
+    nocam: ['The camera can’t be used here', 'Browsers only allow it on secure pages (https:// or localhost).'],
+    NotSupportedError: ['The camera can’t be used here', 'This page isn’t allowed to use the camera. Browsers only allow it on secure pages (https:// or localhost), and a page inside another page needs that page’s permission.'],
+    ended: ['The camera was turned off', 'It may have been unplugged or switched off in your browser.']
+  };
+  function problem(name) {
+    const t = PROBLEMS[name] || ['The camera didn’t start', name ? 'The browser said: ' + name : 'Try again.'];
+    msg.textContent = '';
+    msg.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/><path d="M3 3l18 18"/></svg>';
+    msg.append(el('b', '', t[0]), el('p', '', t[1]));
+    if (name !== 'nocam') { const b = el('button', 'pill blue', 'Try Again'); b.onclick = () => { msg.classList.remove('on'); ensure(); }; msg.append(b); }
+    msg.classList.add('on');
+  }
+  function flipCam() {
+    if (rec || starting || !live() || flip.disabled) return;
+    const f = track.getSettings().facingMode;
+    if (f === 'user' || f === 'environment') { facing = f === 'user' ? 'environment' : 'user'; devId = null; flipped = true; }
+    else if (devs.length > 1) { const i = devs.findIndex(d => d.deviceId === curDev); devId = devs[(i + 1) % devs.length].deviceId; }
+    else return;
+    ensure();
+  }
+  flip.onclick = flipCam;
+
+  // ----- pictures -----
+  function cropOf() {   // the part of the camera picture the viewfinder shows
+    const vw = vid.videoWidth, vh = vid.videoHeight, a = view.clientWidth && view.clientHeight ? view.clientWidth / view.clientHeight : vw / vh;
+    let sw = vw, sh = vh; if (vw / vh > a) sw = vh * a; else sh = vw / a;
+    return { sx: (vw - sw) / 2, sy: (vh - sh) / 2, sw, sh };
+  }
+  function frame(maxEdge) {   // what the viewfinder shows right now, not mirrored
+    const c = cropOf(), k = Math.min(1, maxEdge / Math.max(c.sw, c.sh)), cv = document.createElement('canvas');
+    cv.width = Math.max(2, Math.round(c.sw * k / 2) * 2); cv.height = Math.max(2, Math.round(c.sh * k / 2) * 2);
+    cv.getContext('2d').drawImage(vid, c.sx, c.sy, c.sw, c.sh, 0, 0, cv.width, cv.height); return cv;
+  }
+  const thumbOf = () => { try { return vid.videoWidth ? frame(180).toDataURL('image/jpeg', .72) : ''; } catch (e) { return ''; } };
+  function keep(item) {
+    item.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); item.t = Date.now();
+    Media.add(item).then(() => { last = item; showThumb(); })
+      .catch(e => { showThumb(); toast(r.app, 'Camera', e && e.name === 'QuotaExceededError' ? 'Not enough room in this browser to save that' : 'Couldn’t save that'); });
+  }
+  function showThumb() {
+    thumb.style.backgroundImage = last && last.thumb ? 'url(' + last.thumb + ')' : '';
+    thumb.classList.toggle('nopic', !last);
+  }
+  Media.last().then(x => { if (!last) { last = x; showThumb(); } }).catch(() => {});
+  function snap() {
+    if (!live() || !vid.videoWidth) return;
+    const cv = frame(4096), th = thumbOf();
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    if (th) { thumb.style.backgroundImage = 'url(' + th + ')'; thumb.classList.remove('nopic'); }   // shown at once; the file follows
+    cv.toBlob(b => { if (b) keep({ type: 'photo', w: cv.width, h: cv.height, dur: 0, fps: 0, rate: 1, mime: 'image/jpeg', blob: b, thumb: th }); else { showThumb(); toast(r.app, 'Camera', 'Couldn’t save that'); } }, 'image/jpeg', .92);
+  }
+
+  // ----- recording -----
+  function pickMime() {
+    if (!window.MediaRecorder) return null;
+    for (const m of ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
+    return '';
+  }
+  async function startRec() {
+    const k = kind(), mime = pickMime();
+    if (mime === null) { toast(r.app, 'Camera', 'This browser can’t record video'); return; }
+    if (!live()) return;
+    starting = true;
+    let src = stream, ac = null, tl = null;
+    if (k === 'video') {   // the microphone is only asked for when you start recording
+      try { ac = await navigator.mediaDevices.getUserMedia({ audio: true }); src = new MediaStream([track, ...ac.getAudioTracks()]); }
+      catch (e) { ac = null; toast(r.app, 'Camera', 'Recording without sound'); }
+    }
+    if (!live() || !want) { if (ac) ac.getTracks().forEach(t => t.stop()); starting = false; return; }   // you left while it was asking
+    let w = vid.videoWidth, h = vid.videoHeight;
+    if (k === 'timelapse') {
+      const cv = frame(1280); tl = { cv, ctx: cv.getContext('2d'), n: 0 }; w = cv.width; h = cv.height;
+      src = cv.captureStream(0); tl.track = src.getVideoTracks()[0];
+    }
+    const opt = { videoBitsPerSecond: clamp(Math.round(w * h * 30 * .07), 1.5e6, 8e6) }; if (mime) opt.mimeType = mime;
+    let mr;
+    try { mr = new MediaRecorder(src, opt); }
+    catch (e) { try { mr = new MediaRecorder(src); } catch (e2) { if (ac) ac.getTracks().forEach(t => t.stop()); starting = false; toast(r.app, 'Camera', 'This browser can’t record video'); return; } }
+    const me = { mr, k, ac, tl, chunks: [], t0: performance.now(), w, h, fps, thumb: '', dur: 0 };
+    mr.ondataavailable = e => { if (e.data && e.data.size) me.chunks.push(e.data); };
+    mr.onstop = () => finish(me);
+    mr.onerror = () => { if (rec === me) stopRec(); };
+    rec = me; starting = false;
+    root.classList.add('rec'); tim.textContent = '0:00'; flip.disabled = true;
+    me.timer = setInterval(() => {
+      const s = (performance.now() - me.t0) / 1000; tim.textContent = camClock(s);
+      if (s >= CAM_MAX[k]) { stopRec(); toast(r.app, 'Camera', 'That is the longest recording it can make'); }
+    }, 250);
+    if (tl) {
+      const step = () => {   // the recorder only runs while a picture is being taken, so the waits between pictures vanish
+        if (rec !== me || !live()) return;
+        if (mr.state === 'paused') mr.resume();
+        const c = cropOf(); tl.ctx.drawImage(vid, c.sx, c.sy, c.sw, c.sh, 0, 0, tl.cv.width, tl.cv.height); tl.n++;
+        if (tl.track.requestFrame) tl.track.requestFrame();
+        setTimeout(() => { if (rec === me && mr.state === 'recording') mr.pause(); }, CAM_FRAME);
+      };
+      mr.start(); me.tlT = setInterval(step, CAM_EVERY); step();
+    } else mr.start(1000);
+  }
+  function stopRec() {
+    const me = rec; if (!me) return; rec = null;
+    root.classList.remove('rec'); flip.disabled = devs.length < 2;
+    clearInterval(me.timer); clearInterval(me.tlT);
+    me.thumb = thumbOf(); me.dur = (performance.now() - me.t0) / 1000;
+    try { if (me.mr.state !== 'inactive') me.mr.stop(); else finish(me); } catch (e) { finish(me); }
+    if (me.ac) me.ac.getTracks().forEach(t => t.stop());
+    if (me.tl) me.tl.track.stop();
+  }
+  function finish(me) {
+    if (me.done) return; me.done = true;
+    const blob = new Blob(me.chunks, { type: me.mr.mimeType || 'video/webm' });
+    if (!blob.size) { toast(r.app, 'Camera', 'Nothing was recorded'); return; }
+    const it = { type: me.k, w: me.w, h: me.h, dur: me.dur, fps: me.fps, rate: 1, mime: blob.type, blob, thumb: me.thumb };
+    if (me.k === 'slomo') it.rate = clamp(30 / Math.max(me.fps, 1), 1 / 8, 1 / 2);   // 240 fps plays 8 times slower, a 30 fps camera only 2 times
+    if (me.k === 'timelapse') it.dur = me.tl.n * CAM_FRAME / 1000;
+    keep(it);
+  }
+  function shutter() {
+    const t = Date.now(); if (t - shotT < 300) return; shotT = t;   // a key and a click must not both count
+    if (viewer || starting) return;
+    if (rec) { stopRec(); return; }
+    if (!live() || !vid.videoWidth) return;
+    if (kind() === 'photo') snap(); else startRec();
+  }
+  shut.onclick = () => { shut.blur(); shutter(); };
+
+  // ----- a small viewer for the newest item (the Photos app will replace it) -----
+  function closeViewer() {
+    if (!viewer) return;
+    const v = viewer; viewer = null;
+    const m = $('video', v.el); if (m) { m.pause(); m.removeAttribute('src'); m.load(); }
+    URL.revokeObjectURL(v.url); v.el.remove();
+  }
+  function openViewer(it) {
+    closeViewer();
+    const v = el('div', 'cam-viewer'), url = URL.createObjectURL(it.blob);
+    const top = el('div', 'cv-top'), done = el('button', 'cv-done', 'Done'), when = el('div', 'cv-when');
+    when.append(el('b', '', new Date(it.t).toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })), el('span', '', new Date(it.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })));
+    top.append(done, when, el('span')); done.onclick = closeViewer;
+    const box = el('div', 'cv-media'); let m;
+    if (it.type === 'photo') { m = el('img'); m.alt = 'Photo'; m.src = url; }
+    else {
+      m = el('video'); m.controls = true; m.playsInline = true; m.autoplay = true; const rate = it.rate || 1;
+      m.defaultPlaybackRate = rate;
+      m.addEventListener('loadedmetadata', () => {
+        m.playbackRate = rate;
+        if (m.duration === Infinity) { const fix = () => { m.removeEventListener('timeupdate', fix); m.currentTime = 0; m.playbackRate = rate; }; m.addEventListener('timeupdate', fix); m.currentTime = 1e101; }   // a recording without a length: let the browser find it
+      });
+      m.src = url;
+    }
+    box.append(m);
+    const bar = el('div', 'cv-bar'), dl = el('button'), del = el('button'), info = el('div', 'cv-info');
+    dl.setAttribute('aria-label', 'Save to this computer'); del.setAttribute('aria-label', 'Delete');
+    dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+    const trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+    del.innerHTML = trash;
+    info.textContent = { photo: 'Photo', video: 'Video', slomo: 'Slo-mo', timelapse: 'Time-lapse' }[it.type] + (it.dur ? ' · ' + camClock(Math.max(1, it.dur)) : '');
+    dl.onclick = () => { const a = el('a'); a.href = url; a.download = camFile(it); document.body.append(a); a.click(); a.remove(); };
+    let armT = 0;
+    del.onclick = () => {
+      if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Delete'; armT = setTimeout(() => { del.classList.remove('sure'); del.innerHTML = trash; }, 3000); return; }
+      clearTimeout(armT); closeViewer();
+      Media.del(it.id).then(() => Media.last()).then(x => { last = x; showThumb(); }).catch(() => toast(r.app, 'Camera', 'Couldn’t delete that'));
+    };
+    bar.append(dl, info, del); v.append(top, box, bar); root.append(v); viewer = { el: v, url };
+  }
+  thumb.onclick = () => { if (last && !rec) openViewer(last); };
+
+  // ----- keys, swipes and the phone's own comings and goings -----
+  r.keyFn = e => {
+    const k = e.key; if (viewer) return;
+    if (k === ' ' || k === 'Enter') { e.preventDefault(); shutter(); }
+    else if (k === 'ArrowRight') { e.preventDefault(); setMode(idx + 1); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); setMode(idx - 1); }
+  };
+  r.esc = () => { if (viewer) { closeViewer(); return true; } return false; };
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', e => { if (e.button > 0 || rec || viewer) return; sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', e => {
+    if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) setMode(idx + (dx < 0 ? 1 : -1));
+  });
+  stage.addEventListener('pointercancel', () => { sx = null; });
+  // the camera is only on while the app is on screen (setBody and the tab's visibility call this)
+  r.sync = () => {
+    const on = isOn(); if (on === want) return;
+    want = on;
+    if (on) { clearTimeout(offT); ensure(); layout(); }
+    else { if (rec) stopRec(); closeViewer(); clearTimeout(offT); offT = setTimeout(() => { if (!want) killStream(); }, 400); }
+  };
+  const vis = () => r.sync(); document.addEventListener('visibilitychange', vis);
+  const ro = new ResizeObserver(layout); ro.observe(stage); ro.observe(strip);
+  r.dispose = () => {   // the app was closed
+    want = false; if (rec) stopRec(); closeViewer(); clearTimeout(offT); killStream();
+    ro.disconnect(); document.removeEventListener('visibilitychange', vis);
+  };
+}
+
+const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b:settings': settingsApp, 'b:camera': cameraApp };
 
 // ===================== Keyboard (computer) =====================
 addEventListener('keydown', e => {
