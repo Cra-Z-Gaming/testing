@@ -415,6 +415,104 @@ body.land .cam-shut i{width:50px;height:50px}
 body.land .cam.rec .cam-shut i{width:26px;height:26px}
 body.land .cam-thumb,body.land .cam-flip{width:42px;height:42px}
 body.land .cam-thumb{grid-row:2;grid-column:1}body.land .cam-flip{grid-row:2;grid-column:2}
+/* Photos: the library grid, albums, the big viewer, Recently Deleted and Hidden */
+.ph{overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none}
+.ph :where(button){border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.ph-head{flex:none;display:flex;flex-direction:column;padding:0 14px 4px}
+.ph-nav1{display:flex;align-items:center;justify-content:space-between;min-height:34px}
+.ph-nav1 button{padding:6px 4px;color:var(--blue);font-size:17px}
+.ph-nav1 button[disabled]{opacity:.35;pointer-events:none}
+.ph-head h1{margin:0;font-size:33px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.ph-head small{font-size:13px;opacity:.6;font-weight:500}
+.ph-body{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px;padding:2px 0}
+.ph-cell{position:relative;aspect-ratio:1;background:#1c1c1e center/cover no-repeat;overflow:hidden;display:block;width:100%}
+.ph-cell.nothumb::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#2c2c2e,#1c1c1e)}
+.ph-cell .dur,.ph-cell .tag,.ph-cell .left{position:absolute;bottom:4px;font-size:11px;font-weight:600;line-height:1.2;text-shadow:0 0 4px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.8)}
+.ph-cell .dur{right:5px;font-variant-numeric:tabular-nums}
+.ph-cell .tag{left:5px;font-size:8px;letter-spacing:.2px;opacity:.95}
+.ph-cell .left{left:5px;font-size:10px}
+.ph-cell .chk{position:absolute;right:5px;bottom:5px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.28);display:none;align-items:center;justify-content:center}
+.ph-cell .chk svg{width:13px;height:13px;display:none}
+.ph.sel .ph-cell .chk{display:flex}
+.ph.sel .ph-cell .dur{display:none}
+.ph-cell.on::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.3);pointer-events:none}
+.ph-cell.on .chk{background:var(--blue)}
+.ph-cell.on .chk svg{display:block}
+.ph-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center}
+.ph-empty b{font-size:20px}.ph-empty span{max-width:260px;opacity:.6;font-size:15px;line-height:1.35}
+.ph-tabs{flex:none;display:flex;height:50px;border-top:.5px solid rgba(255,255,255,.2);background:rgba(24,24,26,.96)}
+.ph-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;color:#8e8e93}
+.ph-tabs button svg{width:25px;height:25px}
+.ph-tabs button.on{color:var(--blue)}
+.ph-tools{flex:none;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 14px;border-top:.5px solid rgba(255,255,255,.2);background:rgba(24,24,26,.96)}
+.ph-tools button{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:17px;border-radius:22px}
+.ph-tools button svg{width:24px;height:24px}
+.ph-tools button[disabled]{opacity:.35;pointer-events:none}
+.ph-tools .mid{font-size:13px;opacity:.7;color:#fff}
+.ph-tools .red{color:#ff453a}
+.ph-albums{padding:4px 14px 18px}
+.ph-albums h3{margin:14px 0 6px;font-size:20px;font-weight:700}
+.ph-albums .sbox{border-radius:12px}
+.ph-arow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 14px;text-align:left;border-top:.5px solid rgba(255,255,255,.12)}
+.ph-arow:first-child{border-top:0}
+.ph-arow svg.i{width:24px;height:24px;color:var(--blue);flex:none}
+.ph-arow .n{flex:1;font-size:17px}
+.ph-arow .c{opacity:.55;font-size:17px;display:flex;align-items:center;gap:4px}
+.ph-arow .c svg{width:15px;height:15px}
+.ph-arow .ch{width:9px;height:14px;opacity:.4}
+.ph-foot{padding:8px 16px 0;font-size:13px;line-height:1.35;opacity:.55}
+.ph-note{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);z-index:12;max-width:86%;padding:9px 16px;border-radius:18px;background:rgba(58,58,60,.96);font-size:14px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.ph-note.on{opacity:1}
+/* the big view */
+.ph-view{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;padding:inherit;overflow:hidden;touch-action:none;transform-origin:50% 55%}
+.ph-vbg{position:absolute;inset:0;background:#000;pointer-events:none}
+.ph-vtop{flex:none;position:relative;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;height:44px;padding:0 8px;transition:opacity .2s}
+.ph-vtop button{justify-self:start;padding:8px 6px;color:var(--blue);font-weight:500;font-size:17px}
+.ph-when{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;text-align:center}
+.ph-when b{font-size:13px}.ph-when span{opacity:.65}
+.ph-vmid{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
+.ph-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.ph-slide img,.ph-slide video{max-width:100%;max-height:100%;object-fit:contain;background:#000;-webkit-user-drag:none}
+.ph-slide .pb{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ph-slide .pb svg{width:26px;height:26px;margin-left:3px}
+.ph-vbar{flex:none;position:relative;display:flex;align-items:center;justify-content:space-around;height:52px;padding:0 6px;transition:opacity .2s}
+.ph-vbar button{min-width:48px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:var(--blue);font-size:17px;padding:0 10px}
+.ph-vbar button svg{width:24px;height:24px}
+.ph-vbar .red{color:#ff453a}
+.ph-view.bare .ph-vtop,.ph-view.bare .ph-vbar,.ph-view.drag .ph-vtop,.ph-view.drag .ph-vbar{opacity:0;pointer-events:none}
+.ph-arrow{position:absolute;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:rgba(60,60,64,.7);display:none;align-items:center;justify-content:center;z-index:2;opacity:0;transition:opacity .15s}
+.ph-arrow svg{width:16px;height:16px}
+.ph-arrow.l{left:8px}.ph-arrow.r{right:8px}
+@media (hover:hover) and (pointer:fine){.ph-arrow{display:flex}.ph-vmid:hover .ph-arrow{opacity:1}.ph-view.bare .ph-arrow{display:none}}
+.ph-arrow[disabled]{opacity:0!important;pointer-events:none}
+/* the info sheet (swipe up) */
+.ph-info{position:absolute;left:0;right:0;bottom:0;z-index:4;max-height:70%;overflow:hidden;border-radius:16px 16px 0 0;background:#1c1c1e;padding:8px 16px 38px;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:none;scrollbar-width:none}
+.ph-info.long{overflow-y:auto;touch-action:pan-y}
+.ph-info::-webkit-scrollbar{display:none}
+.ph-info.on{transform:none}
+.ph-info .gr{width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 10px}
+.ph-info h4{margin:0 0 8px;font-size:17px}
+.ph-info .row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:.5px solid rgba(255,255,255,.14);font-size:15px}
+.ph-info .row:first-of-type{border-top:0}
+.ph-info .row span:first-child{opacity:.6;flex:none}
+.ph-info .row span:last-child{text-align:right;overflow-wrap:anywhere}
+.ph-dim{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.4);display:none}
+.ph-dim.on{display:block}
+body.land .ph-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+body.land .ph-head{padding-bottom:0}
+body.land .ph-head h1{font-size:26px}
+body.land .ph-tabs,body.land .ph-tools{height:42px}
+body.land .ph-tabs button{flex-direction:row;gap:6px;font-size:12px}
+body.land .ph-tabs button svg{width:20px;height:20px}
+body.land .ph-vtop{height:36px}body.land .ph-vbar{height:44px}
+body.land .ph-note{bottom:56px}
+.ph-page{flex:1;min-height:0;display:flex;flex-direction:column}
+.ph-foot.c{text-align:center;padding:14px 16px 20px;font-size:15px;opacity:.7}
+.ph-albums .ph-foot{padding:10px 4px 0}
+.ph-arow .i{width:24px;height:24px;color:var(--blue);flex:none;display:flex}
+.ph-arow .i svg{width:24px;height:24px}
+.ph-arow{color:#fff}
 /* app details sheet: short and centred, buttons in a row */
 body.land .sheet{justify-content:center}
 body.land .sheet .bd{max-width:560px;max-height:calc(100% - 34px);overflow-y:auto;padding:14px 20px 26px}
@@ -495,7 +593,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.1 (12.12.2026)';
+const VERSION = '2.2 (12.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -566,7 +664,8 @@ const BUILTIN = {
   'b:notes':    { name: 'Notes',      svg: SVG.notes, bg: 'linear-gradient(160deg,#ffe066,#f5b301)' },
   'b:calc':     { name: 'Calculator', svg: SVG.calc,  bg: 'linear-gradient(160deg,#4a4a50,#1c1c1f)' },
   'b:settings': { name: 'Settings',   svg: SVG.gear,  bg: 'linear-gradient(160deg,#a3a7b0,#5f646d)' },
-  'b:camera':   { name: 'Camera',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></svg>', bg: 'linear-gradient(160deg,#9b9ea8,#474a52)' }
+  'b:camera':   { name: 'Camera',     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.8"/></svg>', bg: 'linear-gradient(160deg,#9b9ea8,#474a52)' },
+  'b:photos':   { name: 'Photos',     svg: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#ff453a" fill-opacity=".82" transform="rotate(0 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#ff9f0a" fill-opacity=".82" transform="rotate(45 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#ffd60a" fill-opacity=".82" transform="rotate(90 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#30d158" fill-opacity=".82" transform="rotate(135 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#64d2ff" fill-opacity=".82" transform="rotate(180 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#0a84ff" fill-opacity=".82" transform="rotate(225 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#bf5af2" fill-opacity=".82" transform="rotate(270 12 12)"/><ellipse cx="12" cy="7" rx="2.6" ry="4.4" fill="#ff375f" fill-opacity=".82" transform="rotate(315 12 12)"/></svg>', bg: 'linear-gradient(160deg,#ffffff,#e3e4ea)' }
 };
 const VUS_ICON = { name: 'VUS', icon: 'V', color: 'green' };
 
@@ -2412,7 +2511,8 @@ function settingsApp(r) {
 
 // ===================== Photos and videos (saved in this browser, IndexedDB) =====================
 // One record per item: { id, type: 'photo' | 'video' | 'slomo' | 'timelapse', t (when), w, h, dur (seconds), fps, rate (playback speed),
-//   mime, blob (the file itself), thumb (a small picture, as text) }. Nothing else in the phone, and no app, can open this database.
+//   mime, blob (the file itself), thumb (a small picture, as text), and, set by the Photos app: del (when it was deleted, so it sits in
+//   Recently Deleted) and hid (true = in Hidden) }. Nothing else in the phone, and no app, can open this database.
 const Media = (() => {
   const open = () => mediaDb || (mediaDb = new Promise((ok, no) => {
     let q; try { q = indexedDB.open(MEDIA_DB, 1); } catch (e) { mediaDb = null; no(e); return; }
@@ -2428,13 +2528,20 @@ const Media = (() => {
     t.oncomplete = () => ok(out && typeof out === 'object' && 'result' in out ? out.result : out);
     t.onabort = () => no(t.error || new Error('aborted'));
   }));
+  const subs = new Set(), ping = x => { subs.forEach(f => { try { f(); } catch (e) {} }); return x; };   // Camera and Photos hear about every change
   return {
-    add: item => run('readwrite', s => s.put(item)),
+    add: item => run('readwrite', s => s.put(item)).then(ping),
     get: id => run('readonly', s => s.get(id)),
-    del: ids => run('readwrite', s => { for (const id of [].concat(ids)) s.delete(id); }),
+    del: ids => run('readwrite', s => { for (const id of [].concat(ids)) s.delete(id); }).then(ping),
+    patch: (ids, fn) => run('readwrite', s => { for (const id of [].concat(ids)) { const q = s.get(id); q.onsuccess = () => { const v = q.result; if (v) { fn(v); s.put(v); } }; } }).then(ping),
     count: () => run('readonly', s => s.count()),
     all: () => run('readonly', s => s.getAll()).then(a => a.sort((x, y) => y.t - x.t)),
-    last: () => run('readonly', s => { const o = {}, q = s.index('t').openCursor(null, 'prev'); q.onsuccess = () => { o.result = q.result ? q.result.value : null; }; return o; })
+    last: () => run('readonly', s => {   // the newest one that is not deleted or hidden
+      const o = {}, q = s.index('t').openCursor(null, 'prev');
+      q.onsuccess = () => { const c = q.result; if (c && (c.value.del || c.value.hid)) { c.continue(); return; } o.result = c ? c.value : null; };
+      return o;
+    }),
+    watch: f => { subs.add(f); return () => subs.delete(f); }
   };
 })();
 
@@ -2591,6 +2698,7 @@ function cameraApp(r) {
     thumb.classList.toggle('nopic', !last);
   }
   Media.last().then(x => { if (!last) { last = x; showThumb(); } }).catch(() => {});
+  const unwatch = Media.watch(() => { Media.last().then(x => { last = x; showThumb(); }).catch(() => {}); });
   function snap() {
     if (!live() || !vid.videoWidth) return;
     const cv = frame(4096), th = thumbOf();
@@ -2673,7 +2781,7 @@ function cameraApp(r) {
   }
   shut.onclick = () => { shut.blur(); shutter(); };
 
-  // ----- a small viewer for the newest item (the Photos app will replace it) -----
+  // ----- a small viewer for the newest item (everything else is in the Photos app) -----
   function closeViewer() {
     if (!viewer) return;
     const v = viewer; viewer = null;
@@ -2709,7 +2817,7 @@ function cameraApp(r) {
     del.onclick = () => {
       if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = 'Delete'; armT = setTimeout(() => { del.classList.remove('sure'); del.innerHTML = trash; }, 3000); return; }
       clearTimeout(armT); closeViewer();
-      Media.del(it.id).then(() => Media.last()).then(x => { last = x; showThumb(); }).catch(() => toast(r.app, 'Camera', 'Couldn’t delete that'));
+      Media.patch(it.id, v => { v.del = Date.now(); }).then(() => toast(r.app, 'Camera', 'Moved to Recently Deleted')).catch(() => toast(r.app, 'Camera', 'Couldn’t delete that'));
     };
     bar.append(dl, info, del); v.append(top, box, bar); root.append(v); viewer = { el: v, url };
   }
@@ -2741,11 +2849,422 @@ function cameraApp(r) {
   const ro = new ResizeObserver(layout); ro.observe(stage); ro.observe(strip);
   r.dispose = () => {   // the app was closed
     want = false; if (rec) stopRec(); closeViewer(); clearTimeout(offT); killStream();
-    ro.disconnect(); document.removeEventListener('visibilitychange', vis);
+    ro.disconnect(); document.removeEventListener('visibilitychange', vis); unwatch();
   };
 }
 
-const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b:settings': settingsApp, 'b:camera': cameraApp };
+// ===================== Photos (the gallery) =====================
+// Shows everything Camera saved. Items are never removed at once: Delete moves them to Recently Deleted (30 days), and Hide moves
+// them to Hidden. Both albums are locked with the phone's passcode while one is set; they lock again whenever Photos leaves the screen.
+// The flags live on the same records as the pictures: del = when it was deleted, hid = true when hidden.
+const PH_KEEP = 30 * 86400000;   // Recently Deleted keeps things for 30 days
+const PH_NAME = { photo: 'Photo', video: 'Video', slomo: 'Slo-mo', timelapse: 'Time-lapse' };
+const PH_TITLE = { video: 'Videos', slomo: 'Slo-mo', timelapse: 'Time-lapse', hidden: 'Hidden', deleted: 'Recently Deleted' };
+const phIc = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const PH = {
+  lib: phIc('<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>'),
+  albums: phIc('<rect x="3.5" y="8" width="17" height="12.5" rx="2.4"/><path d="M6.5 4.8h11"/>'),
+  trash: phIc('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', 1.9),
+  save: phIc('<path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', 1.9),
+  hide: phIc('<path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a14 14 0 0 1-2.6 3.4M6.5 7.7C4.4 9.2 2.9 11.1 2.5 12c1 2 4.5 6 9.5 6 1.3 0 2.5-.3 3.6-.8"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/>', 1.8),
+  show: phIc('<path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6z"/><circle cx="12" cy="12" r="3"/>', 1.8),
+  info: phIc('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/>', 1.8),
+  lock: phIc('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>', 1.9),
+  video: phIc('<rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>', 1.8),
+  slomo: phIc('<circle cx="12" cy="12" r="8.5" stroke-dasharray="2.2 2.6"/><circle cx="12" cy="12" r="2.2"/>', 1.8),
+  timelapse: phIc('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>', 1.8),
+  chev: '<svg class="ch" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>',
+  left: '<svg viewBox="0 0 9 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>',
+  right: '<svg viewBox="0 0 9 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>',
+  check: '<svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#fff"/></svg>'
+};
+const phDay = t => { const d = new Date(t); return d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
+const phTime = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const phSize = n => n < 1024 ? n + ' bytes' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const phLeft = it => Math.max(0, Math.ceil((it.del + PH_KEEP - Date.now()) / 86400000));
+const phDays = it => { const n = phLeft(it); return n + (n === 1 ? ' day' : ' days'); };
+
+function photosApp(r) {
+  const root = el('div', 'napp ph'); r.el.append(root);
+  const page = el('div', 'ph-page'), head = el('div', 'ph-head'), sc = el('div', 'scroll'), foot = el('div');
+  page.append(head, sc, foot); root.append(page);
+  let items = [], loaded = false, bad = false, gen = 0, want = false;
+  let view = 'library', album = null, sel = null, unl = false, stick = true;
+  let pad = null, viewer = null, sheet = null, noteEl = null, noteT = 0;
+  const isOn = () => mode === 'app' && cur === r.key && !locked && !document.hidden;
+  const ctxOf = () => view === 'album' ? album : view;
+  const byIds = ids => items.filter(i => ids.includes(i.id));
+
+  // ----- what each place shows (oldest first, newest at the bottom, like an iPhone) -----
+  function listOf(ctx) {
+    const live = items.filter(i => !i.del && !i.hid);
+    const a = ctx === 'library' ? live : ctx === 'hidden' ? items.filter(i => i.hid && !i.del) : ctx === 'deleted' ? items.filter(i => i.del) : live.filter(i => i.type === ctx);
+    return a.slice().reverse();
+  }
+  function load() {
+    const my = ++gen;
+    Media.all().then(a => {
+      if (my !== gen) return;
+      const old = a.filter(i => i.del && Date.now() - i.del > PH_KEEP);
+      if (old.length) { Media.del(old.map(i => i.id)).catch(() => {}); a = a.filter(i => !old.includes(i)); }
+      items = a; bad = false; loaded = true;
+      if (sel) for (const id of [...sel]) if (!items.some(i => i.id === id)) sel.delete(id);
+      draw();
+    }).catch(() => { if (my !== gen) return; bad = true; loaded = true; draw(); });
+  }
+  const unwatch = Media.watch(load);
+
+  // ----- passcode for Hidden and Recently Deleted -----
+  const closePad = () => { if (pad) { pad.el.remove(); pad = null; } };
+  function askCode(then) {
+    const c = passcode(); if (!c || unl) return then();
+    closePad(); if (document.activeElement) document.activeElement.blur();
+    pad = codePad({ title: 'Enter Passcode', len: c.len, check: true, cancel: closePad, done(v, p) { if (tryCode(v)) { unl = true; closePad(); then(); } else p.fail(); } });
+    root.append(pad.el);
+  }
+  function openAlbum(name) {
+    const go = () => { view = 'album'; album = name; sel = null; stick = true; draw(); };
+    if (name === 'hidden' || name === 'deleted') askCode(go); else go();
+  }
+  function relock() {   // Photos left the screen: the locked albums lock again
+    unl = false; closePad(); closeSheet();
+    if (view === 'album' && (album === 'hidden' || album === 'deleted')) { view = 'albums'; album = null; sel = null; stick = true; draw(); }
+  }
+
+  // ----- small helpers -----
+  function note(msg) {
+    if (!noteEl) { noteEl = el('div', 'ph-note'); root.append(noteEl); }
+    noteEl.textContent = msg; noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => noteEl.classList.remove('on'), 2200);
+  }
+  function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
+  function openSheet(title, label, fn) {
+    closeSheet(); const d = el('div', 'ask'), go = el('button', '', label), no = el('button', '', 'Cancel');
+    go.style.color = '#ff453a'; go.onclick = () => { closeSheet(); fn(); }; no.onclick = closeSheet;
+    d.append(el('b', '', title), go, no); root.append(d); sheet = d;
+  }
+  const many = (n, one, more) => n === 1 ? one : n + ' ' + more;
+  function change(ids, fn, msg) { return Media.patch(ids, fn).then(() => { if (msg) note(msg); }).catch(() => note('That didn’t work')); }
+  const toTrash = ids => change(ids, v => { v.del = Date.now(); }, many(ids.length, 'Moved to Recently Deleted', 'items moved to Recently Deleted'));
+  const recover = ids => change(ids, v => { delete v.del; }, many(ids.length, 'Recovered', 'items recovered'));
+  const hideIds = ids => change(ids, v => { v.hid = true; }, many(ids.length, 'Hidden. Find it in Albums > Hidden', 'items hidden. Find them in Albums > Hidden'));
+  const unhideIds = ids => change(ids, v => { delete v.hid; }, many(ids.length, 'Back in the Library', 'items back in the Library'));
+  function wipe(ids) {
+    openSheet(ids.length === 1 ? 'This item will be deleted for good.' : 'These ' + ids.length + ' items will be deleted for good.', ids.length === 1 ? 'Delete Item' : 'Delete ' + ids.length + ' Items',
+      () => { sel = null; draw(); Media.del(ids).then(() => note(many(ids.length, 'Deleted', 'items deleted'))).catch(() => note('That didn’t work')); });
+  }
+  function saveItems(list) {
+    list.forEach((it, k) => setTimeout(() => {
+      try { const u = URL.createObjectURL(it.blob), a = el('a'); a.href = u; a.download = camFile(it); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); } catch (e) {}
+    }, k * 300));
+    note(many(list.length, 'Saving to this computer…', 'items saving to this computer…'));
+  }
+
+  // ----- the screen: title bar, grid or albums, tab bar or tools -----
+  function draw() { drawHead(); drawBody(); drawFoot(); }
+  function drawHead() {
+    head.textContent = '';
+    const ctx = ctxOf(), list = view === 'albums' ? [] : listOf(ctx), row = el('div', 'ph-nav1');
+    let L = el('span'), R = el('span');
+    if (view === 'album' && !sel) { L = el('button', '', '‹ Albums'); L.onclick = () => { view = 'albums'; album = null; sel = null; stick = true; draw(); }; }
+    if (view !== 'albums' && list.length) { R = el('button', '', sel ? 'Cancel' : 'Select'); R.onclick = () => { sel = sel ? null : new Set(); draw(); }; }
+    row.append(L, R);
+    const t = sel ? (sel.size ? sel.size + (sel.size === 1 ? ' Item Selected' : ' Items Selected') : 'Select Items') : view === 'library' ? 'Library' : view === 'albums' ? 'Albums' : PH_TITLE[album];
+    head.append(row, el('h1', '', t)); root.classList.toggle('sel', !!sel);
+  }
+  function emptyEl(t, s) { const d = el('div', 'ph-empty'); d.append(el('b', '', t), el('span', '', s)); return d; }
+  function cellEl(it, i, list, ctx) {
+    const b = el('button', 'ph-cell'); b.dataset.id = it.id;
+    b.setAttribute('aria-label', PH_NAME[it.type] + ', ' + phDay(it.t) + ', ' + phTime(it.t));
+    if (it.thumb) b.style.backgroundImage = 'url(' + it.thumb + ')'; else b.classList.add('nothumb');
+    if (it.type !== 'photo') b.append(el('span', 'dur', camClock(Math.max(1, it.dur || 0))));
+    if (ctx === 'deleted') b.append(el('span', 'left', phDays(it)));
+    else if (it.type === 'slomo' || it.type === 'timelapse') b.append(el('span', 'tag', it.type === 'slomo' ? 'SLO-MO' : 'TIME-LAPSE'));
+    const k = el('span', 'chk'); k.innerHTML = PH.check; b.append(k);
+    if (sel && sel.has(it.id)) b.classList.add('on');
+    b.onclick = () => {
+      if (sel) { if (sel.has(it.id)) sel.delete(it.id); else sel.add(it.id); b.classList.toggle('on', sel.has(it.id)); drawHead(); drawFoot(); }
+      else openViewer(list, i, ctx);
+    };
+    return b;
+  }
+  function albumsEl() {
+    const w = el('div', 'ph-albums'), live = items.filter(i => !i.del && !i.hid), pass = !!passcode();
+    const row = (icon, name, count, locked, fn) => {
+      const b = el('button', 'ph-arow'); b.innerHTML = '<span class="i">' + icon + '</span>';
+      b.append(el('span', 'n', name));
+      const c = el('span', 'c'); if (locked) { c.innerHTML = PH.lock; } else c.append(String(count));
+      c.insertAdjacentHTML('beforeend', PH.chev); b.append(c); b.onclick = fn; return b;
+    };
+    const types = ['video', 'slomo', 'timelapse'].map(t => [t, live.filter(i => i.type === t).length]).filter(x => x[1]);
+    if (types.length) {
+      const box = el('div', 'sbox'); types.forEach(([t, n]) => box.append(row(PH[t], PH_TITLE[t], n, false, () => openAlbum(t))));
+      w.append(el('h3', '', 'Media Types'), box);
+    }
+    const box = el('div', 'sbox');
+    box.append(row(PH.hide, 'Hidden', items.filter(i => i.hid && !i.del).length, pass, () => openAlbum('hidden')),
+      row(PH.trash, 'Recently Deleted', items.filter(i => i.del).length, pass, () => openAlbum('deleted')));
+    w.append(el('h3', '', 'Utilities'), box);
+    w.append(el('div', 'ph-foot', pass ? 'Hidden and Recently Deleted open with your phone passcode.' : 'To lock Hidden and Recently Deleted, turn on a passcode in Settings > Lock Screen.'));
+    return w;
+  }
+  function drawBody() {
+    const atEnd = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 60, top = sc.scrollTop;
+    sc.textContent = '';
+    if (bad) { sc.append(emptyEl('Photos can’t open', 'This browser won’t let the phone keep photos and videos.')); return; }
+    if (!loaded) return;
+    if (view === 'albums') { sc.append(albumsEl()); sc.scrollTop = stick ? 0 : top; stick = false; return; }
+    const ctx = ctxOf(), list = listOf(ctx);
+    if (!list.length) {
+      sc.append(ctx === 'library' ? emptyEl('No Photos or Videos', 'Take photos and videos with Camera and they show up here.')
+        : ctx === 'hidden' ? emptyEl('No Hidden Photos or Videos', 'Hide one from its big view and it goes here.')
+        : ctx === 'deleted' ? emptyEl('No Deleted Photos or Videos', 'Things you delete stay here for 30 days.')
+        : emptyEl('No ' + PH_TITLE[ctx], 'Nothing here yet.'));
+      return;
+    }
+    if (ctx === 'deleted') sc.append(el('div', 'ph-foot', 'Photos and videos show here for 30 days, then they are deleted for good.'));
+    const g = el('div', 'ph-grid'); list.forEach((it, i) => g.append(cellEl(it, i, list, ctx))); sc.append(g);
+    const np = list.filter(i => i.type === 'photo').length, nv = list.length - np;
+    sc.append(el('div', 'ph-foot c', [np && np + (np === 1 ? ' Photo' : ' Photos'), nv && nv + (nv === 1 ? ' Video' : ' Videos')].filter(Boolean).join(', ')));
+    sc.scrollTop = stick || atEnd ? sc.scrollHeight : top; stick = false;
+  }
+  function tb(content, fn, cls, off) { const b = el('button', cls || ''); if (content.charAt(0) === '<') b.innerHTML = content; else b.textContent = content; if (off) b.disabled = true; else b.onclick = fn; return b; }
+  function drawFoot() {
+    foot.textContent = '';
+    const ctx = ctxOf();
+    if (sel) {
+      const ids = [...sel], bar = el('div', 'ph-tools'), n = ids.length;
+      if (ctx === 'deleted') {
+        const all = n ? ids : listOf('deleted').map(i => i.id);
+        bar.append(tb(n ? 'Recover' : 'Recover All', () => { recover(all); sel = null; draw(); }, '', !all.length), tb(n ? 'Delete' : 'Delete All', () => wipe(all), 'red', !all.length));
+      } else {
+        bar.append(tb(PH.save, () => { saveItems(byIds(ids)); sel = null; draw(); }, '', !n),
+          ctx === 'hidden' ? tb(PH.show, () => { unhideIds(ids); sel = null; draw(); }, '', !n) : tb(PH.hide, () => { hideIds(ids); sel = null; draw(); }, '', !n),
+          tb(PH.trash, () => { toTrash(ids); sel = null; draw(); }, 'red', !n));
+        bar.children[0].setAttribute('aria-label', 'Save to this computer'); bar.children[1].setAttribute('aria-label', ctx === 'hidden' ? 'Unhide' : 'Hide'); bar.children[2].setAttribute('aria-label', 'Delete');
+      }
+      foot.append(bar); return;
+    }
+    if (view === 'album') return;
+    const bar = el('div', 'ph-tabs');
+    [['library', 'Library', PH.lib], ['albums', 'Albums', PH.albums]].forEach(([k, label, svg]) => {
+      const b = el('button', view === k ? 'on' : ''); b.innerHTML = svg; b.append(label);
+      b.onclick = () => { if (view !== k) { view = k; album = null; sel = null; } stick = true; draw(); };
+      bar.append(b);
+    });
+    foot.append(bar);
+  }
+
+  // ----- the big view: swipe left and right for the others, down to leave, up for the details -----
+  function openViewer(list, i, ctx) {
+    closeViewer();
+    const v = el('div', 'ph-view'), bg = el('div', 'ph-vbg'), top = el('div', 'ph-vtop'), mid = el('div', 'ph-vmid'), bar = el('div', 'ph-vbar');
+    const back = el('button', '', '‹ ' + (ctx === 'library' ? 'Library' : PH_TITLE[ctx])), when = el('div', 'ph-when');
+    const arL = el('button', 'ph-arrow l'), arR = el('button', 'ph-arrow r');
+    arL.innerHTML = PH.left; arR.innerHTML = PH.right; arL.setAttribute('aria-label', 'Previous'); arR.setAttribute('aria-label', 'Next');
+    top.append(back, when, el('span')); mid.append(arL, arR);
+    const V = viewer = { el: v, bg, mid, when, arL, arR, seq: list.slice(), idx: i, ctx, slides: new Map(), off: 0, info: null, closing: false };
+    back.onclick = () => dismiss(); arL.onclick = () => go(-1); arR.onclick = () => go(1);
+    const b = (svg, label, fn, cls) => { const x = tb(svg, fn, cls); x.setAttribute('aria-label', label); return x; };
+    if (ctx === 'deleted') {
+      bar.style.justifyContent = 'space-between'; bar.style.padding = '0 14px';
+      bar.append(tb('Recover', () => { recover([cur1().id]); removeCur(); }), tb('Delete', () => wipeCur(), 'red'));
+    } else {
+      bar.append(b(PH.save, 'Save to this computer', () => saveItems([cur1()])),
+        ctx === 'hidden' ? b(PH.show, 'Unhide', () => { unhideIds([cur1().id]); removeCur(); }) : b(PH.hide, 'Hide', () => { hideIds([cur1().id]); removeCur(); }),
+        b(PH.info, 'Info', () => V.info ? closeInfo() : openInfo()),
+        b(PH.trash, 'Delete', () => { toTrash([cur1().id]); removeCur(); }, 'red'));
+    }
+    v.append(bg, top, mid, bar); root.append(v);
+    gestures(V); place(false); chrome();
+  }
+  const cur1 = () => viewer.seq[viewer.idx];
+  function wipeCur() {
+    const V = viewer, it = cur1();
+    openSheet('This item will be deleted for good.', 'Delete Item', () => { Media.del(it.id).then(() => note('Deleted')).catch(() => note('That didn’t work')); if (viewer === V) removeCur(); });
+  }
+  const xf = (V, i) => 'translate3d(calc(' + (i - V.idx) * 100 + '% + ' + ((i - V.idx) * 14 + V.off) + 'px),0,0)';
+  function mkSlide(it) {
+    const d = el('div', 'ph-slide'); let url = '', m, pb = null;
+    try { url = URL.createObjectURL(it.blob); } catch (e) {}
+    if (it.type === 'photo') { m = el('img'); m.alt = 'Photo'; m.draggable = false; m.src = url || it.thumb || ''; }
+    else {
+      m = el('video'); m.playsInline = true; m.preload = 'metadata'; if (it.thumb) m.poster = it.thumb;
+      const rate = it.rate || 1; m.defaultPlaybackRate = rate;
+      m.addEventListener('loadedmetadata', () => {
+        m.playbackRate = rate;
+        if (m.duration === Infinity) { const fix = () => { m.removeEventListener('timeupdate', fix); m.currentTime = 0; m.playbackRate = rate; }; m.addEventListener('timeupdate', fix); m.currentTime = 1e101; }   // a recording without a length: let the browser find it
+      });
+      pb = el('div', 'pb'); pb.innerHTML = PH.play;
+      m.addEventListener('play', () => pb.style.display = 'none'); m.addEventListener('pause', () => pb.style.display = ''); m.addEventListener('ended', () => pb.style.display = '');
+      m.src = url;
+    }
+    d.append(m); if (pb) d.append(pb);
+    return { el: d, url, m };
+  }
+  function dropSlide(V, i) {
+    const s = V.slides.get(i); if (!s) return; V.slides.delete(i);
+    if (s.m.tagName === 'VIDEO') { s.m.pause(); s.m.removeAttribute('src'); s.m.load(); }
+    URL.revokeObjectURL(s.url); s.el.remove();
+  }
+  function place(anim) {   // the slides sit side by side; only the current one and its two neighbours exist
+    const V = viewer; if (!V) return;
+    const lo = V.idx - 1, hi = V.idx + 1, fresh = [];
+    for (let i = lo; i <= hi; i++) if (i >= 0 && i < V.seq.length && !V.slides.has(i)) {
+      const s = mkSlide(V.seq[i]); V.slides.set(i, s); V.mid.insertBefore(s.el, V.mid.firstChild);
+      s.el.style.transition = 'none'; s.el.style.transform = xf(V, i); fresh.push(s);
+    }
+    if (fresh.length) void V.mid.offsetWidth;
+    for (const [i, s] of [...V.slides]) {
+      if (i < lo || i > hi) { dropSlide(V, i); continue; }
+      if (!fresh.includes(s)) s.el.style.transition = anim ? '' : 'none';
+      s.el.style.transform = xf(V, i);
+      if (s.m.tagName === 'VIDEO') { s.m.controls = i === V.idx; if (i !== V.idx) s.m.pause(); }
+    }
+  }
+  function chrome() {
+    const V = viewer, it = cur1();
+    V.when.textContent = ''; V.when.append(el('b', '', phDay(it.t)), el('span', '', V.ctx === 'deleted' ? phDays(it) + ' left' : phTime(it.t)));
+    V.arL.disabled = V.idx <= 0; V.arR.disabled = V.idx >= V.seq.length - 1;
+    closeInfo();
+  }
+  function go(d) {
+    const V = viewer; if (!V || V.closing) return;
+    const j = V.idx + d;
+    if (d && j >= 0 && j < V.seq.length) { V.idx = j; V.off = 0; place(true); chrome(); } else { V.off = 0; place(true); }
+  }
+  function removeCur() {   // the item left this list (deleted, hidden, unhidden or recovered)
+    const V = viewer; if (!V) return;
+    const k = V.idx; V.seq.splice(k, 1);
+    if (!V.seq.length) { closeViewer(); return; }
+    for (const i of [...V.slides.keys()]) dropSlide(V, i);
+    V.idx = Math.min(k, V.seq.length - 1); V.off = 0; place(false); chrome();
+  }
+  function closeViewer() {
+    const V = viewer; if (!V) return; viewer = null;
+    for (const i of [...V.slides.keys()]) dropSlide(V, i);
+    V.el.remove();
+  }
+  function dismiss() {
+    const V = viewer; if (!V || V.closing) return; V.closing = true; closeInfo();
+    V.el.classList.add('drag'); V.el.style.transition = 'transform .22s ease-in, opacity .22s ease-in'; V.bg.style.transition = 'opacity .22s'; V.bg.style.opacity = '0';
+    V.el.style.transform = 'translateY(' + Math.round(V.el.clientHeight * .25) + 'px) scale(.7)'; V.el.style.opacity = '0';
+    setTimeout(() => { if (viewer === V) closeViewer(); }, 240);
+  }
+  function springBack(V) {
+    V.el.style.transition = 'transform .22s ease'; V.bg.style.transition = 'opacity .22s'; V.el.style.transform = ''; V.bg.style.opacity = '';
+    V.el.classList.remove('drag'); setTimeout(() => { if (viewer === V) { V.el.style.transition = ''; V.bg.style.transition = ''; } }, 260);
+  }
+  function openInfo() {
+    const V = viewer; if (!V || V.info || V.closing) return;
+    const it = cur1(), d = el('div', 'ph-info'), dim = el('div', 'ph-dim');
+    const mime = it.mime || '', fmt = /jpeg|jpg/.test(mime) ? 'JPEG' : /mp4/.test(mime) ? 'MPEG-4' : /webm/.test(mime) ? 'WebM' : mime || 'Unknown';
+    const rows = [['Taken', phDay(it.t) + ', ' + phTime(it.t)], ['Kind', PH_NAME[it.type]], ['Name', camFile(it)]];
+    if (it.w && it.h) rows.push(['Size', it.w + ' × ' + it.h + (it.w * it.h >= 1e5 ? ' (' + (it.w * it.h / 1e6).toFixed(1) + ' MP)' : '')]);
+    if (it.blob && it.blob.size != null) rows.push(['File size', phSize(it.blob.size)]);
+    rows.push(['Format', fmt]);
+    if (it.type !== 'photo') {
+      rows.push(['Length', camClock(Math.max(1, it.dur || 0))]);
+      if (it.type === 'slomo' && it.fps) rows.push(['Recorded at', Math.round(it.fps) + ' frames a second']);
+      if (it.type === 'slomo' && it.rate && it.rate < 1) rows.push(['Plays at', '1/' + Math.round(1 / it.rate) + ' speed']);
+    }
+    if (it.del) rows.push(['Deleted', phDay(it.del) + ' (' + phDays(it) + ' left)']);
+    if (it.hid) rows.push(['Album', 'Hidden']);
+    d.append(el('div', 'gr'), el('h4', '', PH_NAME[it.type] + ' info'));
+    for (const [a, c] of rows) { const x = el('div', 'row'); x.append(el('span', '', a), el('span', '', c)); d.append(x); }
+    V.el.append(dim, d); void d.offsetWidth; d.classList.add('on'); dim.classList.add('on'); V.info = { el: d, dim };
+    d.classList.toggle('long', d.scrollHeight > d.clientHeight + 2);
+  }
+  function closeInfo() {
+    const V = viewer; if (!V || !V.info) return;
+    const { el: d, dim } = V.info; V.info = null; d.classList.remove('on'); dim.remove(); setTimeout(() => d.remove(), 300);
+  }
+  function gestures(V) {
+    const v = V.el; let g = null, wacc = 0, wt = 0, wr = 0;
+    v.addEventListener('pointerdown', e => {
+      if (e.button > 0 || g || V.closing) return;
+      const t = e.target;
+      const inf = t.closest('.ph-info');
+      if (t.closest('button') || (inf && inf.classList.contains('long') && !t.closest('.gr'))) return;   // a long info sheet scrolls by itself
+      if (t.tagName === 'VIDEO' && e.clientY > t.getBoundingClientRect().bottom - 60 * SC) return;   // the video's own controls
+      g = { id: e.pointerId, p: pt(e), tr: tracker(), ax: '', dx: 0, dy: 0, t0: performance.now(), video: t.tagName === 'VIDEO' };
+      g.tr.add(g.p);
+    });
+    v.addEventListener('pointermove', e => {
+      if (!g || e.pointerId !== g.id) return;
+      if (e.pointerType === 'mouse' && !e.buttons) { end(true); return; }
+      const p = pt(e); g.tr.add(p); g.dx = p.x - g.p.x; g.dy = p.y - g.p.y;
+      if (!g.ax) {
+        if (Math.hypot(g.dx, g.dy) < 8) return;
+        g.ax = Math.abs(g.dx) > Math.abs(g.dy) ? 'x' : 'y';
+        if (V.info && g.ax === 'x') g.ax = 'n';
+        try { v.setPointerCapture(e.pointerId); } catch (er) {}
+      }
+      if (g.ax === 'x') { const n = V.seq.length, edge = (V.idx === 0 && g.dx > 0) || (V.idx === n - 1 && g.dx < 0); V.off = edge ? g.dx * .35 : g.dx; place(false); }
+      else if (g.ax === 'y' && g.dy > 0 && !V.info) {
+        const k = clamp(g.dy / 500, 0, 1); v.classList.add('drag'); v.style.transition = 'none'; V.bg.style.transition = 'none';
+        v.style.transform = 'translateY(' + Math.round(g.dy * .5) + 'px) scale(' + (1 - k * .3).toFixed(3) + ')'; V.bg.style.opacity = String(1 - k);
+      }
+    });
+    function end(cancel) {
+      const s = g; g = null; if (!s) return;
+      try { v.releasePointerCapture(s.id); } catch (er) {}
+      const vel = s.tr.v();
+      if (!s.ax) {   // a tap: shows or hides the buttons (a tap on a video plays or pauses it)
+        if (!cancel && performance.now() - s.t0 < 500) { if (V.info) closeInfo(); else if (!s.video) v.classList.toggle('bare'); }
+        return;
+      }
+      if (s.ax === 'x') {
+        const w = V.mid.clientWidth || 1; let d = 0;
+        if (!cancel) { if (s.dx < -w * .2 || vel.x < -.45) d = 1; else if (s.dx > w * .2 || vel.x > .45) d = -1; }
+        go(d);
+      } else if (s.ax === 'y') {
+        if (s.dy > 0) { if (V.info) closeInfo(); else if (!cancel && (s.dy > 110 || vel.y > .6)) dismiss(); else springBack(V); }
+        else if (!cancel && (s.dy < -50 || vel.y < -.5)) openInfo();
+      }
+    }
+    v.addEventListener('pointerup', () => end(false)); v.addEventListener('pointercancel', () => end(true)); v.addEventListener('lostpointercapture', e => { if (e.target === v) end(true); });   // (a touch first holds the picture it landed on, which lets go when the view takes over)
+    V.mid.addEventListener('wheel', e => {   // a trackpad or a sideways wheel
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); clearTimeout(wr); wr = setTimeout(() => { wacc = 0; }, 220);
+      if (wt) return; wacc += e.deltaX;
+      if (Math.abs(wacc) > 50) { go(wacc > 0 ? 1 : -1); wacc = 0; wt = setTimeout(() => { wt = 0; }, 380); }
+    }, { passive: false });
+  }
+
+  // ----- keys, Esc and the phone's own comings and goings -----
+  r.keyFn = e => {
+    if (pad) { if (pad.key(e)) e.preventDefault(); return; }
+    if (sheet) return;
+    const V = viewer; if (!V || V.closing) return;
+    const k = e.key;
+    if (k === 'ArrowRight') { e.preventDefault(); go(1); }
+    else if (k === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    else if (k === 'ArrowDown') { e.preventDefault(); if (V.info) closeInfo(); else dismiss(); }
+    else if (k === 'ArrowUp' || k === 'i') { e.preventDefault(); openInfo(); }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (V.ctx === 'deleted') wipeCur(); else { toTrash([cur1().id]); removeCur(); } }
+  };
+  r.esc = () => {   // one step back each time; on the first screen it goes Home
+    if (pad) { closePad(); return true; }
+    if (sheet) { closeSheet(); return true; }
+    if (viewer) { if (viewer.info) closeInfo(); else dismiss(); return true; }
+    if (sel) { sel = null; draw(); return true; }
+    if (view === 'album') { view = 'albums'; album = null; stick = true; draw(); return true; }
+    return false;
+  };
+  r.sync = () => {   // only while Photos is on screen; leaving locks Hidden and Recently Deleted again
+    const on = isOn(); if (on === want) return;
+    want = on;
+    if (on) { load(); return; }
+    if (viewer) { for (const s of viewer.slides.values()) if (s.m.tagName === 'VIDEO') s.m.pause(); if (viewer.ctx === 'hidden' || viewer.ctx === 'deleted') closeViewer(); }
+    relock();
+  };
+  const vis = () => r.sync(); document.addEventListener('visibilitychange', vis);
+  r.dispose = () => { closeViewer(); closePad(); unwatch(); clearTimeout(noteT); document.removeEventListener('visibilitychange', vis); };
+  draw(); load();
+}
+
+const NATIVE = { 'b:store': storeApp, 'b:notes': notesApp, 'b:calc': calcApp, 'b:settings': settingsApp, 'b:camera': cameraApp, 'b:photos': photosApp };
 
 // ===================== Keyboard (computer) =====================
 addEventListener('keydown', e => {
