@@ -467,20 +467,15 @@ body.land .cam-thumb{grid-row:2;grid-column:1}body.land .cam-flip{grid-row:2;gri
 /* the big view */
 .ph-view{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;padding:inherit;overflow:hidden;touch-action:none;transform-origin:50% 55%}
 .ph-vbg{position:absolute;inset:0;background:#000;pointer-events:none}
-.ph-vtop{flex:none;position:relative;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;height:44px;padding:0 8px;transition:opacity .2s}
-.ph-vtop button{justify-self:start;padding:8px 6px;color:var(--blue);font-weight:500;font-size:17px}
-.ph-when{display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.3;text-align:center}
-.ph-when b{font-size:13px}.ph-when span{opacity:.65}
+.ph-vtop{flex:none;position:relative;z-index:5;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;padding:0 8px;transition:opacity .2s}
+.ph-when{display:flex;flex-direction:column;align-items:center;line-height:1.2;text-align:center;pointer-events:none}
+.ph-when b{font-size:17px;font-weight:600}.ph-when span{font-size:12px;color:#8d8d92}
 .ph-vmid{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
 .ph-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
 .ph-slide img,.ph-slide video{max-width:100%;max-height:100%;object-fit:contain;background:#000;-webkit-user-drag:none}
-.ph-slide .pb{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;pointer-events:none}
-.ph-slide .pb svg{width:26px;height:26px;margin-left:3px}
-.ph-vbar{flex:none;position:relative;display:flex;align-items:center;justify-content:space-around;height:52px;padding:0 6px;transition:opacity .2s}
-.ph-vbar button{min-width:48px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:var(--blue);font-size:17px;padding:0 10px}
-.ph-vbar button svg{width:24px;height:24px}
+.ph-vbar{flex:none;position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;height:44px;margin:0 0 4px;padding:0 33px;transition:opacity .2s}
 .ph-vbar .red{color:#ff453a}
-.ph-view.bare .ph-vtop,.ph-view.bare .ph-vbar,.ph-view.drag .ph-vtop,.ph-view.drag .ph-vbar{opacity:0;pointer-events:none}
+.ph-view.bare .ph-vtop,.ph-view.bare .ph-vbar,.ph-view.bare .ph-strip,.ph-view.bare .ph-vc,.ph-view.drag .ph-vtop,.ph-view.drag .ph-vbar,.ph-view.drag .ph-strip,.ph-view.drag .ph-vc{opacity:0;pointer-events:none}
 .ph-arrow{position:absolute;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:rgba(60,60,64,.7);display:none;align-items:center;justify-content:center;z-index:2;opacity:0;transition:opacity .15s}
 .ph-arrow svg{width:16px;height:16px}
 .ph-arrow.l{left:8px}.ph-arrow.r{right:8px}
@@ -499,13 +494,67 @@ body.land .cam-thumb{grid-row:2;grid-column:1}body.land .cam-flip{grid-row:2;gri
 .ph-info .row span:last-child{text-align:right;overflow-wrap:anywhere}
 .ph-dim{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.4);display:none}
 .ph-dim.on{display:block}
+.ph-rb{position:relative;width:28px;height:28px;border-radius:50%;background:#1e1e1e;color:var(--blue);display:flex;align-items:center;justify-content:center;justify-self:start}
+.ph-rb.r{justify-self:end}
+.ph-rb::after{content:'';position:absolute;inset:-8px}
+.ph-rb svg{width:auto;height:14px}
+.ph-rb.r svg{width:17px;height:5px}
+.ph-cb{width:44px;height:44px;border-radius:50%;background:#1e1e1e;color:var(--blue);display:flex;align-items:center;justify-content:center}
+.ph-cb svg{width:22px;height:22px}
+.ph-pill{display:flex;height:44px;border-radius:22px;background:#1e1e1e}
+.ph-pill button{width:52px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--blue)}
+.ph-pill button svg{width:22px;height:22px}
+.ph-vbar .tx{min-width:48px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:22px;color:var(--blue);font-size:17px;padding:0 10px}
+.ph-strip{flex:none;position:relative;z-index:5;height:30px;margin:12px 0 17px;overflow:hidden;touch-action:none;transition:opacity .2s;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.ph-sin{position:absolute;left:0;top:0;height:100%;display:flex;gap:3px;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.ph-sin.nt{transition:none}
+.ph-sth{flex:none;width:20px;height:30px;background:#1c1c1e center/cover no-repeat;transition:width .28s cubic-bezier(.2,.8,.2,1)}
+.ph-sth.cur{width:50px}
+.ph-sin.nt .ph-sth{transition:none}
+.ph-vc{position:absolute;left:19px;right:19px;bottom:24px;z-index:2;display:flex;flex-direction:column;gap:18px;transition:opacity .2s}
+.ph-slide:not(.cur) .ph-vc{display:none}
+.ph-vc .r{display:flex;justify-content:space-between;align-items:center;height:22px}
+.ph-vc .r button{position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.ph-vc .r button::after{content:'';position:absolute;inset:-10px}
+.ph-vc .r svg{width:20px;height:20px}
+.ph-vc .sb{position:relative;height:7px;border-radius:4px;background:#1e1e1e;touch-action:none;cursor:pointer}
+.ph-vc .sb::after{content:'';position:absolute;left:0;right:0;top:-14px;bottom:-14px}
+.ph-vc .sb i{display:block;height:100%;width:0;border-radius:4px;background:#fff;pointer-events:none}
+.ph-menu{position:absolute;right:8px;top:calc(100% + 1px);width:250px;z-index:6;border-radius:18px;overflow:hidden;background:#1e1e1e;transform-origin:100% 0;animation:phpop .18s ease-out;box-shadow:0 10px 34px rgba(0,0,0,.55)}
+@keyframes phpop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.ph-menu button{display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;padding:0 19px 0 17px;font-size:17px;color:#f6f6f6;text-align:left;border-top:1px solid rgba(255,255,255,.28)}
+.ph-menu button:first-child,.ph-menu .gap+button{border-top:0}
+.ph-menu button:active{background:#2c2c2e}
+.ph-menu button svg{width:20px;height:20px;flex:none}
+.ph-menu .gap{height:8px;background:#191919}
+.ph-mscrim{position:absolute;inset:0;z-index:4}
+.ph-sheet{position:absolute;inset:0;z-index:60}
+.ph-scrim{position:absolute;inset:0;background:rgba(0,0,0,.42)}
+.ph-as{position:absolute;left:8px;right:8px;bottom:34px;max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.ph-as .blk{border-radius:14px;overflow:hidden;background:#1c1c1e}
+.ph-as .msg{padding:16px;text-align:center;font-size:13px;line-height:17px;color:#9a9a9a}
+.ph-as .go,.ph-as .row{display:flex;align-items:center;justify-content:center;width:100%;height:57px;font-size:20px;color:#ff453a;background:#202020;border-top:1px solid rgba(255,255,255,.14)}
+.ph-as .go.calm{color:#4693ff}
+.ph-as .no{height:57px;border-radius:14px;background:#2b2b2d;color:#4693ff;font-size:20px;font-weight:600}
+.ph-as .row{justify-content:space-between;height:50px;padding:0 17px;font-size:17px;color:#f6f6f6;background:#1c1c1e}
+.ph-as .row svg{width:20px;height:20px}
+.ph-as .hd{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.ph-as .hd i{flex:none;width:44px;height:44px;border-radius:8px;background:#2c2c2e center/cover no-repeat}
+.ph-as .hd b{display:block;font-size:15px}
+.ph-as .hd small{display:block;font-size:13px;color:#8d8d92}
+.ph-as .ttl{padding:16px 16px 6px;text-align:center;font-size:17px;font-weight:600}
+.ph-as input{display:block;width:calc(100% - 32px);height:40px;margin:6px 16px 14px;padding:0 10px;border:0;border-radius:10px;background:#2c2c2e;color:#fff;font:inherit;color-scheme:dark}
+.ph-cell .fv{position:absolute;left:5px;bottom:4px;width:14px;height:14px;color:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}
+.ph-cell .fv svg{width:14px;height:14px;display:block}
+.ph-cell.fav .tag,.ph-cell.fav .left{left:23px}
+.ph.sel .ph-cell .fv{display:none}
 body.land .ph-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
 body.land .ph-head{padding-bottom:0}
 body.land .ph-head h1{font-size:26px}
 body.land .ph-tabs,body.land .ph-tools{height:42px}
 body.land .ph-tabs button{flex-direction:row;gap:6px;font-size:12px}
 body.land .ph-tabs button svg{width:20px;height:20px}
-body.land .ph-vtop{height:36px}body.land .ph-vbar{height:44px}
+body.land .ph-vtop{height:36px}body.land .ph-vbar{height:44px}body.land .ph-strip{margin:6px 0 8px}
 body.land .ph-note{bottom:56px}
 .ph-page{flex:1;min-height:0;display:flex;flex-direction:column}
 .ph-foot.c{text-align:center;padding:14px 16px 20px;font-size:15px;opacity:.7}
@@ -593,7 +642,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.2 (12.12.2026)';
+const VERSION = '2.3 (13.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -2402,7 +2451,7 @@ function settingsApp(r) {
           nav('Display & Brightness', 'display', { svg: SVG.sun, bg: '#0a84ff' }), nav('Wallpaper', 'wall', { svg: SVG.image, bg: '#32ade6' })),
         grp('', nav('Notifications', 'notif', { svg: SICON.bell, bg: '#ff3b30' }), nav('Lock Screen', 'lock', { svg: SVG.lock, bg: '#30b0c7' }),
           nav('Privacy & Security', 'privacy', { svg: SICON.shield, bg: '#0a84ff' })),
-        grp('', nav('App Store', 'store', { svg: SVG.bag, bg: '#0a64e6' }))
+        grp('', nav('App Store', 'store', { svg: SVG.bag, bg: '#0a64e6' }), nav('Photos', 'photos', { svg: BUILTIN['b:photos'].svg, bg: '#fff' }))
       ];
     } },
     battery: { title: 'Battery', build() {
@@ -2436,6 +2485,9 @@ function settingsApp(r) {
         grp('', act('Close all open apps', () => { let n = 0; for (const k of [...running.keys()]) if (k !== r.key) { closeApp(k, true); n++; } toast(BUILTIN['b:settings'], 'Settings', n ? 'Closed ' + n + (n === 1 ? ' app' : ' apps') : 'No other apps are open'); draw(); }),
           sure('Remove all apps from Home Screen', () => { for (const k of [...S.installed]) if (running.has(k)) closeApp(k, true); S.installed = []; S.apps = {}; S.ver = {}; S.upd = {}; S.trust = {}; S.hinted = {}; save(); drawBadge(); renderHome(); renderStore(); draw(); toast(BUILTIN['b:settings'], 'Settings', 'All apps removed'); }))
       ];
+    } },
+    photos: { title: 'Photos', build() {
+      return [foot(grp('', toggle('Show Hidden Album', '', S.phHidden !== false, v => { S.phHidden = v; save(); })), 'When this is on, the Hidden album is listed in Photos under Albums > Utilities.')];
     } },
     access: { title: 'Accessibility', build() {
       return [
@@ -2859,7 +2911,7 @@ function cameraApp(r) {
 // The flags live on the same records as the pictures: del = when it was deleted, hid = true when hidden.
 const PH_KEEP = 30 * 86400000;   // Recently Deleted keeps things for 30 days
 const PH_NAME = { photo: 'Photo', video: 'Video', slomo: 'Slo-mo', timelapse: 'Time-lapse' };
-const PH_TITLE = { video: 'Videos', slomo: 'Slo-mo', timelapse: 'Time-lapse', hidden: 'Hidden', deleted: 'Recently Deleted' };
+const PH_TITLE = { favorites: 'Favorites', video: 'Videos', slomo: 'Slo-mo', timelapse: 'Time-lapse', hidden: 'Hidden', deleted: 'Recently Deleted' };
 const phIc = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
 const PH = {
   lib: phIc('<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>'),
@@ -2877,10 +2929,26 @@ const PH = {
   left: '<svg viewBox="0 0 9 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>',
   right: '<svg viewBox="0 0 9 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L7 7l-5.5 5.5"/></svg>',
   check: '<svg viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7.5l3 3 6-7"/></svg>',
-  play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#fff"/></svg>'
+  play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="#fff"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="#fff"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="#fff"/></svg>',
+  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="#fff"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',
+  mute: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="#fff"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+  back: '<svg viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5L2 7l5.5 5.5"/></svg>',
+  dots: '<svg viewBox="0 0 17 5" fill="currentColor"><circle cx="2.4" cy="2.5" r="2.1"/><circle cx="8.5" cy="2.5" r="2.1"/><circle cx="14.6" cy="2.5" r="2.1"/></svg>',
+  heart: phIc('<path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.4 3.4 5 6.8 5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.4 0 5.5 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/>', 1.8),
+  heartOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.4 3.4 5 6.8 5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.4 0 5.5 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>',
+  copy: phIc('<rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/><path d="M15.5 8.5V6.9a2.4 2.4 0 0 0-2.4-2.4H6.9a2.4 2.4 0 0 0-2.4 2.4v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/>'),
+  dup: phIc('<rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/><path d="M15.5 8.5V6.9a2.4 2.4 0 0 0-2.4-2.4H6.9a2.4 2.4 0 0 0-2.4 2.4v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/><path d="M14.5 11.8v5.4M11.8 14.5h5.4"/>'),
+  slide: phIc('<rect x="7.5" y="9" width="13" height="10" rx="2.2"/><path d="M12.3 11.8l4.2 2.2-4.2 2.2z" fill="currentColor"/><path d="M4.5 15.5V8.2A2.2 2.2 0 0 1 6.7 6H16"/>'),
+  cal: phIc('<rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
 };
 const phDay = t => { const d = new Date(t); return d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
-const phTime = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const phTime = t => { const o = { hour: 'numeric', minute: '2-digit' }; if (S.h24 === true) { o.hourCycle = 'h23'; o.hour = '2-digit'; } else if (S.h24 === false) o.hour12 = true; return new Date(t).toLocaleTimeString([], o); };
+const phTitle = t => {   // the big view's title: Today, Yesterday, the weekday for the last week, then the date
+  const d = new Date(t), n = new Date(), k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  return k === 0 ? 'Today' : k === 1 ? 'Yesterday' : k > 1 && k < 7 ? d.toLocaleDateString([], { weekday: 'long' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+};
+const phKind = list => list.length && list.every(i => i.type === 'photo') ? 'Photo' : list.length && list.every(i => i.type !== 'photo') ? 'Video' : 'Item';
 const phSize = n => n < 1024 ? n + ' bytes' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const phLeft = it => Math.max(0, Math.ceil((it.del + PH_KEEP - Date.now()) / 86400000));
 const phDays = it => { const n = phLeft(it); return n + (n === 1 ? ' day' : ' days'); };
@@ -2891,7 +2959,7 @@ function photosApp(r) {
   page.append(head, sc, foot); root.append(page);
   let items = [], loaded = false, bad = false, gen = 0, want = false;
   let view = 'library', album = null, sel = null, unl = false, stick = true;
-  let pad = null, viewer = null, sheet = null, noteEl = null, noteT = 0;
+  let pad = null, viewer = null, sheet = null, noteEl = null, noteT = 0, muteAll = false;
   const isOn = () => mode === 'app' && cur === r.key && !locked && !document.hidden;
   const ctxOf = () => view === 'album' ? album : view;
   const byIds = ids => items.filter(i => ids.includes(i.id));
@@ -2899,7 +2967,7 @@ function photosApp(r) {
   // ----- what each place shows (oldest first, newest at the bottom, like an iPhone) -----
   function listOf(ctx) {
     const live = items.filter(i => !i.del && !i.hid);
-    const a = ctx === 'library' ? live : ctx === 'hidden' ? items.filter(i => i.hid && !i.del) : ctx === 'deleted' ? items.filter(i => i.del) : live.filter(i => i.type === ctx);
+    const a = ctx === 'library' ? live : ctx === 'favorites' ? live.filter(i => i.fav) : ctx === 'hidden' ? items.filter(i => i.hid && !i.del) : ctx === 'deleted' ? items.filter(i => i.del) : live.filter(i => i.type === ctx);
     return a.slice().reverse();
   }
   function load() {
@@ -2910,7 +2978,7 @@ function photosApp(r) {
       if (old.length) { Media.del(old.map(i => i.id)).catch(() => {}); a = a.filter(i => !old.includes(i)); }
       items = a; bad = false; loaded = true;
       if (sel) for (const id of [...sel]) if (!items.some(i => i.id === id)) sel.delete(id);
-      draw();
+      draw(); syncViewer();
     }).catch(() => { if (my !== gen) return; bad = true; loaded = true; draw(); });
   }
   const unwatch = Media.watch(load);
@@ -2938,20 +3006,24 @@ function photosApp(r) {
     noteEl.textContent = msg; noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => noteEl.classList.remove('on'), 2200);
   }
   function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
-  function openSheet(title, label, fn) {
-    closeSheet(); const d = el('div', 'ask'), go = el('button', '', label), no = el('button', '', 'Cancel');
-    go.style.color = '#ff453a'; go.onclick = () => { closeSheet(); fn(); }; no.onclick = closeSheet;
-    d.append(el('b', '', title), go, no); root.append(d); sheet = d;
+  function sheetOf(...blocks) {   // an iPhone-style sheet: blocks of buttons above a Cancel button
+    closeSheet(); const w = el('div', 'ph-sheet'), dim = el('div', 'ph-scrim'), d = el('div', 'ph-as'), no = el('button', 'no', 'Cancel');
+    dim.onclick = closeSheet; no.onclick = closeSheet; d.append(...blocks, no); w.append(dim, d); root.append(w); sheet = w;
+  }
+  function openSheet(msg, label, fn, calm) {   // a question with one button (red, or blue when calm)
+    const blk = el('div', 'blk'), go = el('button', calm ? 'go calm' : 'go', label);
+    go.onclick = () => { closeSheet(); fn(); }; blk.append(el('div', 'msg', msg), go); sheetOf(blk);
   }
   const many = (n, one, more) => n === 1 ? one : n + ' ' + more;
   function change(ids, fn, msg) { return Media.patch(ids, fn).then(() => { if (msg) note(msg); }).catch(() => note('That didn’t work')); }
   const toTrash = ids => change(ids, v => { v.del = Date.now(); }, many(ids.length, 'Moved to Recently Deleted', 'items moved to Recently Deleted'));
   const recover = ids => change(ids, v => { delete v.del; }, many(ids.length, 'Recovered', 'items recovered'));
-  const hideIds = ids => change(ids, v => { v.hid = true; }, many(ids.length, 'Hidden. Find it in Albums > Hidden', 'items hidden. Find them in Albums > Hidden'));
+  const hideIds = ids => change(ids, v => { v.hid = true; }, S.phHidden === false ? many(ids.length, 'Hidden', 'items hidden') : many(ids.length, 'Hidden. Find it in Albums > Hidden', 'items hidden. Find them in Albums > Hidden'));
   const unhideIds = ids => change(ids, v => { delete v.hid; }, many(ids.length, 'Back in the Library', 'items back in the Library'));
-  function wipe(ids) {
-    openSheet(ids.length === 1 ? 'This item will be deleted for good.' : 'These ' + ids.length + ' items will be deleted for good.', ids.length === 1 ? 'Delete Item' : 'Delete ' + ids.length + ' Items',
-      () => { sel = null; draw(); Media.del(ids).then(() => note(many(ids.length, 'Deleted', 'items deleted'))).catch(() => note('That didn’t work')); });
+  function wipe(ids, then) {   // deleting for good (from Recently Deleted)
+    const n = ids.length, k = phKind(byIds(ids));
+    openSheet((n === 1 ? 'This ' + k.toLowerCase() + ' will be' : 'These ' + n + ' ' + k.toLowerCase() + 's will be') + ' deleted permanently. This action cannot be undone.', n === 1 ? 'Delete ' + k : 'Delete ' + n + ' ' + k + 's',
+      () => { Media.del(ids).then(() => note(many(n, 'Deleted', 'items deleted'))).catch(() => note('That didn’t work')); if (then) then(); });
   }
   function saveItems(list) {
     list.forEach((it, k) => setTimeout(() => {
@@ -2975,11 +3047,12 @@ function photosApp(r) {
   function emptyEl(t, s) { const d = el('div', 'ph-empty'); d.append(el('b', '', t), el('span', '', s)); return d; }
   function cellEl(it, i, list, ctx) {
     const b = el('button', 'ph-cell'); b.dataset.id = it.id;
-    b.setAttribute('aria-label', PH_NAME[it.type] + ', ' + phDay(it.t) + ', ' + phTime(it.t));
+    b.setAttribute('aria-label', PH_NAME[it.type] + ', ' + phDay(it.t) + ', ' + phTime(it.t) + (it.fav ? ', Favorite' : ''));
     if (it.thumb) b.style.backgroundImage = 'url(' + it.thumb + ')'; else b.classList.add('nothumb');
     if (it.type !== 'photo') b.append(el('span', 'dur', camClock(Math.max(1, it.dur || 0))));
     if (ctx === 'deleted') b.append(el('span', 'left', phDays(it)));
     else if (it.type === 'slomo' || it.type === 'timelapse') b.append(el('span', 'tag', it.type === 'slomo' ? 'SLO-MO' : 'TIME-LAPSE'));
+    if (it.fav) { b.classList.add('fav'); const f = el('span', 'fv'); f.innerHTML = PH.heartOn; b.append(f); }
     const k = el('span', 'chk'); k.innerHTML = PH.check; b.append(k);
     if (sel && sel.has(it.id)) b.classList.add('on');
     b.onclick = () => {
@@ -2996,16 +3069,19 @@ function photosApp(r) {
       const c = el('span', 'c'); if (locked) { c.innerHTML = PH.lock; } else c.append(String(count));
       c.insertAdjacentHTML('beforeend', PH.chev); b.append(c); b.onclick = fn; return b;
     };
+    const hOn = S.phHidden !== false, mine = el('div', 'sbox');
+    mine.append(row(PH.heart, 'Favorites', live.filter(i => i.fav).length, false, () => openAlbum('favorites'))); w.append(el('h3', '', 'My Albums'), mine);
     const types = ['video', 'slomo', 'timelapse'].map(t => [t, live.filter(i => i.type === t).length]).filter(x => x[1]);
     if (types.length) {
       const box = el('div', 'sbox'); types.forEach(([t, n]) => box.append(row(PH[t], PH_TITLE[t], n, false, () => openAlbum(t))));
       w.append(el('h3', '', 'Media Types'), box);
     }
     const box = el('div', 'sbox');
-    box.append(row(PH.hide, 'Hidden', items.filter(i => i.hid && !i.del).length, pass, () => openAlbum('hidden')),
-      row(PH.trash, 'Recently Deleted', items.filter(i => i.del).length, pass, () => openAlbum('deleted')));
+    if (hOn) box.append(row(PH.hide, 'Hidden', items.filter(i => i.hid && !i.del).length, pass, () => openAlbum('hidden')));
+    box.append(row(PH.trash, 'Recently Deleted', items.filter(i => i.del).length, pass, () => openAlbum('deleted')));
     w.append(el('h3', '', 'Utilities'), box);
-    w.append(el('div', 'ph-foot', pass ? 'Hidden and Recently Deleted open with your phone passcode.' : 'To lock Hidden and Recently Deleted, turn on a passcode in Settings > Lock Screen.'));
+    const what = hOn ? 'Hidden and Recently Deleted' : 'Recently Deleted';
+    w.append(el('div', 'ph-foot', pass ? what + (hOn ? ' open' : ' opens') + ' with your phone passcode.' : 'To lock ' + what + ', turn on a passcode in Settings > Lock Screen.'));
     return w;
   }
   function drawBody() {
@@ -3019,6 +3095,7 @@ function photosApp(r) {
       sc.append(ctx === 'library' ? emptyEl('No Photos or Videos', 'Take photos and videos with Camera and they show up here.')
         : ctx === 'hidden' ? emptyEl('No Hidden Photos or Videos', 'Hide one from its big view and it goes here.')
         : ctx === 'deleted' ? emptyEl('No Deleted Photos or Videos', 'Things you delete stay here for 30 days.')
+        : ctx === 'favorites' ? emptyEl('No Favorites', 'Tap the heart on any photo or video and it shows up here.')
         : emptyEl('No ' + PH_TITLE[ctx], 'Nothing here yet.'));
       return;
     }
@@ -3036,11 +3113,11 @@ function photosApp(r) {
       const ids = [...sel], bar = el('div', 'ph-tools'), n = ids.length;
       if (ctx === 'deleted') {
         const all = n ? ids : listOf('deleted').map(i => i.id);
-        bar.append(tb(n ? 'Recover' : 'Recover All', () => { recover(all); sel = null; draw(); }, '', !all.length), tb(n ? 'Delete' : 'Delete All', () => wipe(all), 'red', !all.length));
+        bar.append(tb(n ? 'Recover' : 'Recover All', () => { recover(all); sel = null; draw(); }, '', !all.length), tb(n ? 'Delete' : 'Delete All', () => wipe(all, () => { sel = null; draw(); }), 'red', !all.length));
       } else {
         bar.append(tb(PH.save, () => { saveItems(byIds(ids)); sel = null; draw(); }, '', !n),
-          ctx === 'hidden' ? tb(PH.show, () => { unhideIds(ids); sel = null; draw(); }, '', !n) : tb(PH.hide, () => { hideIds(ids); sel = null; draw(); }, '', !n),
-          tb(PH.trash, () => { toTrash(ids); sel = null; draw(); }, 'red', !n));
+          ctx === 'hidden' ? tb(PH.show, () => { unhideIds(ids); sel = null; draw(); }, '', !n) : tb(PH.hide, () => askHide(byIds(ids), () => { sel = null; draw(); }), '', !n),
+          tb(PH.trash, () => askTrash(byIds(ids), () => { sel = null; draw(); }), 'red', !n));
         bar.children[0].setAttribute('aria-label', 'Save to this computer'); bar.children[1].setAttribute('aria-label', ctx === 'hidden' ? 'Unhide' : 'Hide'); bar.children[2].setAttribute('aria-label', 'Delete');
       }
       foot.append(bar); return;
@@ -3056,60 +3133,190 @@ function photosApp(r) {
   }
 
   // ----- the big view: swipe left and right for the others, down to leave, up for the details -----
+  const STW = 20, STG = 3, STC = 50, STP = STW + STG;   // the strip of small pictures: one picture, the gap, the open picture, and the step from one to the next
   function openViewer(list, i, ctx) {
     closeViewer();
     const v = el('div', 'ph-view'), bg = el('div', 'ph-vbg'), top = el('div', 'ph-vtop'), mid = el('div', 'ph-vmid'), bar = el('div', 'ph-vbar');
-    const back = el('button', '', '‹ ' + (ctx === 'library' ? 'Library' : PH_TITLE[ctx])), when = el('div', 'ph-when');
+    const strip = el('div', 'ph-strip'), sin = el('div', 'ph-sin'), when = el('div', 'ph-when');
     const arL = el('button', 'ph-arrow l'), arR = el('button', 'ph-arrow r');
     arL.innerHTML = PH.left; arR.innerHTML = PH.right; arL.setAttribute('aria-label', 'Previous'); arR.setAttribute('aria-label', 'Next');
-    top.append(back, when, el('span')); mid.append(arL, arR);
-    const V = viewer = { el: v, bg, mid, when, arL, arR, seq: list.slice(), idx: i, ctx, slides: new Map(), off: 0, info: null, closing: false };
-    back.onclick = () => dismiss(); arL.onclick = () => go(-1); arR.onclick = () => go(1);
+    const V = viewer = { el: v, bg, top, mid, strip, sin, when, arL, arR, seq: list.slice(), idx: i, ctx, slides: new Map(), thumbs: [], curTh: null, tx: 0, off: 0, info: null, menu: null, show: null, fav: null, closing: false, scrub: false, reseq: false };
     const b = (svg, label, fn, cls) => { const x = tb(svg, fn, cls); x.setAttribute('aria-label', label); return x; };
+    top.append(b(PH.back, 'Back', () => dismiss(), 'ph-rb'), when, ctx === 'deleted' ? el('span') : b(PH.dots, 'More', () => V.menu ? closeMenu() : openMenu(), 'ph-rb r'));
+    mid.append(arL, arR); arL.onclick = () => go(-1); arR.onclick = () => go(1);
     if (ctx === 'deleted') {
-      bar.style.justifyContent = 'space-between'; bar.style.padding = '0 14px';
-      bar.append(tb('Recover', () => { recover([cur1().id]); removeCur(); }), tb('Delete', () => wipeCur(), 'red'));
+      bar.append(tb('Recover', () => { recover([cur1().id]); removeCur(); }, 'tx'), tb('Delete', () => wipeCur(), 'tx red'));
     } else {
-      bar.append(b(PH.save, 'Save to this computer', () => saveItems([cur1()])),
-        ctx === 'hidden' ? b(PH.show, 'Unhide', () => { unhideIds([cur1().id]); removeCur(); }) : b(PH.hide, 'Hide', () => { hideIds([cur1().id]); removeCur(); }),
-        b(PH.info, 'Info', () => V.info ? closeInfo() : openInfo()),
-        b(PH.trash, 'Delete', () => { toTrash([cur1().id]); removeCur(); }, 'red'));
+      V.fav = b(PH.heart, 'Favorite', () => toggleFav());
+      const pill = el('div', 'ph-pill'); pill.append(V.fav, b(PH.info, 'Info', () => V.info ? closeInfo() : openInfo()));
+      bar.append(b(PH.save, 'Share', () => openShare(), 'ph-cb'), pill, b(PH.trash, 'Delete', () => askTrash([cur1()], removeCur), 'ph-cb'));
     }
-    v.append(bg, top, mid, bar); root.append(v);
-    gestures(V); place(false); chrome();
+    strip.append(sin); v.append(bg, top, mid, strip, bar); root.append(v);
+    stripBuild(V); stripGestures(V); gestures(V); place(false); chrome();
   }
   const cur1 = () => viewer.seq[viewer.idx];
-  function wipeCur() {
-    const V = viewer, it = cur1();
-    openSheet('This item will be deleted for good.', 'Delete Item', () => { Media.del(it.id).then(() => note('Deleted')).catch(() => note('That didn’t work')); if (viewer === V) removeCur(); });
+  function wipeCur() { const V = viewer; wipe([cur1().id], () => { if (viewer === V) removeCur(); }); }
+  function askTrash(list, then) {
+    const n = list.length, k = phKind(list), ids = list.map(i => i.id);
+    openSheet(n === 1 ? 'This ' + k.toLowerCase() + ' will be deleted from this phone. It will be in Recently Deleted for 30 days.'
+      : 'These ' + n + ' ' + k.toLowerCase() + 's will be deleted from this phone. They will be in Recently Deleted for 30 days.',
+      n === 1 ? 'Delete ' + k : 'Delete ' + n + ' ' + k + 's', () => { toTrash(ids); then(); });
+  }
+  function askHide(list, then) {
+    const n = list.length, k = phKind(list), ids = list.map(i => i.id);
+    openSheet((n === 1 ? 'This ' + k.toLowerCase() + ' will be' : 'These ' + n + ' ' + k.toLowerCase() + 's will be') + ' hidden, but can be found in the Hidden album. You can choose to show or hide the Hidden album in Settings.',
+      n === 1 ? 'Hide ' + k : 'Hide ' + n + ' ' + k + 's', () => { hideIds(ids); then(); }, true);
+  }
+  function toggleFav() {
+    const it = cur1(), on = !it.fav; if (on) it.fav = true; else delete it.fav; titles();
+    Media.patch(it.id, v => { if (on) v.fav = true; else delete v.fav; }).catch(() => note('That didn’t work'));
+  }
+  async function copyPhoto(it) {   // (the picture is handed over as a promise, which is what Safari wants inside a tap)
+    try {
+      const png = (async () => {
+        if (it.blob.type === 'image/png') return it.blob;
+        const bm = await createImageBitmap(it.blob), c = el('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0);
+        return await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(new Error('png')), 'image/png'));
+      })();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]); note('Copied');
+    } catch (e) { note('Couldn’t copy that'); }
+  }
+  function duplicate(it) {
+    if (viewer) viewer.reseq = true;
+    Media.add(Object.assign({}, it, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: it.t + 1 })).then(() => note('Duplicated')).catch(() => note('That didn’t work'));
+  }
+  function openShare() {   // the buttons a share sheet can honestly offer in a browser
+    const it = cur1(), blk = el('div', 'blk'), hd = el('div', 'hd'), th = el('i'), tx = el('div');
+    if (it.thumb) th.style.backgroundImage = 'url(' + it.thumb + ')';
+    tx.append(el('b', '', camFile(it)), el('small', '', PH_NAME[it.type] + (it.blob ? ', ' + phSize(it.blob.size) : ''))); hd.append(th, tx); blk.append(hd);
+    const row = (label, svg, fn) => { const x = el('button', 'row', label); x.insertAdjacentHTML('beforeend', svg); x.onclick = () => { closeSheet(); fn(); }; blk.append(x); };
+    if (it.type === 'photo') row('Copy Photo', PH.copy, () => copyPhoto(it));
+    row('Save to This Computer', PH.save, () => saveItems([it]));
+    let file = null; try { file = new File([it.blob], camFile(it), { type: it.mime || '' }); if (!(navigator.canShare && navigator.canShare({ files: [file] }))) file = null; } catch (e) { file = null; }
+    if (file) row('Share…', PH.save, () => navigator.share({ files: [file] }).catch(() => {}));
+    sheetOf(blk);
+  }
+  function openDate(it) {
+    const inp = el('input'), p = n => String(n).padStart(2, '0'), d = new Date(it.t), blk = el('div', 'blk'), ok = el('button', 'go calm', 'Adjust');
+    inp.type = 'datetime-local'; inp.step = 1; inp.setAttribute('aria-label', 'Date and time');
+    inp.value = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+    ok.onclick = () => { const t = new Date(inp.value).getTime(); closeSheet(); if (!isNaN(t)) { if (viewer) viewer.reseq = true; change([it.id], v => { v.t = t; }, 'Date and time changed'); } };
+    blk.append(el('div', 'ttl', 'Adjust Date & Time'), inp, ok); sheetOf(blk);
+  }
+  function openMenu() {   // the "..." menu
+    const V = viewer; if (!V || V.menu || V.closing) return; closeInfo();
+    const it = cur1(), m = el('div', 'ph-menu'), scrim = el('div', 'ph-mscrim');
+    const row = (label, svg, fn) => { const x = el('button', '', label); x.insertAdjacentHTML('beforeend', svg); x.onclick = () => { closeMenu(); fn(); }; m.append(x); };
+    if (it.type === 'photo') row('Copy', PH.copy, () => copyPhoto(it));
+    row('Duplicate', PH.dup, () => duplicate(it));
+    if (V.ctx === 'hidden') row('Unhide', PH.show, () => { unhideIds([it.id]); removeCur(); }); else row('Hide', PH.hide, () => askHide([it], removeCur));
+    row('Play as Slideshow', PH.slide, startShow);
+    m.append(el('div', 'gap')); row('Adjust Date & Time', PH.cal, () => openDate(it));
+    V.top.append(m); V.el.append(scrim); V.menu = { el: m, scrim };
+  }
+  function closeMenu() { const V = viewer; if (!V || !V.menu) return; V.menu.el.remove(); V.menu.scrim.remove(); V.menu = null; }
+  function startShow() {   // Play as Slideshow
+    const V = viewer; if (!V || V.closing) return; closeMenu(); closeInfo();
+    V.show = { t: 0, m: null }; V.el.classList.add('bare'); stepShow();
+  }
+  function stopShow() {
+    const V = viewer; if (!V || !V.show) return; clearTimeout(V.show.t); if (V.show.m) V.show.m.onended = null; V.show = null; V.el.classList.remove('bare');
+  }
+  function stepShow() {   // stay on this one (a picture 3 seconds, a video until it ends), then go on; the last one ends the show
+    const V = viewer; if (!V || !V.show) return; const sh = V.show, it = cur1(), s = V.slides.get(V.idx);
+    clearTimeout(sh.t); if (sh.m) sh.m.onended = null; sh.m = null;
+    const next = () => { if (viewer !== V || V.show !== sh) return; if (V.idx >= V.seq.length - 1) stopShow(); else { go(1); stepShow(); } };
+    if (it.type === 'photo' || !s) sh.t = setTimeout(next, 3000);
+    else { sh.m = s.m; s.m.onended = next; s.m.play().catch(() => { sh.t = setTimeout(next, 3000); }); }
+  }
+  // the strip of small pictures above the buttons: one for every item, the open one wider; drag it to run through them
+  function stripBuild(V) {
+    V.sin.textContent = ''; V.thumbs = []; V.curTh = null;
+    const f = document.createDocumentFragment();
+    V.seq.forEach(it => { const t = el('div', 'ph-sth'); if (it.thumb) t.style.backgroundImage = 'url(' + it.thumb + ')'; V.thumbs.push(t); f.append(t); });
+    V.sin.append(f); stripPlace(V, false);
+  }
+  function stripPlace(V, anim, f) {   // f = how far the big view is dragged, counted in pictures (-1 to 1)
+    const cw = V.strip.clientWidth; if (!cw) return;
+    V.tx = cw / 2 - (V.idx * STP + STC / 2) - (f || 0) * STP;
+    V.sin.classList.toggle('nt', !anim); V.sin.style.transform = 'translate3d(' + V.tx + 'px,0,0)';
+    const t = V.thumbs[V.idx] || null; if (t !== V.curTh) { if (V.curTh) V.curTh.classList.remove('cur'); V.curTh = t; if (t) t.classList.add('cur'); }
+  }
+  function stripGestures(V) {
+    const s = V.strip; let g = null;
+    const pick = (xc, i0) => { const a = i0 * STP, e = a + STC + STG; return clamp(xc < a ? Math.floor(xc / STP) : xc < e ? i0 : i0 + 1 + Math.floor((xc - e) / STP), 0, V.seq.length - 1); };
+    s.addEventListener('pointerdown', e => { if (e.button > 0 || g || V.closing) return; g = { id: e.pointerId, x: pt(e).x, tx0: V.tx, i0: V.idx, moved: false }; });
+    s.addEventListener('pointermove', e => {
+      if (!g || e.pointerId !== g.id) return;
+      if (e.pointerType === 'mouse' && !e.buttons) { end(e, true); return; }
+      const dx = pt(e).x - g.x;
+      if (!g.moved) { if (Math.abs(dx) < 6) return; g.moved = true; V.scrub = true; V.sin.classList.add('nt'); try { s.setPointerCapture(e.pointerId); } catch (er) {} }
+      V.tx = g.tx0 + dx; V.sin.style.transform = 'translate3d(' + V.tx + 'px,0,0)';
+      const k = pick(s.clientWidth / 2 - V.tx, g.i0);
+      if (k !== V.idx) { V.idx = k; V.off = 0; place(false); titles(); closeInfo(); }
+    });
+    function end(e, cancel) {
+      const q = g; g = null; if (!q) return;
+      try { s.releasePointerCapture(q.id); } catch (er) {}
+      if (!q.moved) {   // a tap: jump to that picture
+        if (cancel || !e) return;
+        const k = pick(pt(e).x - rectIn(s).x - V.tx, V.idx); if (k !== V.idx) go(k - V.idx);
+        return;
+      }
+      V.scrub = false; V.off = 0; place(true); stripPlace(V, true); chrome();
+    }
+    s.addEventListener('pointerup', e => { if (g && e.pointerId === g.id) end(e, false); });
+    s.addEventListener('pointercancel', e => { if (g && e.pointerId === g.id) end(e, true); });
+    s.addEventListener('lostpointercapture', e => { if (e.target === s && g && g.moved) end(e, true); });
+  }
+  function syncViewer() {   // the items were read again: use the fresh copies (favourites), and after a copy or a new date the new order
+    const V = viewer; if (!V) return;
+    if (V.reseq) {
+      V.reseq = false; const id = cur1().id, l = listOf(V.ctx), k = l.findIndex(i => i.id === id);
+      if (k >= 0) { V.seq = l; V.idx = k; V.off = 0; for (const i of [...V.slides.keys()]) dropSlide(V, i); stripBuild(V); place(false); chrome(); return; }
+    }
+    const by = new Map(items.map(i => [i.id, i])); V.seq = V.seq.map(i => by.get(i.id) || i); titles();
   }
   const xf = (V, i) => 'translate3d(calc(' + (i - V.idx) * 100 + '% + ' + ((i - V.idx) * 14 + V.off) + 'px),0,0)';
   function mkSlide(it) {
-    const d = el('div', 'ph-slide'); let url = '', m, pb = null;
+    const d = el('div', 'ph-slide'); let url = '', m, vc = null, snd = null;
     try { url = URL.createObjectURL(it.blob); } catch (e) {}
     if (it.type === 'photo') { m = el('img'); m.alt = 'Photo'; m.draggable = false; m.src = url || it.thumb || ''; }
     else {
-      m = el('video'); m.playsInline = true; m.preload = 'metadata'; if (it.thumb) m.poster = it.thumb;
+      m = el('video'); m.playsInline = true; m.preload = 'metadata'; m.muted = muteAll; if (it.thumb) m.poster = it.thumb;
       const rate = it.rate || 1; m.defaultPlaybackRate = rate;
       m.addEventListener('loadedmetadata', () => {
         m.playbackRate = rate;
         if (m.duration === Infinity) { const fix = () => { m.removeEventListener('timeupdate', fix); m.currentTime = 0; m.playbackRate = rate; }; m.addEventListener('timeupdate', fix); m.currentTime = 1e101; }   // a recording without a length: let the browser find it
       });
-      pb = el('div', 'pb'); pb.innerHTML = PH.play;
-      m.addEventListener('play', () => pb.style.display = 'none'); m.addEventListener('pause', () => pb.style.display = ''); m.addEventListener('ended', () => pb.style.display = '');
+      // the controls look like the iPhone's: play, sound and a thin bar to drag
+      vc = el('div', 'ph-vc'); const row = el('div', 'r'), pp = el('button'), mu = el('button'), sb = el('div', 'sb'), fill = el('i');
+      const len = () => isFinite(m.duration) && m.duration > 0 ? m.duration : (it.dur || 1);
+      const state = () => { const on = !m.paused && !m.ended; pp.innerHTML = on ? PH.pause : PH.play; pp.setAttribute('aria-label', on ? 'Pause' : 'Play'); };
+      const sound = () => { mu.innerHTML = muteAll ? PH.mute : PH.vol; mu.setAttribute('aria-label', muteAll ? 'Unmute' : 'Mute'); };
+      state(); sound(); snd = sound;
+      pp.onclick = () => { if (m.paused || m.ended) { if (m.ended) m.currentTime = 0; m.play().catch(() => {}); } else m.pause(); };
+      mu.onclick = () => { muteAll = !muteAll; m.muted = muteAll; sound(); };
+      m.addEventListener('play', state); m.addEventListener('pause', state); m.addEventListener('ended', state);
+      m.addEventListener('timeupdate', () => { fill.style.width = Math.min(100, m.currentTime / len() * 100) + '%'; });
+      let sk = null; const seek = e => { const q = rectIn(sb); m.currentTime = clamp((pt(e).x - q.x) / q.w, 0, 1) * len(); };
+      sb.addEventListener('pointerdown', e => { sk = e.pointerId; try { sb.setPointerCapture(sk); } catch (er) {} seek(e); });
+      sb.addEventListener('pointermove', e => { if (sk === e.pointerId) seek(e); });
+      sb.addEventListener('pointerup', e => { if (sk === e.pointerId) sk = null; }); sb.addEventListener('pointercancel', () => { sk = null; });
+      sb.append(fill); row.append(pp, mu); vc.append(row, sb);
       m.src = url;
     }
-    d.append(m); if (pb) d.append(pb);
-    return { el: d, url, m };
+    d.append(m); if (vc) d.append(vc);
+    return { el: d, url, m, snd };
   }
   function dropSlide(V, i) {
     const s = V.slides.get(i); if (!s) return; V.slides.delete(i);
     if (s.m.tagName === 'VIDEO') { s.m.pause(); s.m.removeAttribute('src'); s.m.load(); }
     URL.revokeObjectURL(s.url); s.el.remove();
   }
-  function place(anim) {   // the slides sit side by side; only the current one and its two neighbours exist
+  function place(anim) {   // the slides sit side by side; only the current one and its two neighbours exist (just the current one while the strip is dragged)
     const V = viewer; if (!V) return;
-    const lo = V.idx - 1, hi = V.idx + 1, fresh = [];
+    const lo = V.scrub ? V.idx : V.idx - 1, hi = V.scrub ? V.idx : V.idx + 1, fresh = [];
     for (let i = lo; i <= hi; i++) if (i >= 0 && i < V.seq.length && !V.slides.has(i)) {
       const s = mkSlide(V.seq[i]); V.slides.set(i, s); V.mid.insertBefore(s.el, V.mid.firstChild);
       s.el.style.transition = 'none'; s.el.style.transform = xf(V, i); fresh.push(s);
@@ -3119,34 +3326,37 @@ function photosApp(r) {
       if (i < lo || i > hi) { dropSlide(V, i); continue; }
       if (!fresh.includes(s)) s.el.style.transition = anim ? '' : 'none';
       s.el.style.transform = xf(V, i);
-      if (s.m.tagName === 'VIDEO') { s.m.controls = i === V.idx; if (i !== V.idx) s.m.pause(); }
+      s.el.classList.toggle('cur', i === V.idx);
+      if (i === V.idx && s.snd) { s.m.muted = muteAll; s.snd(); }   // the sound switch is the same for every video
+      if (s.m.tagName === 'VIDEO' && i !== V.idx) s.m.pause();
     }
   }
-  function chrome() {
+  function titles() {   // the date and time on top, the arrows and the heart
     const V = viewer, it = cur1();
-    V.when.textContent = ''; V.when.append(el('b', '', phDay(it.t)), el('span', '', V.ctx === 'deleted' ? phDays(it) + ' left' : phTime(it.t)));
+    V.when.textContent = ''; V.when.append(el('b', '', phTitle(it.t)), el('span', '', V.ctx === 'deleted' ? phDays(it) + ' left' : phTime(it.t)));
     V.arL.disabled = V.idx <= 0; V.arR.disabled = V.idx >= V.seq.length - 1;
-    closeInfo();
+    if (V.fav) { V.fav.innerHTML = it.fav ? PH.heartOn : PH.heart; V.fav.setAttribute('aria-pressed', it.fav ? 'true' : 'false'); }
   }
+  function chrome() { titles(); closeInfo(); }
   function go(d) {
     const V = viewer; if (!V || V.closing) return;
     const j = V.idx + d;
-    if (d && j >= 0 && j < V.seq.length) { V.idx = j; V.off = 0; place(true); chrome(); } else { V.off = 0; place(true); }
+    if (d && j >= 0 && j < V.seq.length) { V.idx = j; V.off = 0; place(true); stripPlace(V, true); chrome(); } else { V.off = 0; place(true); stripPlace(V, true); }
   }
   function removeCur() {   // the item left this list (deleted, hidden, unhidden or recovered)
     const V = viewer; if (!V) return;
     const k = V.idx; V.seq.splice(k, 1);
     if (!V.seq.length) { closeViewer(); return; }
     for (const i of [...V.slides.keys()]) dropSlide(V, i);
-    V.idx = Math.min(k, V.seq.length - 1); V.off = 0; place(false); chrome();
+    V.idx = Math.min(k, V.seq.length - 1); V.off = 0; stripBuild(V); place(false); chrome();
   }
   function closeViewer() {
-    const V = viewer; if (!V) return; viewer = null;
+    const V = viewer; if (!V) return; if (V.show) clearTimeout(V.show.t); viewer = null;
     for (const i of [...V.slides.keys()]) dropSlide(V, i);
     V.el.remove();
   }
   function dismiss() {
-    const V = viewer; if (!V || V.closing) return; V.closing = true; closeInfo();
+    const V = viewer; if (!V || V.closing) return; V.closing = true; closeInfo(); closeMenu(); stopShow();
     V.el.classList.add('drag'); V.el.style.transition = 'transform .22s ease-in, opacity .22s ease-in'; V.bg.style.transition = 'opacity .22s'; V.bg.style.opacity = '0';
     V.el.style.transform = 'translateY(' + Math.round(V.el.clientHeight * .25) + 'px) scale(.7)'; V.el.style.opacity = '0';
     setTimeout(() => { if (viewer === V) closeViewer(); }, 240);
@@ -3156,7 +3366,7 @@ function photosApp(r) {
     V.el.classList.remove('drag'); setTimeout(() => { if (viewer === V) { V.el.style.transition = ''; V.bg.style.transition = ''; } }, 260);
   }
   function openInfo() {
-    const V = viewer; if (!V || V.info || V.closing) return;
+    const V = viewer; if (!V || V.info || V.closing) return; closeMenu();
     const it = cur1(), d = el('div', 'ph-info'), dim = el('div', 'ph-dim');
     const mime = it.mime || '', fmt = /jpeg|jpg/.test(mime) ? 'JPEG' : /mp4/.test(mime) ? 'MPEG-4' : /webm/.test(mime) ? 'WebM' : mime || 'Unknown';
     const rows = [['Taken', phDay(it.t) + ', ' + phTime(it.t)], ['Kind', PH_NAME[it.type]], ['Name', camFile(it)]];
@@ -3185,9 +3395,10 @@ function photosApp(r) {
       if (e.button > 0 || g || V.closing) return;
       const t = e.target;
       const inf = t.closest('.ph-info');
-      if (t.closest('button') || (inf && inf.classList.contains('long') && !t.closest('.gr'))) return;   // a long info sheet scrolls by itself
-      if (t.tagName === 'VIDEO' && e.clientY > t.getBoundingClientRect().bottom - 60 * SC) return;   // the video's own controls
-      g = { id: e.pointerId, p: pt(e), tr: tracker(), ax: '', dx: 0, dy: 0, t0: performance.now(), video: t.tagName === 'VIDEO' };
+      if (V.show) { stopShow(); return; }   // a touch ends the slideshow
+      if (t.closest('button, .ph-strip, .ph-vc, .ph-menu') || (inf && inf.classList.contains('long') && !t.closest('.gr'))) return;   // a long info sheet scrolls by itself
+      if (V.menu) { closeMenu(); return; }
+      g = { id: e.pointerId, p: pt(e), tr: tracker(), ax: '', dx: 0, dy: 0, t0: performance.now() };
       g.tr.add(g.p);
     });
     v.addEventListener('pointermove', e => {
@@ -3200,7 +3411,7 @@ function photosApp(r) {
         if (V.info && g.ax === 'x') g.ax = 'n';
         try { v.setPointerCapture(e.pointerId); } catch (er) {}
       }
-      if (g.ax === 'x') { const n = V.seq.length, edge = (V.idx === 0 && g.dx > 0) || (V.idx === n - 1 && g.dx < 0); V.off = edge ? g.dx * .35 : g.dx; place(false); }
+      if (g.ax === 'x') { const n = V.seq.length, edge = (V.idx === 0 && g.dx > 0) || (V.idx === n - 1 && g.dx < 0); V.off = edge ? g.dx * .35 : g.dx; place(false); stripPlace(V, false, clamp(-V.off / (V.mid.clientWidth || 1), -1, 1)); }
       else if (g.ax === 'y' && g.dy > 0 && !V.info) {
         const k = clamp(g.dy / 500, 0, 1); v.classList.add('drag'); v.style.transition = 'none'; V.bg.style.transition = 'none';
         v.style.transform = 'translateY(' + Math.round(g.dy * .5) + 'px) scale(' + (1 - k * .3).toFixed(3) + ')'; V.bg.style.opacity = String(1 - k);
@@ -3210,8 +3421,8 @@ function photosApp(r) {
       const s = g; g = null; if (!s) return;
       try { v.releasePointerCapture(s.id); } catch (er) {}
       const vel = s.tr.v();
-      if (!s.ax) {   // a tap: shows or hides the buttons (a tap on a video plays or pauses it)
-        if (!cancel && performance.now() - s.t0 < 500) { if (V.info) closeInfo(); else if (!s.video) v.classList.toggle('bare'); }
+      if (!s.ax) {   // a tap: shows or hides the buttons
+        if (!cancel && performance.now() - s.t0 < 500) { if (V.info) closeInfo(); else v.classList.toggle('bare'); }
         return;
       }
       if (s.ax === 'x') {
@@ -3237,17 +3448,19 @@ function photosApp(r) {
     if (pad) { if (pad.key(e)) e.preventDefault(); return; }
     if (sheet) return;
     const V = viewer; if (!V || V.closing) return;
+    if (V.show) { stopShow(); return; }
+    if (V.menu) return;
     const k = e.key;
     if (k === 'ArrowRight') { e.preventDefault(); go(1); }
     else if (k === 'ArrowLeft') { e.preventDefault(); go(-1); }
     else if (k === 'ArrowDown') { e.preventDefault(); if (V.info) closeInfo(); else dismiss(); }
     else if (k === 'ArrowUp' || k === 'i') { e.preventDefault(); openInfo(); }
-    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (V.ctx === 'deleted') wipeCur(); else { toTrash([cur1().id]); removeCur(); } }
+    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (V.ctx === 'deleted') wipeCur(); else askTrash([cur1()], removeCur); }
   };
   r.esc = () => {   // one step back each time; on the first screen it goes Home
     if (pad) { closePad(); return true; }
     if (sheet) { closeSheet(); return true; }
-    if (viewer) { if (viewer.info) closeInfo(); else dismiss(); return true; }
+    if (viewer) { if (viewer.menu) closeMenu(); else if (viewer.show) stopShow(); else if (viewer.info) closeInfo(); else dismiss(); return true; }
     if (sel) { sel = null; draw(); return true; }
     if (view === 'album') { view = 'albums'; album = null; stick = true; draw(); return true; }
     return false;
@@ -3256,7 +3469,7 @@ function photosApp(r) {
     const on = isOn(); if (on === want) return;
     want = on;
     if (on) { load(); return; }
-    if (viewer) { for (const s of viewer.slides.values()) if (s.m.tagName === 'VIDEO') s.m.pause(); if (viewer.ctx === 'hidden' || viewer.ctx === 'deleted') closeViewer(); }
+    if (viewer) { stopShow(); for (const s of viewer.slides.values()) if (s.m.tagName === 'VIDEO') s.m.pause(); if (viewer.ctx === 'hidden' || viewer.ctx === 'deleted') closeViewer(); }
     relock();
   };
   const vis = () => r.sync(); document.addEventListener('visibilitychange', vis);
