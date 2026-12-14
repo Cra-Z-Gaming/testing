@@ -544,6 +544,83 @@ body.land .cam-thumb{grid-row:2;grid-column:1}body.land .cam-flip{grid-row:2;gri
 .ph-as .hd small{display:block;font-size:13px;color:#8d8d92}
 .ph-as .ttl{padding:16px 16px 6px;text-align:center;font-size:17px;font-weight:600}
 .ph-as input{display:block;width:calc(100% - 32px);height:40px;margin:6px 16px 14px;padding:0 10px;border:0;border-radius:10px;background:#2c2c2e;color:#fff;font:inherit;color-scheme:dark}
+/* the Edit screen */
+.ph-pill button[hidden]{display:none}
+.ph-edit{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;padding:inherit;background:#141414;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff}
+.ph-edit.wait .ph-ectl,.ph-edit.wait .ph-etabs,.ph-edit.wait .ph-ib{opacity:.4}
+.ph-ehd{flex:none;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"c a" "l r";align-items:center;padding:4px 20px 0;row-gap:17px}
+.ph-ehd .c{grid-area:c;justify-self:start;margin-left:30px}
+.ph-ehd .a{grid-area:a;justify-self:end;margin-right:30px}
+.ph-ehd .tl{grid-area:l;display:flex;align-items:center;gap:24px;height:28px}
+.ph-ehd .tr{grid-area:r;justify-self:end;display:flex;align-items:center;height:28px}
+.ph-pillb{height:28px;min-width:68px;padding:0 14px;border-radius:14px;font-size:17px;font-weight:700;color:#000;background:#95959c;display:flex;align-items:center;justify-content:center}
+.ph-pillb.go{background:#ffb200}
+.ph-pillb.rv{background:#f50a14;color:#fff}
+.ph-pillb.off{opacity:.38}
+.ph-pillb:disabled{pointer-events:none}
+.ph-ib{position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:#b0b0b6}
+.ph-ib::after{content:'';position:absolute;inset:-8px}
+.ph-ib svg{width:25px;height:25px}
+.ph-ib.on{color:#ffb200}
+.ph-earea{flex:1;min-height:0;position:relative;margin:14px 36px 22px}
+.ph-earea canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ph-frame{position:absolute;box-sizing:border-box;border:1.5px solid #fff;pointer-events:none}
+.ph-frame[hidden]{display:none}
+.ph-frame .h{position:absolute;background:#fff}
+.ph-frame .h.tl,.ph-frame .h.tr,.ph-frame .h.bl,.ph-frame .h.br{width:20px;height:20px;background:none;border:0 solid #fff}
+.ph-frame .h.tl{left:-3px;top:-3px;border-top-width:3px;border-left-width:3px}
+.ph-frame .h.tr{right:-3px;top:-3px;border-top-width:3px;border-right-width:3px}
+.ph-frame .h.bl{left:-3px;bottom:-3px;border-bottom-width:3px;border-left-width:3px}
+.ph-frame .h.br{right:-3px;bottom:-3px;border-bottom-width:3px;border-right-width:3px}
+.ph-frame .h.t,.ph-frame .h.b{left:50%;width:25px;height:3px;margin-left:-12px}
+.ph-frame .h.t{top:-3px}.ph-frame .h.b{bottom:-3px}
+.ph-frame .h.l,.ph-frame .h.r{top:50%;width:3px;height:25px;margin-top:-12px}
+.ph-frame .h.l{left:-3px}.ph-frame .h.r{right:-3px}
+.ph-ectl{flex:none;height:136px;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+.ph-rr{display:flex;justify-content:flex-end;padding:0 48px 0 0;margin-bottom:8px}
+.ph-round{width:50px;height:50px;border-radius:50%;border:2px solid #535353;background:#0a0a0a;color:#fff;display:flex;align-items:center;justify-content:center}
+.ph-round svg{width:28px;height:28px}
+.ph-ruler{position:relative;flex:none;height:46px;margin:0 34px;overflow:hidden;cursor:ew-resize;touch-action:none;outline:none}
+.ph-ruler[hidden]{display:none}
+.ph-ruler .rt{position:absolute;left:50%;top:0;width:0;height:100%}
+.ph-ruler .rt i{position:absolute;bottom:3px;width:1px;height:8px;margin-left:-.5px;background:#9a9a9f}
+.ph-ruler .rt i.mj{height:12px;background:#fff}
+.ph-ruler .rt i.out{opacity:.3}
+.ph-ruler .mk{position:absolute;left:50%;bottom:3px;width:1.5px;height:25px;margin-left:-.75px;background:#fff}
+.ph-ruler .rn{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:13px;line-height:16px;font-weight:600;color:#ffb200;font-variant-numeric:tabular-nums;pointer-events:none}
+.ph-dials,.ph-fl,.ph-chips{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:0 20px;scrollbar-width:none;touch-action:pan-x}
+.ph-dials::-webkit-scrollbar,.ph-fl::-webkit-scrollbar,.ph-chips::-webkit-scrollbar{display:none}
+.ph-dials{height:84px;align-items:flex-start;padding-top:4px}
+.dl{flex:none;width:60px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#8d8d92}
+.dl .dc{position:relative;width:52px;height:52px;border-radius:50%;background:#1c1c1e;display:flex;align-items:center;justify-content:center}
+.dl .dc svg:not(.rg){width:24px;height:24px}
+.dl .rg{position:absolute;left:-2px;top:-2px;width:56px;height:56px;fill:none;stroke-width:2.5;opacity:0;pointer-events:none}
+.dl .rg .bg{stroke:#3a3a3c}
+.dl .rg .arc{stroke:#ffb200;stroke-dasharray:0 163.4}
+.dl.set .rg{opacity:1}
+.dl.on{color:#fff}.dl.on .dc{background:#2e2e30}
+.dl small{font-size:11px;line-height:13px;white-space:nowrap}
+.ph-fl{height:90px;align-items:flex-start;gap:10px;padding-top:6px}
+.ft{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#8d8d92}
+.ft canvas{width:62px;height:62px;border-radius:6px;display:block;box-sizing:border-box;border:2px solid transparent;background:#1c1c1e}
+.ft.on{color:#fff}.ft.on canvas{border-color:#ffb200}
+.ft small{font-size:11px;line-height:13px;white-space:nowrap}
+.ph-chips{height:60px;align-items:center;gap:8px;margin-bottom:20px}
+.ph-chips .ch{flex:none;height:34px;padding:0 15px;border-radius:17px;background:#2c2c2e;color:#e5e5ea;font-size:15px}
+.ph-chips .ch.on{background:#3a3a3c;color:#ffb200;font-weight:600}
+.ph-etabs{flex:none;display:flex;justify-content:center;height:58px}
+.ph-etabs button{position:relative;width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:12px;font-size:13px;color:#8d8d92}
+.ph-etabs button svg{width:27px;height:27px}
+.ph-etabs button.on{color:#fff}
+.ph-etabs button.on::before{content:'';position:absolute;top:1px;left:50%;margin-left:-3.5px;border:3.5px solid transparent;border-top:5.5px solid #ffb200;border-bottom:0}
+body.land .ph-edit{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"hd hd" "ar ct" "ar tb"}
+body.land .ph-ehd{grid-area:hd;grid-template-columns:auto auto 1fr auto auto;grid-template-areas:"c l . r a";padding:2px 16px 0;row-gap:0;column-gap:18px}
+body.land .ph-ehd .c{margin-left:0}body.land .ph-ehd .a{margin-right:0}
+body.land .ph-earea{grid-area:ar;margin:6px 20px 6px 24px}
+body.land .ph-ectl{grid-area:ct;align-self:end;height:auto}
+body.land .ph-etabs{grid-area:tb;height:50px}
+body.land .ph-etabs button{padding-top:6px}
+body.land .ph-chips{margin-bottom:8px}
 .ph-cell .fv{position:absolute;left:5px;bottom:4px;width:14px;height:14px;color:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}
 .ph-cell .fv svg{width:14px;height:14px;display:block}
 .ph-cell.fav .tag,.ph-cell.fav .left{left:23px}
@@ -642,7 +719,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.3 (13.12.2026)';
+const VERSION = '2.4 (13.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -2953,6 +3030,125 @@ const phSize = n => n < 1024 ? n + ' bytes' : n < 1048576 ? Math.round(n / 1024)
 const phLeft = it => Math.max(0, Math.ceil((it.del + PH_KEEP - Date.now()) / 86400000));
 const phDays = it => { const n = phLeft(it); return n + (n === 1 ? ' day' : ' days'); };
 
+// ===================== Photo editing: the parts that do not touch the screen =====================
+// A photo is always rebuilt from its original: turned a quarter at a time (rot), mirrored (flip), straightened (ang, in degrees), cropped
+// (crop: a box in fractions of the turned picture) and given a look (adj: the Adjust sliders, flt: a filter at fi percent).
+const PHE_ADJ = [['exp', 'Exposure'], ['hi', 'Highlights'], ['sh', 'Shadows'], ['con', 'Contrast'], ['bri', 'Brightness'], ['sat', 'Saturation'], ['wm', 'Warmth'], ['tn', 'Tint'], ['shp', 'Sharpness'], ['vig', 'Vignette']];
+const PHE_FLT = [
+  ['none', 'Original', {}],
+  ['vivid', 'Vivid', { sat: 30, con: 14, bri: 4 }],
+  ['vwarm', 'Vivid Warm', { sat: 28, con: 12, bri: 4, wm: 34 }],
+  ['vcool', 'Vivid Cool', { sat: 28, con: 12, bri: 4, wm: -34 }],
+  ['dram', 'Dramatic', { con: 40, sat: -18, hi: -30, sh: 24, bri: -6 }],
+  ['dwarm', 'Dramatic Warm', { con: 40, sat: -14, hi: -30, sh: 24, bri: -6, wm: 30 }],
+  ['dcool', 'Dramatic Cool', { con: 40, sat: -14, hi: -30, sh: 24, bri: -6, wm: -30 }],
+  ['mono', 'Mono', { sat: -100, con: 8, bri: 2 }],
+  ['silver', 'Silvertone', { sat: -100, con: -4, bri: 10, hi: -14, wm: -8 }],
+  ['noir', 'Noir', { sat: -100, con: 52, bri: -10, sh: -10, vig: 25 }]
+];
+const pheNew = () => ({ rot: 0, flip: false, ang: 0, crop: { x: 0, y: 0, w: 1, h: 1 }, adj: {}, flt: 'none', fi: 100 });
+const pheClone = E => JSON.parse(JSON.stringify(E));
+const pheEff = E => {   // the slider values after the filter is added on top
+  const f = (PHE_FLT.find(x => x[0] === E.flt) || PHE_FLT[0])[2], k = (E.fi == null ? 100 : E.fi) / 100, p = {};
+  for (const [id] of PHE_ADJ) p[id] = Math.max(-100, Math.min(100, (E.adj[id] || 0) + (f[id] || 0) * k));
+  return p;
+};
+const pheIdle = p => PHE_ADJ.every(([id]) => !Math.round(p[id]));
+const pheW = img => img.naturalWidth || img.width, pheH = img => img.naturalHeight || img.height;
+function pheFit(c, ang, rw, rh) {   // the biggest copy of box c (same middle, same shape) that still lies inside the picture turned by ang degrees; f says how much of c fits (1 = all)
+  const a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), inv = (x, y) => [x * ca + y * sa, -x * sa + y * ca];
+  let cx = (c.x + c.w / 2 - .5) * rw, cy = (c.y + c.h / 2 - .5) * rh;
+  const hw = c.w * rw / 2, hh = c.h * rh / 2, lw = rw / 2, lh = rh / 2;
+  let q = inv(cx, cy);
+  if (Math.abs(q[0]) > lw || Math.abs(q[1]) > lh) { cx = 0; cy = 0; q = [0, 0]; }
+  let f = 1;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const d = inv(sx * hw, sy * hh);
+    for (const [q0, dv, lim] of [[q[0], d[0], lw], [q[1], d[1], lh]]) {
+      if (dv > 1e-9) f = Math.min(f, (lim - q0) / dv); else if (dv < -1e-9) f = Math.min(f, (-lim - q0) / dv);
+    }
+  }
+  f = Math.max(0, f);
+  const g = Math.min(f, 1), w = c.w * g, h = c.h * g;
+  return { x: cx / rw + .5 - w / 2, y: cy / rh + .5 - h / 2, w, h, f };
+}
+function pheCrop(E, rw, rh) {   // the box that is really cut out (a hair inside the edge when the picture is tilted, so no empty corner shows)
+  const r = pheFit(E.crop, E.ang, rw, rh), k = Math.abs(E.ang) > .04 ? .997 : 1, w = Math.max(.02, r.w * k), h = Math.max(.02, r.h * k);
+  return { x: r.x + r.w / 2 - w / 2, y: r.y + r.h / 2 - h / 2, w, h };
+}
+function pheKey(E, rw, rh) {   // two edits with the same key look the same
+  const c = pheCrop(E, rw, rh), n = v => Math.round(v * 1000);
+  return [E.rot, E.flip ? 1 : 0, Math.round(E.ang * 10), n(c.x), n(c.y), n(c.w), n(c.h), PHE_ADJ.map(([id]) => Math.round(E.adj[id] || 0)).join(','), E.flt, E.flt === 'none' ? 0 : Math.round(E.fi == null ? 100 : E.fi)].join('|');
+}
+function pheSharpen(d, W, H, amt) {
+  const s = new Uint8ClampedArray(d), st = W * 4;
+  for (let y = 1; y < H - 1; y++) for (let x = 1, i = (y * W + 1) * 4; x < W - 1; x++, i += 4) for (let c = 0; c < 3; c++) {
+    const j = i + c; d[j] = s[j] + amt * (s[j] - (s[j - 4] + s[j + 4] + s[j - st] + s[j + st]) / 4);
+  }
+}
+function pheShade(d, W, H, p) {   // the look, applied to the pixels (d = RGBA bytes) of a whole picture
+  if (p.shp) pheSharpen(d, W, H, p.shp / 100 * .8);
+  const e = Math.pow(2, p.exp / 100 * 1.4), bo = p.bri / 100 * 48, k = 1 + p.con / 100 * .65, hs = p.hi / 100 * 85, ss = p.sh / 100 * 85, sa = 1 + p.sat / 100;
+  const wr = p.wm / 100 * 30, tr = p.tn / 100 * 14, tg = -p.tn / 100 * 26, vg = p.vig / 100, cx = W / 2, cy = H / 2, rr = Math.hypot(cx, cy) || 1;
+  const lum = !!(hs || ss), sat = sa !== 1, tone = !!(wr || tr || tg), con = k !== 1;
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+    let r = d[i] * e + bo, g = d[i + 1] * e + bo, b = d[i + 2] * e + bo;
+    if (con) { r = (r - 128) * k + 128; g = (g - 128) * k + 128; b = (b - 128) * k + 128; }
+    if (lum) { let L = (.299 * r + .587 * g + .114 * b) / 255; L = L < 0 ? 0 : L > 1 ? 1 : L; const m = ss * (1 - L) * (1 - L) + hs * L * L; r += m; g += m; b += m; }
+    if (sat) { const gr = .299 * r + .587 * g + .114 * b; r = gr + (r - gr) * sa; g = gr + (g - gr) * sa; b = gr + (b - gr) * sa; }
+    if (tone) { r += wr + tr; g += tg; b += tr - wr; }
+    if (vg) {
+      const t0 = Math.hypot(x - cx, y - cy) / rr, t = t0 < .35 ? 0 : (t0 - .35) / .65, s = t * t * (3 - 2 * t);
+      if (vg > 0) { const f = 1 - vg * s * .85; r *= f; g *= f; b *= f; } else { const f = -vg * s * .8; r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+    }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+}
+async function pheLoad(blob) {
+  try { return await createImageBitmap(blob); }
+  catch (e) { return await new Promise((ok, no) => { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { ok(im); setTimeout(() => URL.revokeObjectURL(u), 2000); }; im.onerror = () => no(new Error('image')); im.src = u; }); }
+}
+function pheBase(img, max) {   // a smaller copy to work on while sliders move
+  const w = pheW(img), h = pheH(img), k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+}
+function pheRender(img, E, max) {   // the finished picture (a canvas): look first, on the whole picture, then turn, tilt and cut
+  const sw = pheW(img), sh = pheH(img), odd = E.rot % 2, rw = odd ? sh : sw, rh = odd ? sw : sh, c = pheCrop(E, rw, rh);
+  const cw = Math.max(1, Math.round(c.w * rw)), ch = Math.max(1, Math.round(c.h * rh)), k = max ? Math.min(1, max / Math.max(cw, ch)) : 1, p = pheEff(E);
+  let src = img;
+  if (!pheIdle(p)) {
+    const b = document.createElement('canvas'); b.width = sw; b.height = sh; const bx = b.getContext('2d', { willReadFrequently: true }); bx.drawImage(img, 0, 0, sw, sh);
+    const dd = bx.getImageData(0, 0, sw, sh); pheShade(dd.data, sw, sh, p); bx.putImageData(dd, 0, 0); src = b;
+  }
+  const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(cw * k)); cv.height = Math.max(1, Math.round(ch * k));
+  const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
+  x.scale(cv.width / cw, cv.height / ch); x.translate(-c.x * rw, -c.y * rh); x.translate(rw / 2, rh / 2);
+  x.rotate(E.ang * Math.PI / 180); if (E.flip) x.scale(-1, 1); x.rotate(E.rot * Math.PI / 2); x.drawImage(src, -sw / 2, -sh / 2, sw, sh);
+  return cv;
+}
+
+const phiIc = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.7) + '" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const PHI = {
+  edit: phiIc('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', 1.9),
+  flip: phiIc('<path d="M3 4h18M3 4l3-2.2M3 4l3 2.2M21 4l-3-2.2M21 4l-3 2.2"/><path d="M10.5 9.5v11.5H3z"/><path d="M13.5 9.5v11.5H21z"/>', 1.6),
+  turn: phiIc('<rect x="3.5" y="9.5" width="11.5" height="11.5" rx="2.2"/><path d="M8 5.5h5.5A5.5 5.5 0 0 1 19 11v1.5"/><path d="M10.4 3.1L8 5.5l2.4 2.4"/>', 1.6),
+  ratio: phiIc('<rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="M12.5 19v-6.5h8.7"/>', 1.6),
+  horizon: phiIc('<circle cx="12" cy="12" r="6.2" fill="currentColor"/><path d="M2.5 12h19" stroke-width="2.2"/><path d="M4 12h16" stroke="#0a0a0a" stroke-width="1.2"/>', 1.6),
+  adjust: phiIc('<circle cx="12" cy="12" r="9" stroke-dasharray="1.2 3.2"/><circle cx="12" cy="12" r="6"/><path d="M12 12l3.2-3.2"/>', 1.6),
+  filters: phiIc('<circle cx="12" cy="8.2" r="5"/><circle cx="8.3" cy="14.6" r="5"/><circle cx="15.7" cy="14.6" r="5"/>', 1.5),
+  crop: phiIc('<path d="M7 2.8v14.2h14.2M2.8 7H17v14.2"/>', 1.9),
+  exp: phiIc('<circle cx="12" cy="12" r="8"/><path d="M8.5 12h7M12 8.5v7"/>'),
+  hi: phiIc('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z" fill="currentColor"/>'),
+  sh: phiIc('<circle cx="12" cy="12" r="8"/><path d="M12 20a8 8 0 0 1-8-8h8z" fill="currentColor"/>'),
+  con: phiIc('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
+  bri: phiIc('<circle cx="12" cy="12" r="3.8"/><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M5.8 18.2l1.8-1.8M16.4 7.6l1.8-1.8"/>'),
+  sat: phiIc('<path d="M12 3.5c3.6 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2.4-6 6-10z"/>'),
+  wm: phiIc('<path d="M10 14.6V5.2a2 2 0 0 1 4 0v9.4a4 4 0 1 1-4 0z"/>'),
+  tn: phiIc('<path d="M14.6 5.4l4 4M4.2 19.8l.9-3.9 9.2-9.2 3 3-9.2 9.2z"/>'),
+  shp: phiIc('<path d="M12 4l8.5 15h-17z"/>'),
+  vig: phiIc('<rect x="3.5" y="5" width="17" height="14" rx="3"/><ellipse cx="12" cy="12" rx="5" ry="4"/>')
+};
+
 function photosApp(r) {
   const root = el('div', 'napp ph'); r.el.append(root);
   const page = el('div', 'ph-page'), head = el('div', 'ph-head'), sc = el('div', 'scroll'), foot = el('div');
@@ -3140,7 +3336,7 @@ function photosApp(r) {
     const strip = el('div', 'ph-strip'), sin = el('div', 'ph-sin'), when = el('div', 'ph-when');
     const arL = el('button', 'ph-arrow l'), arR = el('button', 'ph-arrow r');
     arL.innerHTML = PH.left; arR.innerHTML = PH.right; arL.setAttribute('aria-label', 'Previous'); arR.setAttribute('aria-label', 'Next');
-    const V = viewer = { el: v, bg, top, mid, strip, sin, when, arL, arR, seq: list.slice(), idx: i, ctx, slides: new Map(), thumbs: [], curTh: null, tx: 0, off: 0, info: null, menu: null, show: null, fav: null, closing: false, scrub: false, reseq: false };
+    const V = viewer = { el: v, bg, top, mid, strip, sin, when, arL, arR, seq: list.slice(), idx: i, ctx, slides: new Map(), thumbs: [], curTh: null, tx: 0, off: 0, info: null, menu: null, show: null, fav: null, edit: null, closing: false, scrub: false, reseq: false };
     const b = (svg, label, fn, cls) => { const x = tb(svg, fn, cls); x.setAttribute('aria-label', label); return x; };
     top.append(b(PH.back, 'Back', () => dismiss(), 'ph-rb'), when, ctx === 'deleted' ? el('span') : b(PH.dots, 'More', () => V.menu ? closeMenu() : openMenu(), 'ph-rb r'));
     mid.append(arL, arR); arL.onclick = () => go(-1); arR.onclick = () => go(1);
@@ -3148,7 +3344,7 @@ function photosApp(r) {
       bar.append(tb('Recover', () => { recover([cur1().id]); removeCur(); }, 'tx'), tb('Delete', () => wipeCur(), 'tx red'));
     } else {
       V.fav = b(PH.heart, 'Favorite', () => toggleFav());
-      const pill = el('div', 'ph-pill'); pill.append(V.fav, b(PH.info, 'Info', () => V.info ? closeInfo() : openInfo()));
+      const pill = el('div', 'ph-pill'); V.edit = b(PHI.edit, 'Edit', () => openEdit()); pill.append(V.fav, b(PH.info, 'Info', () => V.info ? closeInfo() : openInfo()), V.edit);
       bar.append(b(PH.save, 'Share', () => openShare(), 'ph-cb'), pill, b(PH.trash, 'Delete', () => askTrash([cur1()], removeCur), 'ph-cb'));
     }
     strip.append(sin); v.append(bg, top, mid, strip, bar); root.append(v);
@@ -3336,6 +3532,7 @@ function photosApp(r) {
     V.when.textContent = ''; V.when.append(el('b', '', phTitle(it.t)), el('span', '', V.ctx === 'deleted' ? phDays(it) + ' left' : phTime(it.t)));
     V.arL.disabled = V.idx <= 0; V.arR.disabled = V.idx >= V.seq.length - 1;
     if (V.fav) { V.fav.innerHTML = it.fav ? PH.heartOn : PH.heart; V.fav.setAttribute('aria-pressed', it.fav ? 'true' : 'false'); }
+    if (V.edit) V.edit.hidden = it.type !== 'photo';
   }
   function chrome() { titles(); closeInfo(); }
   function go(d) {
@@ -3373,6 +3570,7 @@ function photosApp(r) {
     if (it.w && it.h) rows.push(['Size', it.w + ' × ' + it.h + (it.w * it.h >= 1e5 ? ' (' + (it.w * it.h / 1e6).toFixed(1) + ' MP)' : '')]);
     if (it.blob && it.blob.size != null) rows.push(['File size', phSize(it.blob.size)]);
     rows.push(['Format', fmt]);
+    if (it.edit) rows.push(['Edited', 'Adjusted']);
     if (it.type !== 'photo') {
       rows.push(['Length', camClock(Math.max(1, it.dur || 0))]);
       if (it.type === 'slomo' && it.fps) rows.push(['Recorded at', Math.round(it.fps) + ' frames a second']);
@@ -3443,10 +3641,318 @@ function photosApp(r) {
     }, { passive: false });
   }
 
+  // ----- Edit: crop, straighten, turn, mirror, Adjust and Filters. Done rebuilds the picture from the original and keeps both -----
+  let ed = null;
+  const PHE_RATIOS = [['free', 'Freeform'], ['orig', 'Original'], ['sq', 'Square', 1], ['9:16', '9:16', 9 / 16], ['4:5', '4:5', 4 / 5], ['5:7', '5:7', 5 / 7], ['3:4', '3:4', 3 / 4], ['3:5', '3:5', 3 / 5], ['2:3', '2:3', 2 / 3]];
+  const edims = X => X.E.rot % 2 ? { rw: X.sh, rh: X.sw } : { rw: X.sw, rh: X.sh };
+  const editKey = X => { if (!X.base) return X.key0; const d = edims(X); return pheKey(X.E, d.rw, d.rh); };
+  const editDirty = X => !!X.base && editKey(X) !== X.key0;
+  const still = () => document.body.classList.contains('still');
+  function openEdit() {
+    const V = viewer; if (!V || V.closing || ed || V.ctx === 'deleted') return;
+    const it = cur1(); if (!it || it.type !== 'photo' || !it.blob) return;
+    closeMenu(); closeInfo(); stopShow(); closeSheet();
+    const X = ed = { it, id: it.id, E: it.edit ? pheClone(it.edit) : pheNew(), key0: '', img: null, base: null, shaded: null, small: null, sw: 0, sh: 0, tab: 'adjust', cropTab: false, sel: 'exp',
+      ratio: null, rkey: 'free', land: false, chips: false, view: { s: 1, ox: 0, oy: 0 }, aw: 0, ah: 0, dpr: 1, drag: null, busy: false, gone: false, raf: 0, dirty: true, tw: 0, tr: 0, tt: 0, ro: null, ruler: null };
+    buildEdit(X);
+    pheLoad(it.orig || it.blob).then(img => {
+      if (X.gone) { if (img.close) img.close(); return; }
+      X.img = img; X.sw = pheW(img); X.sh = pheH(img); X.base = pheBase(img, 1280);
+      const q = document.createElement('canvas'), m = Math.min(X.sw, X.sh); q.width = q.height = 160;
+      q.getContext('2d').drawImage(img, (X.sw - m) / 2, (X.sh - m) / 2, m, m, 0, 0, 160, 160); X.small = q;
+      const d = edims(X); X.key0 = pheKey(X.E, d.rw, d.rh);
+      X.el.classList.remove('wait'); layoutEdit(X); buildCtl(X); syncBar(X);
+    }).catch(() => { if (X.gone) return; note('That didn’t work'); closeEdit(); });
+  }
+  function closeEdit() {
+    const X = ed; if (!X) return; ed = null; X.gone = true; X.tw++; clearTimeout(X.tt); cancelAnimationFrame(X.tr); cancelAnimationFrame(X.raf);
+    if (X.ro) X.ro.disconnect(); if (X.img && X.img.close) X.img.close(); X.el.remove();
+  }
+  function buildEdit(X) {
+    const d = el('div', 'ph-edit wait'), hd = el('div', 'ph-ehd'), area = el('div', 'ph-earea'), cv = el('canvas'), fr = el('div', 'ph-frame'), ctl = el('div', 'ph-ectl'), tabs = el('div', 'ph-etabs');
+    const cancel = el('button', 'ph-pillb gray', 'Cancel'), act = el('button', 'ph-pillb go off', 'Done'), tl = el('div', 'tl'), tr = el('div', 'tr');
+    const ib = (svg, label, fn) => { const x = el('button', 'ph-ib'); x.innerHTML = svg; x.setAttribute('aria-label', label); x.onclick = () => { if (X.base && !X.busy) fn(); }; return x; };
+    cancel.onclick = () => askCancel(X); cancel.classList.add('c'); act.classList.add('a'); tl.className = 'tl'; tr.className = 'tr';
+    X.bFlip = ib(PHI.flip, 'Flip', () => flipEdit(X)); X.bTurn = ib(PHI.turn, 'Rotate', () => turnEdit(X)); X.bRatio = ib(PHI.ratio, 'Aspect ratio', () => { X.chips = !X.chips; X.bRatio.classList.toggle('on', X.chips); if (X.tab !== 'crop') setTab(X, 'crop'); else buildCtl(X); });
+    tl.append(X.bFlip, X.bTurn); tr.append(X.bRatio); hd.append(cancel, tl, tr, act);
+    ['tl', 'tr', 'bl', 'br', 't', 'b', 'l', 'r'].forEach(k => fr.append(el('i', 'h ' + k)));
+    area.append(cv, fr);
+    [['adjust', 'Adjust'], ['filters', 'Filters'], ['crop', 'Crop']].forEach(([k, label]) => {
+      const b = el('button', k === X.tab ? 'on' : ''); b.dataset.t = k; b.innerHTML = PHI[k]; b.append(label); b.onclick = () => { if (X.base && !X.busy) setTab(X, k); }; tabs.append(b);
+    });
+    d.append(hd, area, ctl, tabs); root.append(d);
+    Object.assign(X, { el: d, hd, area, cv, fr, ctl, tabs, act });
+    area.addEventListener('pointerdown', e => cropDown(X, e)); area.addEventListener('pointermove', e => cropMove(X, e));
+    area.addEventListener('pointerup', e => cropEnd(X, e)); area.addEventListener('pointercancel', e => cropEnd(X, e)); area.addEventListener('lostpointercapture', e => cropEnd(X, e));
+    X.ro = new ResizeObserver(() => layoutEdit(X)); X.ro.observe(area);
+    syncBar(X);
+  }
+  function syncBar(X) {   // the button on the right: Done when something changed, Revert when the photo already has edits, otherwise a dim Done
+    const a = X.act, dirty = editDirty(X);
+    if (dirty) { a.className = 'ph-pillb go a'; a.textContent = 'Done'; a.disabled = X.busy; a.onclick = () => saveEdit(X); }
+    else if (X.it.edit && X.it.orig) { a.className = 'ph-pillb rv a'; a.textContent = 'Revert'; a.disabled = X.busy; a.onclick = () => askRevert(X); }
+    else { a.className = 'ph-pillb go off a'; a.textContent = 'Done'; a.disabled = true; a.onclick = null; }
+  }
+  function askCancel(X) {
+    if (X.busy) return;
+    if (editDirty(X)) openSheet('Discard all changes you made to this photo?', 'Discard Changes', () => closeEdit()); else closeEdit();
+  }
+  function askRevert(X) {
+    openSheet('The photo goes back to the original. Your edits are removed and can’t be brought back.', 'Revert to Original', () => {
+      X.busy = true; syncBar(X); if (viewer) viewer.reseq = true;
+      Media.patch(X.id, v => { restoreOrig(v); }).then(() => { closeEdit(); note('Reverted to the original'); }).catch(() => { X.busy = false; syncBar(X); note('That didn’t work'); });
+    });
+  }
+  function restoreOrig(v) {
+    if (v.orig) { v.blob = v.orig; if (v.origThumb) v.thumb = v.origThumb; if (v.origW) v.w = v.origW; if (v.origH) v.h = v.origH; if (v.origMime) v.mime = v.origMime; }
+    delete v.orig; delete v.origThumb; delete v.origW; delete v.origH; delete v.origMime; delete v.edit;
+  }
+  async function saveEdit(X) {
+    if (X.busy || !X.base) return; X.busy = true; syncBar(X);
+    try {
+      const d = edims(X), plain = pheKey(X.E, d.rw, d.rh) === pheKey(pheNew(), d.rw, d.rh);
+      if (viewer) viewer.reseq = true;
+      if (plain) await Media.patch(X.id, v => { restoreOrig(v); });
+      else {
+        const cv = pheRender(X.img, X.E), blob = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('jpeg')), 'image/jpeg', .92));
+        const k = Math.min(1, 240 / Math.max(cv.width, cv.height)), t = el('canvas'); t.width = Math.max(1, Math.round(cv.width * k)); t.height = Math.max(1, Math.round(cv.height * k));
+        t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+        const th = t.toDataURL('image/jpeg', .72), E = pheClone(X.E), w = cv.width, h = cv.height;
+        await Media.patch(X.id, v => {
+          if (!v.orig) { v.orig = v.blob; v.origThumb = v.thumb; v.origW = v.w; v.origH = v.h; v.origMime = v.mime; }
+          v.blob = blob; v.thumb = th; v.w = w; v.h = h; v.mime = 'image/jpeg'; v.edit = E;
+        });
+      }
+      closeEdit();
+    } catch (e) { X.busy = false; if (!X.gone) { syncBar(X); note('That didn’t work'); } }
+  }
+  // ----- the picture on the screen -----
+  function layoutEdit(X) {
+    if (X.gone || !X.base) return;
+    const aw = X.area.clientWidth, ah = X.area.clientHeight; if (!aw || !ah) return;
+    X.aw = aw; X.ah = ah; X.dpr = Math.min(3, (window.devicePixelRatio || 1) * (SC || 1));
+    X.cv.width = Math.round(aw * X.dpr); X.cv.height = Math.round(ah * X.dpr);
+    X.tw++; cancelAnimationFrame(X.tr); clearTimeout(X.tt); X.view = fitView(X); placeFrame(X); paintNow(X);
+  }
+  function fitView(X) {   // the cut-out box fills the room there is
+    const d = edims(X), c = pheCrop(X.E, d.rw, d.rh), cw = c.w * d.rw, ch = c.h * d.rh, s = Math.min(X.aw / cw, X.ah / ch);
+    return { s, ox: X.aw / 2 - s * (c.x * d.rw + cw / 2), oy: X.ah / 2 - s * (c.y * d.rh + ch / 2) };
+  }
+  function frameRect(X) {
+    const d = edims(X), c = pheCrop(X.E, d.rw, d.rh), V = X.view;
+    return { l: V.ox + V.s * c.x * d.rw, t: V.oy + V.s * c.y * d.rh, r: V.ox + V.s * (c.x + c.w) * d.rw, b: V.oy + V.s * (c.y + c.h) * d.rh };
+  }
+  function placeFrame(X) {
+    const F = frameRect(X), s = X.fr.style; X.fr.hidden = !X.cropTab;
+    s.left = F.l + 'px'; s.top = F.t + 'px'; s.width = (F.r - F.l) + 'px'; s.height = (F.b - F.t) + 'px';
+  }
+  function schedulePaint(X) { if (!X.raf && !X.gone) X.raf = requestAnimationFrame(() => { X.raf = 0; paintNow(X); }); }
+  function paintNow(X) {
+    if (X.gone || !X.base || !X.aw) return;
+    if (X.dirty) {
+      X.dirty = false; const b = X.base, p = pheEff(X.E);
+      if (!X.shaded) X.shaded = el('canvas'), X.shaded.getContext('2d', { willReadFrequently: true });
+      if (X.shaded.width !== b.width || X.shaded.height !== b.height) { X.shaded.width = b.width; X.shaded.height = b.height; }
+      const sx = X.shaded.getContext('2d', { willReadFrequently: true }); sx.drawImage(b, 0, 0);
+      if (!pheIdle(p)) { const dd = sx.getImageData(0, 0, b.width, b.height); pheShade(dd.data, b.width, b.height, p); sx.putImageData(dd, 0, 0); }
+    }
+    const x = X.cv.getContext('2d'), k = X.dpr, V = X.view, d = edims(X), E = X.E, c = pheCrop(E, d.rw, d.rh);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, X.cv.width, X.cv.height);
+    x.save(); x.setTransform(k * V.s, 0, 0, k * V.s, k * V.ox, k * V.oy);
+    if (!X.cropTab) { x.beginPath(); x.rect(c.x * d.rw, c.y * d.rh, c.w * d.rw, c.h * d.rh); x.clip(); }
+    x.translate(d.rw / 2, d.rh / 2); x.rotate(E.ang * Math.PI / 180); if (E.flip) x.scale(-1, 1); x.rotate(E.rot * Math.PI / 2);
+    x.imageSmoothingQuality = 'high'; x.drawImage(X.shaded, -X.sw / 2, -X.sh / 2, X.sw, X.sh); x.restore();
+    if (X.cropTab) {   // the part that will be cut off is dimmed
+      const F = frameRect(X); x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = 'rgba(20,20,20,.62)'; x.beginPath(); x.rect(0, 0, X.aw, X.ah); x.rect(F.l, F.t, F.r - F.l, F.b - F.t); x.fill('evenodd');
+    }
+  }
+  function tweenView(X, to, ms) {   // slide and zoom to the new view (the end state is always set, with or without animation)
+    X.tw++; const my = X.tw; clearTimeout(X.tt); cancelAnimationFrame(X.tr);
+    const from = X.view, fin = () => { X.view = to; placeFrame(X); schedulePaint(X); };
+    if (!ms || still()) { fin(); return; }
+    const t0 = performance.now();
+    const step = () => {
+      if (X.gone || my !== X.tw) return; const q = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - q, 3);
+      X.view = { s: from.s + (to.s - from.s) * e, ox: from.ox + (to.ox - from.ox) * e, oy: from.oy + (to.oy - from.oy) * e }; placeFrame(X); paintNow(X);
+      if (q < 1) X.tr = requestAnimationFrame(step);
+    };
+    X.tr = requestAnimationFrame(step); X.tt = setTimeout(() => { if (!X.gone && my === X.tw) { X.tw++; cancelAnimationFrame(X.tr); fin(); } }, ms + 80);
+  }
+  const refit = (X, anim) => { if (X.base) tweenView(X, fitView(X), anim ? 220 : 0); };
+  function changed(X, shade) { if (shade) X.dirty = true; schedulePaint(X); syncBar(X); }
+  // ----- the crop frame: drag a corner, an edge or the inside -----
+  const px2c = (r, d) => ({ x: r.l / d.rw, y: r.t / d.rh, w: (r.r - r.l) / d.rw, h: (r.b - r.t) / d.rh });
+  const c2px = (c, d) => ({ l: c.x * d.rw, t: c.y * d.rh, r: (c.x + c.w) * d.rw, b: (c.y + c.h) * d.rh });
+  const lerpR = (a, b, t) => ({ l: a.l + (b.l - a.l) * t, t: a.t + (b.t - a.t) * t, r: a.r + (b.r - a.r) * t, b: a.b + (b.b - a.b) * t });
+  function hitFrame(F, x, y) {
+    const w = F.r - F.l, h = F.b - F.t, cz = Math.max(16, Math.min(34, w / 3, h / 3)), ez = 22;
+    const cs = [['tl', F.l, F.t], ['tr', F.r, F.t], ['bl', F.l, F.b], ['br', F.r, F.b]];
+    let best = null, bd = 1e9; for (const [k, cx, cy] of cs) { const dd = Math.hypot(x - cx, y - cy); if (dd < bd) { bd = dd; best = k; } }
+    if (bd <= cz) return best;
+    const ed4 = [['t', Math.abs(y - F.t), x >= F.l && x <= F.r], ['b', Math.abs(y - F.b), x >= F.l && x <= F.r], ['l', Math.abs(x - F.l), y >= F.t && y <= F.b], ['r', Math.abs(x - F.r), y >= F.t && y <= F.b]].filter(e => e[2] && e[1] <= ez).sort((a, b) => a[1] - b[1]);
+    if (ed4.length) return ed4[0][0];
+    return x > F.l && x < F.r && y > F.t && y < F.b ? 'move' : null;
+  }
+  function cropDown(X, e) {
+    if (e.button > 0 || X.drag || !X.cropTab || !X.base || X.busy) return;
+    const p = pt(e), q = rectIn(X.area), x = p.x - q.x, y = p.y - q.y, h = hitFrame(frameRect(X), x, y); if (!h) return;
+    X.tw++; clearTimeout(X.tt); cancelAnimationFrame(X.tr);   // a zoom that is still running stops
+    const d = edims(X), c0 = pheFit(X.E.crop, X.E.ang, d.rw, d.rh); X.E.crop = { x: c0.x, y: c0.y, w: c0.w, h: c0.h };
+    const r0 = c2px(X.E.crop, d); X.drag = { id: e.pointerId, h, x0: p.x, y0: p.y, r0, cur: r0 };
+    try { X.area.setPointerCapture(e.pointerId); } catch (er) {}
+  }
+  function cropMove(X, e) {
+    const g = X.drag; if (!g || e.pointerId !== g.id) return;
+    if (e.pointerType === 'mouse' && !e.buttons) { cropEnd(X, e); return; }
+    const p = pt(e), d = edims(X), s = X.view.s, dx = (p.x - g.x0) / s, dy = (p.y - g.y0) / s, h = g.h, r0 = g.r0;
+    let l = r0.l, t = r0.t, r = r0.r, b = r0.b;
+    const mw = Math.min(d.rw, Math.max(d.rw * .05, 36 / s)), mh = Math.min(d.rh, Math.max(d.rh * .05, 36 / s));
+    if (h === 'move') { l += dx; r += dx; t += dy; b += dy; }
+    else {
+      if (h.includes('l')) l += dx; if (h.includes('r')) r += dx; if (h.includes('t')) t += dy; if (h.includes('b')) b += dy;
+      if (r - l < mw) { if (h.includes('l')) l = r - mw; else r = l + mw; }
+      if (b - t < mh) { if (h.includes('t')) t = b - mh; else b = t + mh; }
+      if (X.ratio) {
+        const q = X.ratio;
+        if (h.length === 2) {
+          const ax = h.includes('l') ? r0.r : r0.l, ay = h.includes('t') ? r0.b : r0.t, mx = h.includes('l') ? l : r, my = h.includes('t') ? t : b;
+          let w = Math.max(mw, Math.abs(mx - ax)), hh = Math.max(mh, Math.abs(my - ay)); if (w / hh > q) w = hh * q; else hh = w / q;
+          if (h.includes('l')) { r = ax; l = ax - w; } else { l = ax; r = ax + w; } if (h.includes('t')) { b = ay; t = ay - hh; } else { t = ay; b = ay + hh; }
+        } else if (h === 't' || h === 'b') {
+          const hh = Math.max(mh, b - t), w = hh * q, cx = (r0.l + r0.r) / 2; l = cx - w / 2; r = cx + w / 2;
+        } else {
+          const w = Math.max(mw, r - l), hh = w / q, cy = (r0.t + r0.b) / 2; t = cy - hh / 2; b = cy + hh / 2;
+        }
+      }
+    }
+    const P = { l, t, r, b }, E = X.E, ok = q => pheFit(px2c(q, d), E.ang, d.rw, d.rh).f >= .99999;
+    const reach = (from, to) => {   // as far towards "to" as the picture allows
+      if (ok(to)) return to; let lo = 0, hi = 1; for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (ok(lerpR(from, to, m))) lo = m; else hi = m; } return lerpR(from, to, lo);
+    };
+    let cur = g.cur;
+    if (X.ratio && h !== 'move') cur = reach(cur, P);
+    else { const px = reach(cur, { l: P.l, t: cur.t, r: P.r, b: cur.b }); cur = reach(px, { l: px.l, t: P.t, r: px.r, b: P.b }); }
+    g.cur = cur; E.crop = px2c(cur, d); placeFrame(X); changed(X, false);
+  }
+  function cropEnd(X, e) {
+    const g = X.drag; if (!g || (e && e.pointerId != null && e.pointerId !== g.id && e.type !== 'lostpointercapture')) return;
+    X.drag = null; try { X.area.releasePointerCapture(g.id); } catch (er) {}
+    refit(X, true); syncBar(X);
+  }
+  function setRatio(X, key) {   // lock the shape of the crop (Freeform unlocks it)
+    const d = edims(X), row = PHE_RATIOS.find(x => x[0] === key); if (!row) return;
+    if (key === X.rkey && key !== 'free' && key !== 'orig' && key !== 'sq') X.land = !X.land; else if (key !== X.rkey) X.land = false;
+    X.rkey = key; X.ratio = key === 'free' ? null : key === 'orig' ? d.rw / d.rh : row[2] ? (X.land ? 1 / row[2] : row[2]) : null;
+    if (X.ratio) {
+      const q = X.ratio; let w = d.rw, h = d.rw / q; if (h > d.rh) { h = d.rh; w = h * q; }
+      const f = pheFit({ x: .5 - w / d.rw / 2, y: .5 - h / d.rh / 2, w: w / d.rw, h: h / d.rh }, X.E.ang, d.rw, d.rh); X.E.crop = { x: f.x, y: f.y, w: f.w, h: f.h };
+    }
+    buildCtl(X); refit(X, true); changed(X, false);
+  }
+  function turnEdit(X) {   // turn the picture a quarter to the left
+    const E = X.E, c = E.crop; E.crop = { x: c.y, y: 1 - c.x - c.w, w: c.h, h: c.w }; E.rot = (E.rot + (E.flip ? 1 : 3)) % 4;
+    if (X.ratio) { X.ratio = 1 / X.ratio; X.land = !X.land; }
+    refit(X, false); changed(X, false);
+  }
+  function flipEdit(X) {   // mirror left to right
+    const E = X.E, c = E.crop; E.crop = { x: 1 - c.x - c.w, y: c.y, w: c.w, h: c.h }; E.flip = !E.flip; E.ang = -E.ang;
+    if (X.ruler && X.tab === 'crop' && !X.chips) X.ruler.set(E.ang);
+    refit(X, false); changed(X, false);
+  }
+  // ----- tabs, the Adjust dials, the filter pictures and the ruler you drag -----
+  function setTab(X, k) {
+    X.tab = k; X.cropTab = k === 'crop'; if (!X.cropTab) { X.chips = false; X.bRatio.classList.remove('on'); }
+    for (const b of X.tabs.children) b.classList.toggle('on', b.dataset.t === k);
+    X.el.dataset.tab = k; buildCtl(X); X.tw++; clearTimeout(X.tt); cancelAnimationFrame(X.tr); X.view = fitView(X); placeFrame(X); schedulePaint(X);
+  }
+  function makeRuler(o) {   // a row of tick marks that slides under a fixed middle mark
+    const w = el('div', 'ph-ruler'), rt = el('div', 'rt'), mk = el('i', 'mk'), tx = el('div', 'rn');
+    w.tabIndex = 0; w.setAttribute('role', 'slider'); w.setAttribute('aria-label', o.label); w.setAttribute('aria-valuemin', o.min); w.setAttribute('aria-valuemax', o.max);
+    const ex = Math.ceil(260 / o.pitch), n0 = Math.ceil(o.min / o.step) - ex, n1 = Math.floor(o.max / o.step) + ex, f = document.createDocumentFragment();
+    for (let n = n0; n <= n1; n++) { const t = el('i', (n % o.major ? '' : 'mj ') + (n * o.step < o.min || n * o.step > o.max ? 'out' : '')); t.style.left = n * o.pitch + 'px'; f.append(t); }
+    rt.append(f); w.append(rt, mk, tx);
+    let v = 0, g = null;
+    const set = (nv, fire) => {
+      nv = +(Math.min(o.max, Math.max(o.min, Math.round(nv / o.res) * o.res))).toFixed(2); v = nv;
+      rt.style.transform = 'translate3d(' + (-nv / o.step * o.pitch) + 'px,0,0)'; w.setAttribute('aria-valuenow', nv);
+      const s = o.fmt ? o.fmt(nv) : String(nv); tx.textContent = s; if (fire && o.on) o.on(nv);
+    };
+    w.addEventListener('pointerdown', e => { if (e.button > 0) return; g = { id: e.pointerId, x: pt(e).x, v0: v }; try { w.setPointerCapture(e.pointerId); } catch (er) {} });
+    w.addEventListener('pointermove', e => { if (g && e.pointerId === g.id) set(g.v0 - (pt(e).x - g.x) / o.pitch * o.step, true); });
+    const end = e => { if (g && e.pointerId === g.id) g = null; };
+    w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end); w.addEventListener('lostpointercapture', end);
+    return { el: w, get: () => v, set, nudge: dv => set(v + dv, true), o };
+  }
+  function dragScroll(row) {   // a mouse can drag a row sideways like a finger does
+    let g = null, moved = false;
+    row.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { g = { x: e.clientX, s: row.scrollLeft }; moved = false; } });
+    row.addEventListener('pointermove', e => { if (!g) return; if (!e.buttons) { g = null; return; } const dx = e.clientX - g.x; if (Math.abs(dx) > 5) moved = true; if (moved) row.scrollLeft = g.s - dx; });
+    const end = () => { g = null; }; row.addEventListener('pointerup', end); row.addEventListener('pointerleave', end);
+    row.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  }
+  function ringOf(X, id) {
+    const b = X.dials && X.dials[id]; if (!b) return; const v = X.E.adj[id] || 0, c = 163.4, rv = b.querySelector('.arc');
+    rv.setAttribute('stroke-dasharray', Math.abs(v) / 100 * c + ' ' + c); rv.setAttribute('transform', v < 0 ? 'translate(56 0) scale(-1 1) rotate(-90 28 28)' : 'rotate(-90 28 28)');
+    b.classList.toggle('set', !!v);
+  }
+  function setAdj(X, id, v) { if (v) X.E.adj[id] = v; else delete X.E.adj[id]; ringOf(X, id); changed(X, true); }
+  function filterThumb(X, id) {
+    const c = el('canvas'); c.width = c.height = 160; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(X.small, 0, 0);
+    const p = pheEff({ adj: {}, flt: id, fi: 100 }); if (!pheIdle(p)) { const dd = x.getImageData(0, 0, 160, 160); pheShade(dd.data, 160, 160, p); x.putImageData(dd, 0, 0); }
+    return c;
+  }
+  const fmtV = v => v ? (v > 0 ? '+' : '') + v : '0';
+  function buildCtl(X) {
+    const c = X.ctl; c.textContent = ''; X.ruler = null; X.dials = null; if (!X.base) return;
+    const E = X.E;
+    if (X.tab === 'adjust') {
+      const row = el('div', 'ph-dials'); X.dials = {};
+      const rl = X.ruler = makeRuler({ min: -100, max: 100, step: 5, pitch: 12, major: 4, res: 1, label: 'Adjustment', fmt: fmtV, on: v => setAdj(X, X.sel, v) });
+      PHE_ADJ.forEach(([id, name]) => {
+        const b = el('button', 'dl' + (X.sel === id ? ' on' : '')); b.dataset.k = id; b.setAttribute('aria-label', name); b.setAttribute('aria-pressed', X.sel === id ? 'true' : 'false');
+        b.innerHTML = '<span class="dc"><svg class="rg" viewBox="0 0 56 56"><circle class="bg" cx="28" cy="28" r="26"/><circle class="arc" cx="28" cy="28" r="26"/></svg>' + PHI[id] + '</span>'; b.append(el('small', '', name));
+        b.onclick = () => { X.sel = id; for (const k in X.dials) { X.dials[k].classList.toggle('on', k === id); X.dials[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); } rl.set(E.adj[id] || 0); };
+        X.dials[id] = b; row.append(b); ringOf(X, id);
+      });
+      dragScroll(row); c.append(row, rl.el); rl.set(E.adj[X.sel] || 0);
+      const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 20);
+    } else if (X.tab === 'filters') {
+      const row = el('div', 'ph-fl'); X.fbtn = {};
+      const rl = X.ruler = makeRuler({ min: 0, max: 100, step: 5, pitch: 12, major: 4, res: 1, label: 'Intensity', fmt: v => String(v), on: v => { E.fi = v; changed(X, true); } });
+      PHE_FLT.forEach(([id, name]) => {
+        const b = el('button', 'ft' + (E.flt === id ? ' on' : '')); b.dataset.k = id; b.setAttribute('aria-pressed', E.flt === id ? 'true' : 'false'); b.append(filterThumb(X, id), el('small', '', name));
+        b.onclick = () => {
+          E.flt = id; E.fi = 100; for (const k in X.fbtn) { X.fbtn[k].classList.toggle('on', k === id); X.fbtn[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'); }
+          rl.el.hidden = id === 'none'; rl.set(100); changed(X, true);
+        };
+        X.fbtn[id] = b; row.append(b);
+      });
+      dragScroll(row); c.append(row, rl.el); rl.el.hidden = E.flt === 'none'; rl.set(E.fi == null ? 100 : E.fi);
+      const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 20);
+    } else if (X.chips) {
+      const row = el('div', 'ph-chips'); X.cbtn = {};
+      PHE_RATIOS.forEach(([k, name]) => {
+        const b = el('button', 'ch' + (X.rkey === k ? ' on' : ''), name); b.dataset.k = k; b.setAttribute('aria-pressed', X.rkey === k ? 'true' : 'false'); b.onclick = () => setRatio(X, k); row.append(b);
+      });
+      dragScroll(row); c.append(row);
+    } else {
+      const top = el('div', 'ph-rr'), rb = el('button', 'ph-round'); rb.innerHTML = PHI.horizon; rb.setAttribute('aria-label', 'Straighten (tap to reset)');
+      const rl = X.ruler = makeRuler({ min: -45, max: 45, step: 1, pitch: 9, major: 10, res: .1, label: 'Straighten', fmt: v => v ? (v > 0 ? '+' : '') + v.toFixed(1).replace(/\.0$/, '') + '°' : '', on: v => { E.ang = v; X.view = fitView(X); X.tw++; placeFrame(X); changed(X, false); } });
+      rb.onclick = () => { rl.set(0, true); };
+      top.append(rb); c.append(top, rl.el); rl.set(E.ang);
+    }
+  }
+  function editKeys(X, e) {   // the keyboard: arrows move the ruler, Enter finishes
+    if (X.busy) return; const k = e.key;
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && X.ruler) { e.preventDefault(); const o = X.ruler.o, u = o.res >= 1 ? 1 : .5; X.ruler.nudge((k === 'ArrowRight' ? 1 : -1) * u * (e.shiftKey ? 10 : 1)); }
+    else if (k === 'Enter' && editDirty(X)) { e.preventDefault(); saveEdit(X); }
+  }
+
   // ----- keys, Esc and the phone's own comings and goings -----
   r.keyFn = e => {
     if (pad) { if (pad.key(e)) e.preventDefault(); return; }
     if (sheet) return;
+    if (ed) { editKeys(ed, e); return; }
     const V = viewer; if (!V || V.closing) return;
     if (V.show) { stopShow(); return; }
     if (V.menu) return;
@@ -3455,11 +3961,13 @@ function photosApp(r) {
     else if (k === 'ArrowLeft') { e.preventDefault(); go(-1); }
     else if (k === 'ArrowDown') { e.preventDefault(); if (V.info) closeInfo(); else dismiss(); }
     else if (k === 'ArrowUp' || k === 'i') { e.preventDefault(); openInfo(); }
+    else if (k === 'e') { e.preventDefault(); openEdit(); }
     else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); if (V.ctx === 'deleted') wipeCur(); else askTrash([cur1()], removeCur); }
   };
   r.esc = () => {   // one step back each time; on the first screen it goes Home
     if (pad) { closePad(); return true; }
     if (sheet) { closeSheet(); return true; }
+    if (ed) { askCancel(ed); return true; }
     if (viewer) { if (viewer.menu) closeMenu(); else if (viewer.show) stopShow(); else if (viewer.info) closeInfo(); else dismiss(); return true; }
     if (sel) { sel = null; draw(); return true; }
     if (view === 'album') { view = 'albums'; album = null; stick = true; draw(); return true; }
@@ -3469,11 +3977,12 @@ function photosApp(r) {
     const on = isOn(); if (on === want) return;
     want = on;
     if (on) { load(); return; }
+    closeEdit();
     if (viewer) { stopShow(); for (const s of viewer.slides.values()) if (s.m.tagName === 'VIDEO') s.m.pause(); if (viewer.ctx === 'hidden' || viewer.ctx === 'deleted') closeViewer(); }
     relock();
   };
   const vis = () => r.sync(); document.addEventListener('visibilitychange', vis);
-  r.dispose = () => { closeViewer(); closePad(); unwatch(); clearTimeout(noteT); document.removeEventListener('visibilitychange', vis); };
+  r.dispose = () => { closeEdit(); closeViewer(); closePad(); unwatch(); clearTimeout(noteT); document.removeEventListener('visibilitychange', vis); };
   draw(); load();
 }
 
