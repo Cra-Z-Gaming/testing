@@ -157,6 +157,95 @@ body.frameless .napp{padding-top:calc(50px + env(safe-area-inset-top,0px))}
 #lib .lrow{display:flex;align-items:center;gap:12px;width:100%;padding:6px 0;--is:40px;text-align:left}
 #lib h3{margin:4px 0 12px}
 .lbox{aspect-ratio:1;grid-template-rows:1fr 1fr}
+/* ----- Today View and widgets (2.6) ----- */
+#today,#locktoday{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;color:#fff;--u:171px;--cols:2}
+#today::-webkit-scrollbar,#locktoday::-webkit-scrollbar{display:none}
+#today{position:absolute;left:-100%;top:0;width:100%;height:100%;padding:6px 16px 36px}
+body.edit #today{touch-action:none;padding-top:52px}
+body.land.edit #today{padding-top:6px}
+#home.intoday #dock,#home.intoday #dots{visibility:hidden}
+#home.intoday #pagesWrap{bottom:34px}
+#dots i.td{width:9px;height:7px;border-radius:3px}
+.tsearch{display:flex;align-items:center;gap:8px;height:40px;margin:2px 2px 16px;padding:0 12px;border-radius:14px;background:rgba(12,14,24,.55);border:1px solid var(--glass-line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tsearch svg{width:16px;height:16px;flex:none;opacity:.7}
+.tsearch input{flex:1;min-width:0;border:0;background:none;color:#fff;font:inherit;outline:none}
+.tsearch input::placeholder{color:rgba(255,255,255,.6)}
+.tres{display:none;flex-direction:column;margin:0 2px;padding:6px 14px;border-radius:22px;background:rgba(12,14,24,.66)}
+#today.finding .tres{display:flex}#today.finding .tl,#today.finding .today-edit{display:none}
+.tres button{display:flex;align-items:center;gap:12px;padding:7px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;--is:38px;cursor:pointer}
+.tres p{margin:14px 0;text-align:center;opacity:.7}
+.today-edit{display:block;margin:26px auto 0;padding:9px 22px;border:1px solid var(--glass-line);border-radius:18px;background:rgba(12,14,24,.6);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+body.edit .today-edit{display:none}
+.tl{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--u);gap:16px}
+.tw-m,.tw-l{grid-column:span 2}.tw-l{grid-row:span 2}
+.tw{position:relative;min-width:0;border-radius:26px;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;background:rgba(18,20,30,.62);border:1px solid var(--glass-line);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.tw:focus-visible{outline:2px solid var(--blue)}
+.tw-in{position:absolute;inset:0;padding:14px 16px;overflow:hidden;border-radius:25px}
+.tw-none{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.tw-none span{font-size:13px;opacity:.7}
+body.edit .tl .tw{animation:jigw .3s ease-in-out infinite alternate}body.edit .tl .tw:nth-child(2n){animation-delay:-.15s}
+@keyframes jigw{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+.tw.lift{opacity:.3;animation:none!important}
+.tw-del{position:absolute;left:-7px;top:-7px;width:24px;height:24px;border-radius:50%;background:rgba(80,80,88,.95);display:none;place-items:center;z-index:3;font-size:19px;line-height:1;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+body.edit .tl .tw-del{display:grid}
+.tw-ghost{position:absolute;z-index:6;margin:0;pointer-events:none;animation:none!important;opacity:.95;transform:scale(1.03);box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.tw-mark{position:absolute;z-index:6;border-radius:3px;background:var(--blue);pointer-events:none}
+.tw .wd{font-size:13px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.4px}
+.tw .wt{font-size:54px;font-weight:300;letter-spacing:-1.5px;line-height:1.05}
+.tw .wm{position:absolute;left:16px;right:16px;bottom:14px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw .wm small{display:block;font-weight:400;opacity:.65;font-size:11.5px;margin-top:2px}
+.tclock{position:absolute;inset:12px}.tclock svg{width:100%;height:100%;display:block}
+.tcl{display:flex;flex-direction:column;flex:none}
+.tcl .r{color:#ff453a;font-size:13px;font-weight:700;letter-spacing:.4px}
+.tcl .n{font-size:64px;font-weight:300;line-height:1.02;margin-top:2px}
+.tcl .o{margin-top:auto;font-size:13px;opacity:.75}
+.tw-m .tcl{width:112px}.tw-m .tcl .n{font-size:58px}
+.tcr{flex:1;min-width:0;display:flex;flex-direction:column}
+.tcr b{font-size:12px;color:#ff453a;margin-bottom:3px}
+.tcm{flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;font-size:10.5px;text-align:center;align-items:center}
+.tcm i{font-style:normal;opacity:.5;font-weight:600}.tcm u{text-decoration:none;font-weight:500}
+.tcm u.today{background:#ff453a;border-radius:50%;width:17px;height:17px;line-height:17px;margin:auto;font-weight:700}
+.tw-cal .tw-in{display:flex;gap:14px}
+.tb{display:flex;flex-direction:column}.tw-m .tb{flex-direction:row;align-items:center;gap:20px}
+.tbh{font-size:13px;font-weight:600;opacity:.8}
+.tbr{position:relative;width:96px;height:96px;flex:none}.tw-s .tbr{margin:auto}
+.tbr svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+.tbr b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:600}
+.tbt b{display:block;font-size:15px;font-weight:600}.tbt span{display:block;font-size:13px;opacity:.7;margin-top:3px}
+.tnh{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:13px;font-weight:700;--is:22px}
+.tnr{padding:6px 0;border-top:.5px solid rgba(255,255,255,.18)}.tnh+.tnr{border-top:0;padding-top:0}
+.tnr b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnr span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;font-size:12px;opacity:.65;margin-top:1px}
+.tw-s .tnr span{-webkit-line-clamp:4}.tw-l .tnr span{-webkit-line-clamp:2}
+.tpe{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-size:14px;opacity:.65}
+.tw-ph .tw-in{padding:0}
+.tpg{position:absolute;inset:0;display:grid;gap:2px}.tpg.n3{grid-template-columns:repeat(3,1fr)}.tpg.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.tpg i{display:block;background:#2c2c2e center/cover}.tpg i.none{background:transparent}
+.tap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;justify-items:center;--is:52px}
+.tap button{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:70px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:10.5px;cursor:pointer}
+.tap button span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tw-lk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
+.tw-lk svg{width:26px;height:26px;opacity:.85}.tw-lk b{font-size:14px}.tw-lk span{font-size:12px;opacity:.65}
+body.solid .tw,body.solid .tsearch,body.solid .tres,body.solid .today-edit{background:#272a33!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#wplus{position:absolute;top:56px;left:16px;z-index:12;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:inherit;font-size:24px;line-height:1;font-weight:500;display:none;place-items:center;cursor:pointer}
+body.edit #home.intoday #wplus{display:grid}
+.sheet.wsheet{z-index:90}.sheet.wsheet .bd{max-height:88%;overflow-y:auto;padding:18px 20px 34px}
+.wtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.wtop h2{margin:0}
+.wtop button{border:0;background:none;color:var(--blue);font:inherit;font-weight:600;padding:4px 0;cursor:pointer}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
+.wcard{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wcard b{font-size:14px}.wcard small{font-size:12px;opacity:.6;line-height:1.3}
+.wpv{position:relative;overflow:hidden;flex:none}.wpvbox{display:flex;justify-content:center;margin:12px 0}
+.wchips{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
+.wchips button{height:34px;padding:0 16px;border:0;border-radius:17px;background:rgba(118,118,128,.24);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wchips button.on{background:var(--blue)}
+#lockpan{position:absolute;inset:0;transition:transform .35s var(--ease)}
+#locktoday{position:absolute;left:-100%;top:0;bottom:0;width:100%;padding:70px 16px 30px}
+body.frameless #locktoday{padding-top:calc(60px + env(safe-area-inset-top,0px))}
+body.coding #locktoday{visibility:hidden}
+body.land #today{padding:6px 52px 30px}body.land #locktoday{padding:40px 52px 24px}
+body.land.frameless #today,body.land.frameless #locktoday{padding-left:max(clamp(12px,6vw,52px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,6vw,52px),env(safe-area-inset-right,0px))}
+body.land #wplus{top:3px;left:calc(50% - 96px);width:26px;height:26px;font-size:20px}
 #toast.show{pointer-events:auto}
 .srcsel{width:100%;border:0;padding:13px 14px;background:#1c1c1e;color:#fff;font:inherit}
 .ask{position:absolute;left:20px;right:20px;bottom:40px;z-index:90;display:flex;flex-direction:column;gap:1px;border-radius:22px;overflow:hidden;background:#3a3a3c;text-align:center;color:#fff}
@@ -621,6 +710,24 @@ body.land .ph-ectl{grid-area:ct;align-self:end;height:auto}
 body.land .ph-etabs{grid-area:tb;height:50px}
 body.land .ph-etabs button{padding-top:6px}
 body.land .ph-chips{margin-bottom:8px}
+/* Photos 2.5: your own albums */
+.ph-nav1 .grp{display:flex;align-items:center;gap:6px}
+.ph-nav1 button.pbn{min-width:34px;height:34px;padding:0 5px;display:flex;align-items:center;justify-content:center}
+.ph-nav1 button.pbn svg{width:24px;height:24px}
+.ph-nav1 button.pbn.sm svg{width:22px;height:22px}
+.ph-nav1 button.bold{font-weight:600}
+.ph-arow .i.th{width:34px;height:34px;border-radius:6px;background:#2c2c2e center/cover no-repeat}
+.ph-empty .ph-addb{margin-top:14px;padding:10px 20px;border-radius:22px;background:#2c2c2e;color:var(--blue);font-size:17px}
+.ph-as .ttl+.msg{padding-top:0}
+.ph-as .list{max-height:270px;overflow-y:auto}
+.ph-as .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.ph-as .row small{flex:none;margin-left:12px;font-size:15px;color:#8d8d92}
+.ph-as .row.red{color:#ff453a}
+.ph-as .row.new{color:#4693ff}
+.ph-as .blk .row:first-child{border-top:0}
+.ph-as .ttl+.list .row:first-child,.ph-as .ttl+.row{border-top:1px solid rgba(255,255,255,.14)}
+body.land .ph-menu{max-height:296px;overflow-y:auto}
+body.land .ph-as .list{max-height:150px}
 .ph-cell .fv{position:absolute;left:5px;bottom:4px;width:14px;height:14px;color:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}
 .ph-cell .fv svg{width:14px;height:14px;display:block}
 .ph-cell.fav .tag,.ph-cell.fav .left{left:23px}
@@ -682,6 +789,7 @@ body.coding #lockin,body.coding .lhint{visibility:hidden}
     <div id="wall"></div>
     <div id="home">
       <button id="done">Done</button>
+      <button id="wplus" aria-label="Add Widget">+</button>
       <div id="pagesWrap"><div id="pages"></div></div>
       <div id="dots"></div>
       <div id="dock"></div>
@@ -692,12 +800,15 @@ body.coding #lockin,body.coding .lhint{visibility:hidden}
     <div id="switcher"></div>
     <div id="lock">
       <div id="lockwall"></div>
-      <div id="lockin">
-        <div class="ld clkd"></div>
-        <div class="lt clk"></div>
-        <div class="lnote none" id="lnote"></div>
+      <div id="lockpan">
+        <div id="lockin">
+          <div class="ld clkd"></div>
+          <div class="lt clk"></div>
+          <div class="lnote none" id="lnote"></div>
+        </div>
+        <div class="lhint">Swipe up to unlock</div>
+        <div id="locktoday"></div>
       </div>
-      <div class="lhint">Swipe up to unlock</div>
     </div>
     <div id="status"><span class="clk"></span><span class="rt" id="statusR" title="Control Center"></span></div>
     <div id="island"></div>
@@ -719,7 +830,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.4 (13.12.2026)';
+const VERSION = '2.6 (15.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -901,7 +1012,7 @@ function layout() {
     if (typing) queueMicrotask(() => { libFind.focus({ preventScroll: true }); setPage(page, false); });
   }
   if (mode === 'sw') layoutSw(false);
-  sampleWall();
+  sampleWall(); layoutToday();
 }
 const rot = el('button', '', '⟳ Rotate'); rot.id = 'rot'; document.body.append(rot);
 rot.onclick = () => {
@@ -1149,7 +1260,7 @@ function applyLook() {   // Settings > Display & Brightness / Accessibility
 const BAT = { level: null, charging: false, low: false, probed: false };
 const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const lowPower = () => !!(S.lowPower || BAT.low);
-function batteryChanged() { drawStatus(); const r = running.get('b:settings'); if (r && r.live) r.live(); }
+function batteryChanged() { drawStatus(); const r = running.get('b:settings'); if (r && r.live) r.live(); wRefresh(); }
 function batterySvg() {
   const known = BAT.level != null, lv = known ? BAT.level : 1, pct = Math.round(lv * 100);
   const kind = lowPower() ? 'low' : BAT.charging && lv < 1 ? 'chg' : known && pct <= 20 ? 'crit' : '';   // a PC with no battery reports "charging, full"
@@ -1193,6 +1304,7 @@ function tick() {
   const ds = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   $$('.clk').forEach(e => { if (e.textContent !== t) e.textContent = t; });
   $$('.clkd').forEach(e => { if (e.textContent !== ds) e.textContent = ds; });
+  wTick();
 }
 
 // ===================== State =====================
@@ -1321,7 +1433,7 @@ function unlock() {
 // resume = true when a pull-down swipe already has the Lock Screen part of the way down
 function lockPhone(resume) {
   closeCC(); if (edit) setEdit(false);
-  closeLockPad(); $$('.ask', scr).forEach(x => x.remove());   // a "Delete App" question would sit above the Lock Screen
+  closeLockPad(); lockToday(false, true); $$('.ask,.wsheet', scr).forEach(x => x.remove());   // a "Delete App" question would sit above the Lock Screen
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const mid = resume === true, shown = locked && !lockEl.classList.contains('gone');
   clearTimeout(goneT); locked = true; setBody();
@@ -1330,23 +1442,49 @@ function lockPhone(resume) {
   lockEl.style.transition = ''; lockEl.style.transform = 'none';
   $('#lockin').style.transform = '';
 }
+// Today View beside the Lock Screen: swipe right on the Lock Screen (or press the right arrow key); swipe left to come back.
+let lockOpen = false;
+const lockPan = $('#lockpan'), lockTodayEl = $('#locktoday');
+function lockToday(on, quiet) {
+  lockOpen = !!on; lockPan.style.transition = quiet ? 'none' : ''; lockPan.style.transform = on ? 'translateX(100%)' : '';
+  if (on) drawLockToday();
+  if (quiet) { void lockPan.offsetWidth; lockPan.style.transition = ''; }
+}
+function drawLockToday() {   // with a passcode set, widgets that show your own things stay covered until you unlock
+  const list = wlist(), box = el('div', 'tl'); lockTodayEl.textContent = '';
+  list.forEach(w => box.append(wEl(w, { locked: true })));
+  if (!list.length) { const n = el('div', 'tw-none'); n.append(el('b', '', 'No Widgets'), el('span', '', 'Add some in Today View after you unlock.')); box.append(n); }
+  lockTodayEl.append(box); setUnits(lockTodayEl); tick();
+}
 (function lockGesture() {
   let g = null;
   const inner = $('#lockin');
   lockEl.addEventListener('pointerdown', e => {
     if (!locked || e.button > 0 || !e.isPrimary || e.target.closest('.pad')) return;
-    const p = pt(e); g = { y: p.y, dy: 0, tr: tracker(), moved: false, el: passcode() ? inner : lockEl }; g.tr.add(p);   // with a passcode only the clock moves, so nothing behind shows
-    lockEl.setPointerCapture(e.pointerId); g.el.style.transition = 'none';
+    const p = pt(e), inPan = !!e.target.closest('#locktoday');   // a touch on the widgets beside the Lock Screen scrolls them
+    g = { x: p.x, y: p.y, dx: 0, dy: 0, axis: null, inPan, tr: tracker(), moved: false, el: lockOpen && passcode() ? lockTodayEl : passcode() ? inner : lockEl }; g.tr.add(p);   // with a passcode only the clock moves, so nothing behind shows
+    if (!inPan) lockEl.setPointerCapture(e.pointerId);
+    g.el.style.transition = 'none';
   });
   lockEl.addEventListener('pointermove', e => {
     if (!g) return; const p = pt(e); g.tr.add(p);
-    g.dy = Math.min(0, p.y - g.y); if (g.dy < -6) g.moved = true;
+    g.dx = p.x - g.x; const dy0 = p.y - g.y;
+    if (!g.axis && Math.hypot(g.dx, dy0) > 8) {
+      g.axis = Math.abs(g.dx) > Math.abs(dy0) ? 'x' : 'y';
+      if (g.axis === 'y' && g.inPan && lockTodayEl.scrollHeight > lockTodayEl.clientHeight + 2) g.native = true;   // that scrolls the widgets
+      if (g.axis === 'x') lockPan.style.transition = 'none';
+    }
+    if (g.native) return;
+    if (g.axis === 'x') { g.moved = true; lockPan.style.transform = `translateX(${clamp((lockOpen ? W : 0) + g.dx, 0, W)}px)`; return; }
+    g.dy = Math.min(0, dy0); if (g.dy < -6) g.moved = true;
     g.el.style.transform = `translateY(${g.dy}px)`;
   });
   const end = () => {
     if (!g) return; const s = g; g = null;
     const v = s.tr.v().y;
-    s.el.style.transition = ''; if (s.el === inner) inner.style.transform = '';
+    s.el.style.transition = ''; if (s.el !== lockEl) s.el.style.transform = '';
+    if (s.native) return;
+    if (s.axis === 'x') { const vx = s.tr.v().x; lockToday(lockOpen ? !(s.dx < -W * .25 || vx < -.45) : (s.dx > W * .25 || vx > .45)); return; }
     if (s.dy < -H * .22 || (v < -.5 && s.dy < -40)) askUnlock();
     else { if (s.el === lockEl) lockEl.style.transform = 'none'; if (!s.moved) { lockEl.classList.remove('nudge'); void lockEl.offsetWidth; lockEl.classList.add('nudge'); } }
   };
@@ -1410,7 +1548,7 @@ function place() {
 }
 function tidyPages() {   // empty pages go away (the first one stays: it has the widget)
   const kept = [...new Set([0, ...Object.values(S.pos).map(q => q[0]).filter(p => p >= 0)])].sort((a, b) => a - b);
-  page = Math.max(0, kept.filter(p => p <= page).length - 1);
+  if (page >= 0) page = Math.max(0, kept.filter(p => p <= page).length - 1);   // Today View (page -1) stays
   for (const q of Object.values(S.pos)) if (q[0] >= 0) q[0] = kept.indexOf(q[0]);
 }
 let extraPage = false;   // an empty page shown while dragging an icon past the last page
@@ -1477,6 +1615,295 @@ libFind.addEventListener('focus', drawLib); libFind.addEventListener('input', dr
 libFind.addEventListener('blur', () => setTimeout(() => { if (!libFind.value) drawLib(); }, 200));
 libFind.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { libFind.value = ''; libFind.blur(); } });
 
+// ===================== Today View and widgets =====================
+// Today View is the screen left of the first Home page (and beside the Lock Screen). S.today lists its widgets in order:
+// [{ id, type, size }] with size s, m or l. Everything a widget shows comes from this phone; nothing is fetched.
+const todayEl = el('div'); todayEl.id = 'today'; todayEl.inert = true;
+const tFind = el('div', 'tsearch'), tIn = el('input'), tRes = el('div', 'tres'), tList = el('div', 'tl'), tEdit = el('button', 'today-edit', 'Edit');
+tFind.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+tIn.placeholder = 'Search'; tIn.setAttribute('aria-label', 'Search apps'); tIn.autocomplete = 'off';
+tFind.append(tIn); todayEl.append(tFind, tRes, tList, tEdit);
+tEdit.addEventListener('click', () => setEdit(true));
+$('#wplus').addEventListener('click', () => openGallery());
+const WT = {
+  vus:    { name: 'VUS',      sizes: 'm',   info: 'The date, the time and the latest message from VUS.' },
+  clock:  { name: 'Clock',    sizes: 's',   info: 'An analogue clock.' },
+  cal:    { name: 'Calendar', sizes: 'sm',  info: 'Today’s date, or the whole month.' },
+  bat:    { name: 'Battery',  sizes: 'sm',  info: 'How full the battery is.' },
+  notes:  { name: 'Notes',    sizes: 'sml', info: 'Your newest notes.', priv: 1 },
+  photos: { name: 'Photos',   sizes: 'sml', info: 'Your newest photos and videos.', priv: 1 },
+  apps:   { name: 'Apps',     sizes: 'ml',  info: 'Shortcuts to your newest apps.', priv: 1 }
+};
+const WSIZE = { s: 'Small', m: 'Medium', l: 'Large' };
+const WDEF = [['cal', 'm'], ['bat', 's'], ['notes', 's'], ['photos', 'm']];
+const wid = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function wlist() {
+  if (!Array.isArray(S.today)) S.today = WDEF.map(([type, size]) => ({ id: wid(), type, size }));
+  else S.today = S.today.filter(w => w && typeof w.id === 'string' && WT[w.type] && WT[w.type].sizes.includes(w.size));
+  return S.today;
+}
+// on the Lock Screen with a passcode set, widgets that show your own things stay covered
+const masked = (type, ctx) => !!(ctx && ctx.locked && passcode() && WT[type].priv);
+const wNotes = () => { const a = LS.get(K.notes, []); return (Array.isArray(a) ? a : []).filter(n => n && typeof n.text === 'string' && n.text.trim()).sort((x, y) => (y.t || 0) - (x.t || 0)); };
+const wApps = () => [...S.installed.slice().reverse(), ...Object.keys(BUILTIN)].filter((k, i, a) => a.indexOf(k) === i && appOf(k) && !S.hidden.includes(k));
+function monthGrid(d) {
+  let fd = 7; try { const L = new Intl.Locale(navigator.language), wi = L.getWeekInfo ? L.getWeekInfo() : L.weekInfo; if (wi && wi.firstDay) fd = wi.firstDay; } catch (e) {}
+  const g = el('div', 'tcm'), dow = new Date(d.getFullYear(), d.getMonth(), 1).getDay() || 7, days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  for (let i = 0; i < 7; i++) g.append(el('i', '', new Date(2024, 0, (fd - 1 + i) % 7 + 1).toLocaleDateString([], { weekday: 'narrow' })));
+  for (let i = (dow - fd + 7) % 7; i > 0; i--) g.append(el('u'));
+  for (let n = 1; n <= days; n++) g.append(el('u', n === d.getDate() ? 'today' : '', String(n)));
+  return g;
+}
+function clockHands() {
+  const d = new Date(), h = (d.getHours() % 12 + d.getMinutes() / 60) * 30, m = d.getMinutes() * 6;
+  $$('.tclock .hh').forEach(e => e.setAttribute('transform', `rotate(${h} 50 50)`));
+  $$('.tclock .mh').forEach(e => e.setAttribute('transform', `rotate(${m} 50 50)`));
+}
+const FACE = {   // what each kind of widget shows (b is the box inside the widget)
+  vus(b) {
+    const m = el('div', 'wm'); m.append(document.createTextNode(STORE.message || 'VUS Phone'));
+    if (STORE.updated) m.append(el('small', '', 'Updated ' + STORE.updated));
+    b.append(el('div', 'wd clkd'), el('div', 'wt clk'), m);
+  },
+  clock(b) {
+    let t = ''; for (let i = 0; i < 12; i++) t += `<line x1="50" y1="${i % 3 ? 8 : 6}" x2="50" y2="${i % 3 ? 12 : 14}" transform="rotate(${i * 30} 50 50)" stroke="#fff" stroke-opacity="${i % 3 ? .55 : 1}" stroke-width="${i % 3 ? 1.6 : 2.6}" stroke-linecap="round"/>`;
+    const c = el('div', 'tclock');
+    c.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${t}<line class="hh" x1="50" y1="52" x2="50" y2="29" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><line class="mh" x1="50" y1="53" x2="50" y2="17" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="#ff9f0a"/></svg>`;
+    b.append(c); clockHands();
+  },
+  cal(b, s) {
+    const d = new Date(), big = el('div', 'tcl'); b.parentNode.classList.add('tw-cal');
+    big.append(el('div', 'r', d.toLocaleDateString([], { weekday: 'long' }).toUpperCase()), el('div', 'n', String(d.getDate())));
+    if (s === 's') big.append(el('div', 'o', d.toLocaleDateString([], { month: 'long' })));
+    b.append(big);
+    if (s !== 's') { const r = el('div', 'tcr'); r.append(el('b', '', d.toLocaleDateString([], { month: 'long', year: 'numeric' })), monthGrid(d)); b.append(r); }
+  },
+  bat(b, s) {
+    const known = BAT.level != null, lv = known ? BAT.level : 1, pct = Math.round(lv * 100), low = lowPower(), chg = BAT.charging && lv < 1, C = 2 * Math.PI * 38;
+    const col = low ? '#ffd60a' : known && pct <= 20 && !chg ? '#ff453a' : '#30d158', ring = el('div', 'tbr');
+    ring.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>${known ? `<circle cx="50" cy="50" r="38" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C * lv).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg>`;
+    ring.append(el('b', '', known ? pct + '%' : '–'));
+    const t = el('div', 'tbt'); t.append(el('b', '', 'Battery'), el('span', '', !known ? 'Your browser doesn’t share the battery level' : low ? 'Low Power Mode' : chg ? 'Charging' : 'Battery level'));
+    b.classList.add('tb'); b.append(...(s === 's' ? [el('div', 'tbh', 'Battery'), ring] : [ring, t]));
+  },
+  notes(b, s) {
+    const h = el('div', 'tnh'); h.append(iconEl(BUILTIN['b:notes']), el('span', '', 'Notes')); b.append(h);
+    const list = wNotes().slice(0, { s: 1, m: 2, l: 5 }[s]);
+    if (!list.length) { b.append(el('div', 'tpe', 'No Notes')); return; }
+    list.forEach(n => { const l = n.text.split('\n').map(x => x.trim()).filter(Boolean), r = el('div', 'tnr'); r.append(el('b', '', l[0]), el('span', '', l.slice(1).join(' ') || 'No additional text')); b.append(r); });
+  },
+  photos(b, s) {
+    const n = { s: 1, m: 3, l: 4 }[s], g = el('div', 'tpg n' + n), cells = Array.from({ length: n }, () => el('i')), tok = b._tok;
+    g.append(...cells); b.append(g); b.parentNode.classList.add('tw-ph');
+    let q; try { q = Media.recent(n); } catch (e) { q = Promise.resolve([]); }
+    q.then(a => {
+      if (b._tok !== tok) return;
+      if (!a.length) { g.remove(); b.append(el('div', 'tpe', 'No Photos')); return; }
+      a.forEach((it, i) => { if (it.thumb) cells[i].style.backgroundImage = `url("${it.thumb}")`; });
+      cells.slice(a.length).forEach(c => c.classList.add('none'));
+    }, () => {});
+  },
+  apps(b, s) {
+    const h = el('div', 'tnh'), g = el('div', 'tap'); h.append(el('span', '', 'Apps'));
+    wApps().slice(0, s === 'm' ? 4 : 12).forEach(k => { const a = appOf(k), x = el('button'); x.dataset.k = k; x.setAttribute('aria-label', a.name); x.append(iconEl(a), el('span', '', a.name)); g.append(x); });
+    b.append(h, g);
+  }
+};
+function lockedFace(w) {
+  const d = el('div', 'tw-lk');
+  d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  d.append(el('b', '', WT[w.type].name), el('span', '', 'Unlock to see')); return d;
+}
+function wFace(b, w, ctx) {   // (re)draws the inside of one widget
+  b._tok = (b._tok || 0) + 1; b.textContent = ''; b.className = 'tw-in'; b.parentNode.classList.remove('tw-cal', 'tw-ph');
+  if (masked(w.type, ctx)) b.append(lockedFace(w)); else FACE[w.type](b, w.size, ctx);
+}
+function wEl(w, ctx) {
+  ctx = ctx || {};
+  const b = el('div', 'tw tw-' + w.size), body = el('div', 'tw-in');
+  b.dataset.id = w.id; b.dataset.type = w.type; b.setAttribute('aria-label', WT[w.type].name + ' widget'); b.append(body); wFace(body, w, ctx);
+  if (!ctx.locked && !ctx.preview) {
+    b.tabIndex = 0; b.setAttribute('role', 'button');
+    const x = el('span', 'tw-del', '−'); x.setAttribute('aria-label', 'Remove ' + WT[w.type].name); b.append(x);
+  }
+  return b;
+}
+function setUnits(e) {   // the size of one small widget, from the room there is
+  if (!e || !e.clientWidth) return;
+  const cs = getComputedStyle(e), w = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), cols = W > H ? 4 : 2;
+  e.style.setProperty('--cols', cols); e.style.setProperty('--u', Math.floor((w - 16 * (cols - 1)) / cols) + 'px');
+}
+const layoutToday = () => { setUnits(todayEl); setUnits(lockTodayEl); };
+function drawToday() {
+  const list = wlist(); tList.textContent = '';
+  list.forEach(w => tList.append(wEl(w, {})));
+  if (!list.length) { const n = el('div', 'tw-none'); n.append(el('b', '', 'No Widgets'), el('span', '', 'Tap Edit, then + to add one.')); tList.append(n); }
+  tick();
+}
+let wQ = 0, wDay = '';
+function wRefresh() { if (!wQ) wQ = requestAnimationFrame(() => { wQ = 0; wFill(); }); }   // the things widgets show changed
+function wFill() {
+  const list = wlist();
+  $$('.tw[data-id]:not(.tw-ghost)', todayEl).concat($$('.tw[data-id]', lockTodayEl)).forEach(b => {
+    const w = list.find(x => x.id === b.dataset.id); if (w) wFace($('.tw-in', b), w, { locked: !!b.closest('#locktoday') });
+  });
+  tick(); drawFind();
+}
+function wTick() {   // every two seconds, from tick()
+  clockHands();
+  const d = new Date().toDateString(); if (d !== wDay) { const first = !wDay; wDay = d; if (!first) wRefresh(); }
+}
+function drawFind() {   // the search box in Today View lists apps
+  const q = tIn.value.trim().toLowerCase(); todayEl.classList.toggle('finding', !!q); tRes.textContent = '';
+  if (!q) return;
+  const keys = [...Object.keys(BUILTIN), ...S.installed].filter(k => appOf(k) && appOf(k).name.toLowerCase().includes(q)).sort((a, b) => appOf(a).name.localeCompare(appOf(b).name)).slice(0, 8);
+  if (!keys.length) { tRes.append(el('p', '', 'No apps found')); return; }
+  keys.forEach(k => { const b = el('button'); b.dataset.k = k; b.append(iconEl(appOf(k)), el('span', '', appOf(k).name)); tRes.append(b); });
+}
+tIn.addEventListener('input', drawFind);
+tIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { tIn.value = ''; drawFind(); tIn.blur(); } });
+function wAdd(type, size) {
+  const w = { id: wid(), type, size }; wlist().push(w); save(); drawToday();
+  const b = $(`.tw[data-id="${w.id}"]`, tList); if (b) setTimeout(() => b.scrollIntoView({ block: 'nearest' }), 60);
+}
+function wRemove(id) { S.today = wlist().filter(w => w.id !== id); save(); drawToday(); }
+function wAskRemove(id) {
+  const w = wlist().find(x => x.id === id); if (!w) return;
+  const d = el('div', 'ask'); d.append(el('b', '', 'Remove “' + WT[w.type].name + '”?'));
+  const btn = (t, f) => { const b = el('button', '', t); b.onclick = () => { d.remove(); if (f) f(); }; d.append(b); };
+  btn('Remove Widget', () => wRemove(id)); btn('Cancel'); scr.append(d);
+}
+const wDims = size => { const u = parseFloat(todayEl.style.getPropertyValue('--u')) || 171, f = 2 * u + 16; return size === 's' ? [u, u] : size === 'm' ? [f, u] : [f, f]; };
+function wPreview(type, size, maxW) {   // a small live copy of a widget for the sheets
+  const [w, h] = wDims(size), k = Math.min(1, maxW / w), out = el('div', 'wpv'), b = wEl({ id: 'pv', type, size }, { preview: true });
+  out.style.width = Math.round(w * k) + 'px'; out.style.height = Math.round(h * k) + 'px';
+  b.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;transform:scale(${k});transform-origin:0 0;pointer-events:none`;
+  out.append(b); return out;
+}
+function wSheet() {
+  $$('.wsheet', scr).forEach(x => x.remove());
+  const sh = el('div', 'sheet wsheet'), bd = el('div', 'bd'); sh.append(bd); scr.append(sh); void sh.offsetWidth; sh.classList.add('on');
+  const close = () => { sh.classList.remove('on'); setTimeout(() => sh.remove(), 330); };
+  sh.addEventListener('pointerdown', e => { if (e.target === sh) close(); });
+  return { bd, close };
+}
+function openGallery() {   // the + button: pick a widget, then its size
+  const sh = wSheet(), bd = sh.bd;
+  function list() {
+    bd.textContent = '';
+    const h = el('div', 'wtop'), c = el('button', '', 'Cancel'); c.onclick = sh.close; h.append(el('h2', '', 'Add Widget'), c);
+    const g = el('div', 'wgrid');
+    for (const type of Object.keys(WT)) {
+      const t = WT[type], card = el('button', 'wcard'); card.append(wPreview(type, t.sizes[0], 160), el('b', '', t.name), el('small', '', t.info));
+      card.onclick = () => detail(type, t.sizes[0]); g.append(card);
+    }
+    bd.append(h, g); tick();
+  }
+  function detail(type, size) {
+    const t = WT[type]; bd.textContent = '';
+    const h = el('div', 'wtop'), back = el('button', '', '‹ Widgets'); back.onclick = list; h.append(back);
+    const pv = el('div', 'wpvbox'), chips = el('div', 'wchips'), acts = el('div', 'acts'), add = el('button', 'p', 'Add Widget');
+    const show = () => { pv.textContent = ''; pv.append(wPreview(type, size, 310)); [...chips.children].forEach(b => b.classList.toggle('on', b.dataset.s === size)); tick(); };
+    for (const s of t.sizes) { const b = el('button', '', WSIZE[s]); b.dataset.s = s; b.onclick = () => { size = s; show(); }; chips.append(b); }
+    add.onclick = () => { wAdd(type, size); sh.close(); };
+    acts.append(add); bd.append(h, el('h2', '', t.name), el('p', '', t.info), pv, chips, acts); show();
+  }
+  list();
+}
+function wEditSheet(id) {   // tap a widget while arranging: its size, or remove it
+  const w = wlist().find(x => x.id === id); if (!w) return;
+  const t = WT[w.type], sh = wSheet(), bd = sh.bd, pv = el('div', 'wpvbox'), chips = el('div', 'wchips'), acts = el('div', 'acts');
+  const show = () => { pv.textContent = ''; pv.append(wPreview(w.type, w.size, 310)); [...chips.children].forEach(b => b.classList.toggle('on', b.dataset.s === w.size)); tick(); };
+  if (t.sizes.length > 1) for (const s of t.sizes) { const b = el('button', '', WSIZE[s]); b.dataset.s = s; b.onclick = () => { w.size = s; save(); drawToday(); show(); }; chips.append(b); }
+  const done = el('button', 'p', 'Done'), rm = el('button', 'red', 'Remove Widget');
+  done.onclick = sh.close; rm.onclick = () => { sh.close(); wRemove(id); };
+  acts.append(done, rm); bd.append(el('h2', '', t.name), el('p', '', t.info), pv, chips, acts); show();
+}
+// taps in Today View, and long press / drag to arrange the widgets
+let tDown = [0, 0];
+todayEl.addEventListener('pointerdown', e => { tDown = [e.clientX, e.clientY]; }, true);
+todayEl.addEventListener('click', e => {
+  if (e.detail && Math.hypot(e.clientX - tDown[0], e.clientY - tDown[1]) > 8) return;   // that was a swipe
+  const x = e.target.closest('.tw-del'); if (x) { wAskRemove(x.closest('.tw').dataset.id); return; }
+  if (edit) return;
+  const ab = e.target.closest('.tres button, .tap button'); if (ab) { openApp(ab.dataset.k, $('.ic', ab)); return; }
+  const b = e.target.closest('.tw'), go = b && { vus: 'b:store', bat: 'b:settings', notes: 'b:notes', photos: 'b:photos' }[b.dataset.type];
+  if (go) openApp(go, null);
+});
+(function todayGestures() {
+  let st = null;
+  const point = e => { const p = pt(e), r = rectIn(todayEl); return { x: p.x, y: p.y, cx: p.x - r.x, cy: p.y - r.y + todayEl.scrollTop }; };
+  function targetAt() {   // the widget under the finger, and which side of it the held one would go
+    const all = $$('.tw', tList).filter(b => b !== st.w); if (!all.length) return null;
+    for (const b of all) {
+      const x = b.offsetLeft, y = b.offsetTop, w = b.offsetWidth, h = b.offsetHeight;
+      if (st.cx >= x && st.cx < x + w && st.cy >= y && st.cy < y + h) return { b, after: b.classList.contains('tw-s') ? st.cx > x + w / 2 : st.cy > y + h / 2 };
+    }
+    const last = all[all.length - 1], first = all[0];
+    if (st.cy >= last.offsetTop + last.offsetHeight) return { b: last, after: true };
+    if (st.cy < first.offsetTop) return { b: first, after: false };
+    return st.tg;
+  }
+  function follow() {
+    st.gh.style.left = (st.cx - st.ox) + 'px'; st.gh.style.top = (st.cy - st.oy) + 'px';
+    st.tg = targetAt();
+    const t = st.tg, m = st.mark; if (!t) { m.style.display = 'none'; return; }
+    const b = t.b, x = b.offsetLeft, y = b.offsetTop, w = b.offsetWidth, h = b.offsetHeight;
+    m.style.display = 'block';
+    if (b.classList.contains('tw-s')) Object.assign(m.style, { left: (t.after ? x + w + 6 : x - 10) + 'px', top: y + 'px', width: '4px', height: h + 'px' });
+    else Object.assign(m.style, { left: x + 'px', top: (t.after ? y + h + 6 : y - 10) + 'px', width: w + 'px', height: '4px' });
+  }
+  function begin() {
+    if (!st || st.drag || !st.w) return; st.drag = true;
+    if (!edit) setEdit(true);
+    try { todayEl.setPointerCapture(st.id); } catch (x) {}
+    const w = st.w, gh = w.cloneNode(true); gh.classList.add('tw-ghost');
+    gh.style.cssText = `left:${w.offsetLeft}px;top:${w.offsetTop}px;width:${w.offsetWidth}px;height:${w.offsetHeight}px`;
+    st.mark = el('div', 'tw-mark'); st.mark.style.display = 'none'; todayEl.append(gh, st.mark); st.gh = gh;
+    st.ox = st.cx - w.offsetLeft; st.oy = st.cy - w.offsetTop; w.classList.add('lift'); follow(); loop();
+  }
+  function loop() {   // near the top or bottom the list scrolls by itself
+    if (!st || !st.drag) return;
+    const r = rectIn(todayEl), y = st.py - r.y, d = y < 70 ? -Math.ceil((70 - y) / 5) : y > r.h - 70 ? Math.ceil((y - (r.h - 70)) / 5) : 0;
+    if (d) { const was = todayEl.scrollTop; todayEl.scrollTop += d; if (todayEl.scrollTop !== was) { st.cy += todayEl.scrollTop - was; follow(); } }
+    st.raf = requestAnimationFrame(loop);
+  }
+  function finish(ok) {
+    if (!st) return; const s = st; st = null; clearTimeout(s.lp); cancelAnimationFrame(s.raf);
+    try { todayEl.releasePointerCapture(s.id); } catch (x) {}
+    if (s.drag) {
+      s.gh.remove(); s.mark.remove(); s.w.classList.remove('lift');
+      if (ok && s.tg) {
+        const ids = $$('.tw', tList).map(b => b.dataset.id).filter(id => id !== s.w.dataset.id), list = wlist();
+        ids.splice(ids.indexOf(s.tg.b.dataset.id) + (s.tg.after ? 1 : 0), 0, s.w.dataset.id);
+        S.today = ids.map(id => list.find(w => w.id === id)); save(); drawToday();
+      }
+      return;
+    }
+    if (ok && !s.moved && s.w && edit) wEditSheet(s.w.dataset.id);
+  }
+  todayEl.addEventListener('pointerdown', e => {
+    if (st || locked || e.button > 0 || !e.isPrimary || e.target.closest('.tw-del,.tsearch,.tres,.today-edit')) return;
+    const w = e.target.closest('.tw'); if (!edit && !w) return;
+    const p = point(e); st = { id: e.pointerId, w, x: p.x, y: p.y, px: p.x, py: p.y, cx: p.cx, cy: p.cy, sc: todayEl.scrollTop, moved: false, drag: false };
+    if (w) st.lp = setTimeout(begin, edit ? 320 : 480);
+    if (edit) { try { todayEl.setPointerCapture(e.pointerId); } catch (x) {} }
+  });
+  todayEl.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const q = point(e); st.px = q.x; st.py = q.y; st.cx = q.cx; st.cy = q.cy;
+    if (st.drag) { e.stopPropagation(); follow(); return; }
+    const far = Math.hypot(q.x - st.x, q.y - st.y);
+    if (far > 8 && !st.moved) { st.moved = true; clearTimeout(st.lp); }
+    if (!edit) { if (st.moved) st = null; return; }   // not arranging yet: a swipe belongs to the page or the scroll
+    if (e.pointerType === 'mouse') { if (st.w && far > 5) begin(); }
+    else if (st.moved) todayEl.scrollTop = st.sc - (q.y - st.y);   // a finger on a widget scrolls until it has been held
+  });
+  todayEl.addEventListener('touchmove', e => { if (st && st.drag && e.cancelable) e.preventDefault(); }, { passive: false });   // once a widget is lifted the finger must not start a scroll (that would cancel the drag)
+  todayEl.addEventListener('pointerup', e => { if (st && e.pointerId === st.id) finish(true); });
+  todayEl.addEventListener('pointercancel', () => finish(false));
+  todayEl.addEventListener('lostpointercapture', () => finish(false));
+})();
 function renderHome() {
   place(); if (!edit) tidyPages();
   homeH = H;
@@ -1492,6 +1919,7 @@ function renderHome() {
     if (W > H && p < 0) [row, col] = [col, row];   // dock runs top to bottom
     b.style.gridArea = `${row + 1} / ${col + 1}`; box.append(b);
   });
+  const tsc = todayEl.scrollTop, tty = document.activeElement === tIn;   // Today View is taken out and put back, so it keeps its place
   pagesEl.textContent = ''; dk.textContent = '';
   for (let i = 0; i < n; i++) {
     const pg = el('div', 'page');
@@ -1509,19 +1937,22 @@ function renderHome() {
     pg.append(g); pagesEl.append(pg);
   }
   add(dk, -1);
-  page = clamp(page, 0, pageCount() - 1);
+  pagesEl.append(todayEl); layoutToday(); if (!tList.firstChild) drawToday(); else wRefresh();
+  page = clamp(page, -1, pageCount() - 1);
   drawDots(n); setPage(page, false); tick(); repaint(); drawBadge();
+  todayEl.scrollTop = tsc; if (tty && page < 0) tIn.focus({ preventScroll: true });
 }
-function drawDots(n) { const d = $('#dots'); d.textContent = ''; if (n < 2) return; for (let i = 0; i < n; i++) d.append(el('i', i === page ? 'on' : '')); }
+function drawDots(n) { const d = $('#dots'); d.textContent = ''; for (let i = -1; i < n; i++) d.append(el('i', (i === page ? 'on ' : '') + (i < 0 ? 'td' : ''))); }   // the first dot is Today View
 function gridPages() { return Math.max(0, ...Object.values(S.pos).map(q => q[0])) + 1 + (extraPage ? 1 : 0); }
 function pageCount() { return gridPages() + (edit ? 0 : 1); }   // the extra one is the App Library
 function setPage(i, anim = true) {
-  page = clamp(i, 0, pageCount() - 1);
+  page = clamp(i, -1, pageCount() - 1);
   pagesEl.style.transition = anim ? '' : 'none';
   pagesEl.style.transform = `translateX(${-page * W}px)`;
-  $$('#dots i').forEach((d, j) => d.classList.toggle('on', j === page));
+  $$('#dots i').forEach((d, j) => d.classList.toggle('on', j - 1 === page));
   const inLib = !edit && page === gridPages();
-  homeEl.classList.toggle('inlib', inLib);
+  homeEl.classList.toggle('inlib', inLib); homeEl.classList.toggle('intoday', page < 0); todayEl.inert = page >= 0;
+  if (page >= 0 && document.activeElement === tIn) tIn.blur();
   if (!inLib && document.activeElement === libFind) libFind.blur();
 }
 function setEdit(on) { edit = on; setBody(); if (!on) { extraPage = false; renderHome(); } }
@@ -1558,13 +1989,14 @@ function uninstall(k) {
 (function homeGestures() {
   let g = null;
   homeEl.addEventListener('pointerdown', e => {
-    if (mode !== 'home' || locked || e.button > 0 || !e.isPrimary || e.target.closest('#done')) return;
+    if (mode !== 'home' || locked || e.button > 0 || !e.isPrimary || e.target.closest('#done,#wplus')) return;
+    if (edit && e.target.closest('#today')) return;   // the widgets handle their own touches while arranging
     const p = pt(e), ic = e.target.closest('.hicon');
     const dot = e.target.closest('#dots i');
-    g = { sx: p.x, sy: p.y, ic, del: !!e.target.closest('.del'), dot: dot ? [...dot.parentNode.children].indexOf(dot) : null, moved: false, axis: null, drag: null, tr: tracker(), flipT: null, edge: 0 };
+    g = { sx: p.x, sy: p.y, ic, del: !!e.target.closest('.del'), dot: dot ? [...dot.parentNode.children].indexOf(dot) - 1 : null, today: !!e.target.closest('#today'), moved: false, axis: null, drag: null, tr: tracker(), flipT: null, edge: 0 };
     g.tr.add(p);
     if (ic) g.lp = setTimeout(() => longPress(), 480);
-    if (!e.target.closest('#lib')) homeEl.setPointerCapture(e.pointerId);
+    if (!e.target.closest('#lib,#today')) homeEl.setPointerCapture(e.pointerId);
   });
   function longPress() {
     if (!g || g.moved) return;
@@ -1589,12 +2021,13 @@ function uninstall(k) {
     if (g.drag) { moveGhost(p.x, p.y); dragOver(p); return; }
     if (g.axis === 'x') {
       const n = pageCount(); let off = dx;
-      if ((page === 0 && dx > 0) || (page === n - 1 && dx < 0)) off = dx / 3;
+      if ((page === -1 && dx > 0) || (page === n - 1 && dx < 0)) off = dx / 3;
       pagesEl.style.transition = 'none'; pagesEl.style.transform = `translateX(${-page * W + off}px)`;
     }
   });
   // the cell under the pointer and where it is on screen; null over the widget, status bar and so on
   function cellAt(p) {
+    if (page < 0) return null;
     const d = rectIn($('#dock'));
     if (W > H && p.x >= d.x) {
       const h = (d.h - 16) / COLS, c = clamp(Math.floor((p.y - d.y - 8) / h), 0, COLS - 1);
@@ -1655,7 +2088,7 @@ function uninstall(k) {
     if (s.dot != null) { setPage(s.dot); return; }
     if (edit) {
       if (s.ic && s.del && s.ic.dataset.user) askRemove(s.ic.dataset.k);
-      else if (!s.ic) setEdit(false);
+      else if (!s.ic && !s.today) setEdit(false);
       return;
     }
     if (s.ic) openApp(s.ic.dataset.k, s.ic.querySelector('.ic'));
@@ -1671,6 +2104,7 @@ function uninstall(k) {
   homeEl.addEventListener('wheel', e => {
     if (mode !== 'home' || Math.abs(e.deltaX) < 25 && Math.abs(e.deltaY) < 40) return;
     if (now() - wheelT < 450) return; wheelT = now();
+    if (e.target.closest('#today') && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return;   // up and down scrolls the widgets
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; setPage(page + (d > 0 ? 1 : -1));
   }, { passive: true });
 })();
@@ -1708,7 +2142,7 @@ function showApp(r, from) {
 }
 function goHome() {
   closeCC();
-  if (mode === 'home' && homeEl.classList.contains('inlib')) setPage(0);
+  if (mode === 'home' && (homeEl.classList.contains('inlib') || page < 0)) setPage(0);
   if (mode === 'app' && cur) {
     const r = running.get(cur);
     if (r) {
@@ -2338,7 +2772,7 @@ function notesApp(r) {
   const root = el('div', 'napp notes'); r.el.append(root);
   let list = LS.get(K.notes, []);
   list = Array.isArray(list) ? list.filter(n => n && typeof n.id === 'string' && typeof n.text === 'string') : [];
-  const persist = () => { if (!LS.set(K.notes, list)) toast(BUILTIN['b:notes'], 'Notes', "Couldn't save (storage is full)"); };
+  const persist = () => { if (!LS.set(K.notes, list)) toast(BUILTIN['b:notes'], 'Notes', "Couldn't save (storage is full)"); wRefresh(); };
   const lines = n => n.text.split('\n').map(l => l.trim()).filter(Boolean);
   function showList() {
     r.focus = null; root.textContent = '';
@@ -2670,9 +3104,15 @@ const Media = (() => {
       q.onsuccess = () => { const c = q.result; if (c && (c.value.del || c.value.hid)) { c.continue(); return; } o.result = c ? c.value : null; };
       return o;
     }),
+    recent: n => run('readonly', s => {   // the newest n that are not deleted or hidden (what the Photos widget shows)
+      const o = { result: [] }, q = s.index('t').openCursor(null, 'prev');
+      q.onsuccess = () => { const c = q.result; if (!c) return; if (!c.value.del && !c.value.hid) o.result.push({ id: c.value.id, thumb: c.value.thumb }); if (o.result.length < n) c.continue(); };
+      return o;
+    }),
     watch: f => { subs.add(f); return () => subs.delete(f); }
   };
 })();
+Media.watch(() => wRefresh());
 
 // ===================== Camera =====================
 const CAM_MODES = [['timelapse', 'TIME-LAPSE'], ['slomo', 'SLO-MO'], ['video', 'VIDEO'], ['photo', 'PHOTO']];
@@ -3017,7 +3457,11 @@ const PH = {
   copy: phIc('<rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/><path d="M15.5 8.5V6.9a2.4 2.4 0 0 0-2.4-2.4H6.9a2.4 2.4 0 0 0-2.4 2.4v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/>'),
   dup: phIc('<rect x="8.5" y="8.5" width="12" height="12" rx="2.4"/><path d="M15.5 8.5V6.9a2.4 2.4 0 0 0-2.4-2.4H6.9a2.4 2.4 0 0 0-2.4 2.4v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/><path d="M14.5 11.8v5.4M11.8 14.5h5.4"/>'),
   slide: phIc('<rect x="7.5" y="9" width="13" height="10" rx="2.2"/><path d="M12.3 11.8l4.2 2.2-4.2 2.2z" fill="currentColor"/><path d="M4.5 15.5V8.2A2.2 2.2 0 0 1 6.7 6H16"/>'),
-  cal: phIc('<rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')
+  cal: phIc('<rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  plus: phIc('<path d="M12 4.5v15M4.5 12h15"/>', 2.2),
+  addAlb: phIc('<rect x="3.5" y="8" width="17" height="12.5" rx="2.4"/><path d="M6.5 4.8h11"/><path d="M12 11.6v5.8M9.1 14.5h5.8"/>'),
+  remAlb: phIc('<rect x="3.5" y="8" width="17" height="12.5" rx="2.4"/><path d="M6.5 4.8h11"/><path d="M9.1 14.5h5.8"/>'),
+  pen: phIc('<path d="M4.2 19.8l.9-3.9 9.2-9.2 3 3-9.2 9.2z"/><path d="M14.6 5.4l4 4"/>')
 };
 const phDay = t => { const d = new Date(t); return d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
 const phTime = t => { const o = { hour: 'numeric', minute: '2-digit' }; if (S.h24 === true) { o.hourCycle = 'h23'; o.hour = '2-digit'; } else if (S.h24 === false) o.hour12 = true; return new Date(t).toLocaleTimeString([], o); };
@@ -3155,15 +3599,22 @@ function photosApp(r) {
   page.append(head, sc, foot); root.append(page);
   let items = [], loaded = false, bad = false, gen = 0, want = false;
   let view = 'library', album = null, sel = null, unl = false, stick = true;
-  let pad = null, viewer = null, sheet = null, noteEl = null, noteT = 0, muteAll = false;
+  let pad = null, viewer = null, sheet = null, noteEl = null, noteT = 0, muteAll = false, pick = null;
   const isOn = () => mode === 'app' && cur === r.key && !locked && !document.hidden;
   const ctxOf = () => view === 'album' ? album : view;
   const byIds = ids => items.filter(i => ids.includes(i.id));
+  // your own albums: the names live in S.phAlbums, and a picture carries the ids of its albums in `alb` (so it leaves them when it is erased)
+  const albs = () => Array.isArray(S.phAlbums) ? S.phAlbums : (S.phAlbums = []);
+  const albById = id => albs().find(a => a.id === id) || null;
+  const inAlb = (it, id) => !!it.alb && it.alb.includes(id);
+  const albCtx = c => typeof c === 'string' && c.slice(0, 2) === 'a:' ? c.slice(2) : null;
+  const ctxTitle = c => { const a = albCtx(c); return a ? (albById(a) || { name: 'Album' }).name : PH_TITLE[c]; };
 
   // ----- what each place shows (oldest first, newest at the bottom, like an iPhone) -----
   function listOf(ctx) {
     const live = items.filter(i => !i.del && !i.hid);
-    const a = ctx === 'library' ? live : ctx === 'favorites' ? live.filter(i => i.fav) : ctx === 'hidden' ? items.filter(i => i.hid && !i.del) : ctx === 'deleted' ? items.filter(i => i.del) : live.filter(i => i.type === ctx);
+    const aid = albCtx(ctx);
+    const a = ctx === 'library' ? (pick ? live.filter(i => !inAlb(i, pick.aid)) : live) : ctx === 'favorites' ? live.filter(i => i.fav) : ctx === 'hidden' ? items.filter(i => i.hid && !i.del) : ctx === 'deleted' ? items.filter(i => i.del) : aid ? live.filter(i => inAlb(i, aid)) : live.filter(i => i.type === ctx);
     return a.slice().reverse();
   }
   function load() {
@@ -3229,18 +3680,36 @@ function photosApp(r) {
   }
 
   // ----- the screen: title bar, grid or albums, tab bar or tools -----
-  function draw() { drawHead(); drawBody(); drawFoot(); }
+  function draw() {
+    if (view === 'album' && albCtx(album) && !albById(albCtx(album))) { view = 'albums'; album = null; sel = null; stick = true; }   // the album is gone
+    drawHead(); drawBody(); drawFoot();
+  }
   function drawHead() {
     head.textContent = '';
     const ctx = ctxOf(), list = view === 'albums' ? [] : listOf(ctx), row = el('div', 'ph-nav1');
     let L = el('span'), R = el('span');
-    if (view === 'album' && !sel) { L = el('button', '', '‹ Albums'); L.onclick = () => { view = 'albums'; album = null; sel = null; stick = true; draw(); }; }
-    if (view !== 'albums' && list.length) { R = el('button', '', sel ? 'Cancel' : 'Select'); R.onclick = () => { sel = sel ? null : new Set(); draw(); }; }
+    const mine = view === 'album' ? albCtx(album) : null;
+    if (pick) {   // choosing what goes into an album
+      L = el('button', '', 'Cancel'); L.onclick = () => endPick(false);
+      R = el('button', 'bold', 'Add'); R.disabled = !sel || !sel.size; R.onclick = () => endPick(true);
+    } else {
+      if (view === 'album' && !sel) { L = el('button', '', '‹ Albums'); L.onclick = () => { view = 'albums'; album = null; sel = null; stick = true; draw(); }; }
+      if (view === 'albums') { L = el('button', 'pbn', ''); L.innerHTML = PH.plus; L.setAttribute('aria-label', 'New Album'); L.onclick = () => newAlbum(a => { view = 'album'; album = 'a:' + a.id; sel = null; stick = true; draw(); startPick(a.id); }); }
+      if (view !== 'albums' && list.length) { R = el('button', '', sel ? 'Cancel' : 'Select'); R.onclick = () => { sel = sel ? null : new Set(); draw(); }; }
+      if (mine && !sel) {   // an album of yours: Select, and a "..." button for Add Photos, Rename and Delete
+        const g = el('span', 'grp'), mo = el('button', 'pbn sm'); mo.innerHTML = PH.dots; mo.setAttribute('aria-label', 'More');
+        mo.onclick = () => openAlbumMenu(mine); g.append(...(list.length ? [R] : []), mo); R = g;
+      }
+    }
     row.append(L, R);
-    const t = sel ? (sel.size ? sel.size + (sel.size === 1 ? ' Item Selected' : ' Items Selected') : 'Select Items') : view === 'library' ? 'Library' : view === 'albums' ? 'Albums' : PH_TITLE[album];
+    const t = sel ? (sel.size ? sel.size + (sel.size === 1 ? ' Item Selected' : ' Items Selected') : pick ? 'Add Photos' : 'Select Items') : view === 'library' ? 'Library' : view === 'albums' ? 'Albums' : ctxTitle(album);
     head.append(row, el('h1', '', t)); root.classList.toggle('sel', !!sel);
   }
   function emptyEl(t, s) { const d = el('div', 'ph-empty'); d.append(el('b', '', t), el('span', '', s)); return d; }
+  function emptyAlbum(aid) {
+    const d = emptyEl('No Photos or Videos', 'Add pictures from your Library to this album.'), b = el('button', 'ph-addb', 'Add Photos or Videos');
+    b.onclick = () => startPick(aid); d.append(b); return d;
+  }
   function cellEl(it, i, list, ctx) {
     const b = el('button', 'ph-cell'); b.dataset.id = it.id;
     b.setAttribute('aria-label', PH_NAME[it.type] + ', ' + phDay(it.t) + ', ' + phTime(it.t) + (it.fav ? ', Favorite' : ''));
@@ -3259,14 +3728,17 @@ function photosApp(r) {
   }
   function albumsEl() {
     const w = el('div', 'ph-albums'), live = items.filter(i => !i.del && !i.hid), pass = !!passcode();
-    const row = (icon, name, count, locked, fn) => {
+    const row = (icon, name, count, locked, fn, thumb) => {
       const b = el('button', 'ph-arow'); b.innerHTML = '<span class="i">' + icon + '</span>';
+      if (thumb) { const t = b.firstChild; t.className = 'i th'; t.textContent = ''; t.style.backgroundImage = 'url(' + thumb + ')'; }
       b.append(el('span', 'n', name));
       const c = el('span', 'c'); if (locked) { c.innerHTML = PH.lock; } else c.append(String(count));
       c.insertAdjacentHTML('beforeend', PH.chev); b.append(c); b.onclick = fn; return b;
     };
     const hOn = S.phHidden !== false, mine = el('div', 'sbox');
-    mine.append(row(PH.heart, 'Favorites', live.filter(i => i.fav).length, false, () => openAlbum('favorites'))); w.append(el('h3', '', 'My Albums'), mine);
+    mine.append(row(PH.heart, 'Favorites', live.filter(i => i.fav).length, false, () => openAlbum('favorites')));
+    albs().forEach(a => { const m = live.filter(i => inAlb(i, a.id)); mine.append(row(PH.albums, a.name, m.length, false, () => openAlbum('a:' + a.id), m.length ? m[0].thumb : '')); });
+    w.append(el('h3', '', 'My Albums'), mine);
     const types = ['video', 'slomo', 'timelapse'].map(t => [t, live.filter(i => i.type === t).length]).filter(x => x[1]);
     if (types.length) {
       const box = el('div', 'sbox'); types.forEach(([t, n]) => box.append(row(PH[t], PH_TITLE[t], n, false, () => openAlbum(t))));
@@ -3292,6 +3764,7 @@ function photosApp(r) {
         : ctx === 'hidden' ? emptyEl('No Hidden Photos or Videos', 'Hide one from its big view and it goes here.')
         : ctx === 'deleted' ? emptyEl('No Deleted Photos or Videos', 'Things you delete stay here for 30 days.')
         : ctx === 'favorites' ? emptyEl('No Favorites', 'Tap the heart on any photo or video and it shows up here.')
+        : albCtx(ctx) ? emptyAlbum(albCtx(ctx))
         : emptyEl('No ' + PH_TITLE[ctx], 'Nothing here yet.'));
       return;
     }
@@ -3304,6 +3777,7 @@ function photosApp(r) {
   function tb(content, fn, cls, off) { const b = el('button', cls || ''); if (content.charAt(0) === '<') b.innerHTML = content; else b.textContent = content; if (off) b.disabled = true; else b.onclick = fn; return b; }
   function drawFoot() {
     foot.textContent = '';
+    if (pick) return;
     const ctx = ctxOf();
     if (sel) {
       const ids = [...sel], bar = el('div', 'ph-tools'), n = ids.length;
@@ -3311,10 +3785,11 @@ function photosApp(r) {
         const all = n ? ids : listOf('deleted').map(i => i.id);
         bar.append(tb(n ? 'Recover' : 'Recover All', () => { recover(all); sel = null; draw(); }, '', !all.length), tb(n ? 'Delete' : 'Delete All', () => wipe(all, () => { sel = null; draw(); }), 'red', !all.length));
       } else {
-        bar.append(tb(PH.save, () => { saveItems(byIds(ids)); sel = null; draw(); }, '', !n),
-          ctx === 'hidden' ? tb(PH.show, () => { unhideIds(ids); sel = null; draw(); }, '', !n) : tb(PH.hide, () => askHide(byIds(ids), () => { sel = null; draw(); }), '', !n),
-          tb(PH.trash, () => askTrash(byIds(ids), () => { sel = null; draw(); }), 'red', !n));
-        bar.children[0].setAttribute('aria-label', 'Save to this computer'); bar.children[1].setAttribute('aria-label', ctx === 'hidden' ? 'Unhide' : 'Hide'); bar.children[2].setAttribute('aria-label', 'Delete');
+        const btn = (svg, label, fn, cls) => { const x = tb(svg, fn, cls, !n); x.setAttribute('aria-label', label); return x; };
+        bar.append(btn(PH.save, 'Save to this computer', () => { saveItems(byIds(ids)); sel = null; draw(); }));
+        if (ctx !== 'hidden') bar.append(btn(PH.addAlb, 'Add to Album', () => askAlbum(ids, () => { sel = null; draw(); })));
+        bar.append(ctx === 'hidden' ? btn(PH.show, 'Unhide', () => { unhideIds(ids); sel = null; draw(); }) : btn(PH.hide, 'Hide', () => askHide(byIds(ids), () => { sel = null; draw(); })),
+          btn(PH.trash, 'Delete', () => askTrash(byIds(ids), () => { sel = null; draw(); }), 'red'));
       }
       foot.append(bar); return;
     }
@@ -3353,7 +3828,12 @@ function photosApp(r) {
   const cur1 = () => viewer.seq[viewer.idx];
   function wipeCur() { const V = viewer; wipe([cur1().id], () => { if (viewer === V) removeCur(); }); }
   function askTrash(list, then) {
-    const n = list.length, k = phKind(list), ids = list.map(i => i.id);
+    const n = list.length, k = phKind(list), ids = list.map(i => i.id), aid = albCtx(viewer ? viewer.ctx : ctxOf());
+    if (aid && albById(aid)) {   // inside one of your albums
+      const blk = el('div', 'blk'), rm = el('button', 'go calm', 'Remove from Album'), dl = el('button', 'go', n === 1 ? 'Delete ' + k : 'Delete ' + n + ' ' + k + 's');
+      rm.onclick = () => { closeSheet(); removeFrom(aid, ids); then(); }; dl.onclick = () => { closeSheet(); toTrash(ids); then(); };
+      blk.append(el('div', 'msg', (n === 1 ? 'This ' + k.toLowerCase() + ' can be removed from this album, or deleted from this phone.' : 'These ' + n + ' ' + k.toLowerCase() + 's can be removed from this album, or deleted from this phone.') + ' Deleted ones stay in Recently Deleted for 30 days.'), rm, dl); sheetOf(blk); return;
+    }
     openSheet(n === 1 ? 'This ' + k.toLowerCase() + ' will be deleted from this phone. It will be in Recently Deleted for 30 days.'
       : 'These ' + n + ' ' + k.toLowerCase() + 's will be deleted from this phone. They will be in Recently Deleted for 30 days.',
       n === 1 ? 'Delete ' + k : 'Delete ' + n + ' ' + k + 's', () => { toTrash(ids); then(); });
@@ -3363,6 +3843,74 @@ function photosApp(r) {
     openSheet((n === 1 ? 'This ' + k.toLowerCase() + ' will be' : 'These ' + n + ' ' + k.toLowerCase() + 's will be') + ' hidden, but can be found in the Hidden album. You can choose to show or hide the Hidden album in Settings.',
       n === 1 ? 'Hide ' + k : 'Hide ' + n + ' ' + k + 's', () => { hideIds(ids); then(); }, true);
   }
+  // ----- your own albums: New Album, Add to Album, Remove, Rename, Delete -----
+  const newId = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  function albName(raw, skip) {   // a clean name, never empty, never the same as another album's
+    const base = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Untitled Album'; let n = base, k = 2;
+    while (albs().some(a => a.id !== skip && a.name.toLowerCase() === n.toLowerCase())) n = base + ' ' + k++;
+    return n;
+  }
+  function askName(title, msg, value, label, fn) {   // a sheet with a box to type a name in
+    const blk = el('div', 'blk'), inp = el('input'), ok = el('button', 'go calm', label);
+    inp.type = 'text'; inp.maxLength = 40; inp.value = value; inp.setAttribute('aria-label', 'Album name'); inp.autocomplete = 'off';
+    const done = () => { const v = inp.value; closeSheet(); fn(v); };
+    ok.onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); done(); } };
+    blk.append(el('div', 'ttl', title), el('div', 'msg', msg), inp, ok); sheetOf(blk);
+    setTimeout(() => { if (sheet && inp.isConnected) { inp.focus(); inp.select(); } }, 60);
+  }
+  function newAlbum(then) {
+    askName('New Album', 'Enter a name for this album.', 'Untitled Album', 'Save', v => {
+      const a = { id: newId(), name: albName(v), t: Date.now() }; albs().push(a); save(); if (then) then(a);
+    });
+  }
+  function addTo(a, ids) {   // the pictures join the album (the ones already in it are skipped)
+    const fresh = ids.filter(id => { const it = items.find(i => i.id === id); return it && !inAlb(it, a.id); }), nm = '“' + a.name + '”';
+    if (!fresh.length) { note(many(ids.length, 'Already in ' + nm, 'items are already in ' + nm)); return Promise.resolve(); }
+    return Media.patch(fresh, v => { if (!Array.isArray(v.alb)) v.alb = []; if (!v.alb.includes(a.id)) v.alb.push(a.id); })
+      .then(() => note(many(fresh.length, 'Added to ' + nm, 'items added to ' + nm))).catch(() => note('That didn’t work'));
+  }
+  function removeFrom(aid, ids) {
+    const a = albById(aid), nm = '“' + (a ? a.name : 'album') + '”';
+    return change(ids, v => { if (v.alb) { v.alb = v.alb.filter(x => x !== aid); if (!v.alb.length) delete v.alb; } }, many(ids.length, 'Removed from ' + nm, 'items removed from ' + nm));
+  }
+  function askAlbum(ids, then) {   // the Add to Album sheet
+    const blk = el('div', 'blk'), list = el('div', 'list'), live = items.filter(i => !i.del && !i.hid);
+    const row = (cls, label, right, fn) => { const x = el('button', 'row ' + cls); x.append(el('span', '', label)); if (right) { if (right.charAt(0) === '<') x.insertAdjacentHTML('beforeend', right); else x.append(el('small', '', right)); } x.onclick = () => { closeSheet(); fn(); }; list.append(x); };
+    row('new', 'New Album…', PH.plus, () => newAlbum(a => addTo(a, ids).then(() => { if (then) then(); })));
+    albs().forEach(a => row('', a.name, String(live.filter(i => inAlb(i, a.id)).length), () => addTo(a, ids).then(() => { if (then) then(); })));
+    blk.append(el('div', 'ttl', 'Add to Album'), list); sheetOf(blk);
+  }
+  function openAlbumMenu(aid) {   // the "..." of an album of yours
+    const a = albById(aid); if (!a) return;
+    const blk = el('div', 'blk'), row = (cls, label, svg, fn) => { const x = el('button', 'row ' + cls); x.append(el('span', '', label)); x.insertAdjacentHTML('beforeend', svg); x.onclick = () => { closeSheet(); fn(); }; blk.append(x); };
+    blk.append(el('div', 'ttl', a.name));
+    row('', 'Add Photos', PH.plus, () => startPick(aid));
+    row('', 'Rename Album', PH.pen, () => askName('Rename Album', 'Enter a new name for this album.', a.name, 'Save', v => { a.name = albName(v, a.id); save(); draw(); }));
+    row('red', 'Delete Album', PH.trash, () => openSheet('Delete the album “' + a.name + '”? The photos and videos in it stay in your Library.', 'Delete Album', () => delAlbum(a)));
+    sheetOf(blk);
+  }
+  function delAlbum(a) {
+    const ids = items.filter(i => inAlb(i, a.id)).map(i => i.id);   // hidden and deleted ones too
+    S.phAlbums = albs().filter(x => x.id !== a.id); save();
+    view = 'albums'; album = null; sel = null; stick = true; draw();
+    if (ids.length) Media.patch(ids, v => { if (v.alb) { v.alb = v.alb.filter(x => x !== a.id); if (!v.alb.length) delete v.alb; } }).catch(() => {});
+    note('Album deleted');
+  }
+  function startPick(aid) {   // the Library, with a tick on everything you choose, then Add
+    if (!albById(aid)) return;
+    const live = items.filter(i => !i.del && !i.hid);
+    if (!live.length) { note('No photos or videos yet'); return; }
+    if (!live.some(i => !inAlb(i, aid))) { note('Everything is already in this album'); return; }
+    closeSheet(); pick = { aid }; view = 'library'; album = null; sel = new Set(); stick = true; draw();
+  }
+  function endPick(add) {
+    const P = pick; if (!P) return; const ids = sel ? [...sel] : [], a = albById(P.aid);
+    pick = null; sel = null; stick = true;
+    if (a) { view = 'album'; album = 'a:' + a.id; } else { view = 'albums'; album = null; }
+    if (add && ids.length && a) addTo(a, ids);
+    draw();
+  }
+
   function toggleFav() {
     const it = cur1(), on = !it.fav; if (on) it.fav = true; else delete it.fav; titles();
     Media.patch(it.id, v => { if (on) v.fav = true; else delete v.fav; }).catch(() => note('That didn’t work'));
@@ -3405,6 +3953,9 @@ function photosApp(r) {
     const row = (label, svg, fn) => { const x = el('button', '', label); x.insertAdjacentHTML('beforeend', svg); x.onclick = () => { closeMenu(); fn(); }; m.append(x); };
     if (it.type === 'photo') row('Copy', PH.copy, () => copyPhoto(it));
     row('Duplicate', PH.dup, () => duplicate(it));
+    const aid = albCtx(V.ctx);
+    if (V.ctx !== 'hidden') row('Add to Album', PH.addAlb, () => askAlbum([it.id]));
+    if (aid) row('Remove from Album', PH.remAlb, () => { removeFrom(aid, [it.id]); removeCur(); });
     if (V.ctx === 'hidden') row('Unhide', PH.show, () => { unhideIds([it.id]); removeCur(); }); else row('Hide', PH.hide, () => askHide([it], removeCur));
     row('Play as Slideshow', PH.slide, startShow);
     m.append(el('div', 'gap')); row('Adjust Date & Time', PH.cal, () => openDate(it));
@@ -3968,6 +4519,7 @@ function photosApp(r) {
     if (pad) { closePad(); return true; }
     if (sheet) { closeSheet(); return true; }
     if (ed) { askCancel(ed); return true; }
+    if (pick) { endPick(false); return true; }
     if (viewer) { if (viewer.menu) closeMenu(); else if (viewer.show) stopShow(); else if (viewer.info) closeInfo(); else dismiss(); return true; }
     if (sel) { sel = null; draw(); return true; }
     if (view === 'album') { view = 'albums'; album = null; stick = true; draw(); return true; }
@@ -3994,10 +4546,12 @@ addEventListener('keydown', e => {
   if (locked) {
     if (lockPad) { if (lockPad.key(e)) e.preventDefault(); }
     else if (!typing && (k === 'ArrowUp' || k === 'Enter' || k === ' ')) { e.preventDefault(); askUnlock(); }
+    else if (!typing && (k === 'ArrowRight' || k === 'ArrowLeft')) { e.preventDefault(); lockToday(k === 'ArrowRight'); }
     return;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'Escape') {
+    const ws = $('.wsheet', scr); if (ws) { ws.remove(); return; }
     const r = mode === 'app' && cur ? running.get(cur) : null;
     if (ccEl.classList.contains('open')) closeCC();
     else if (edit) setEdit(false);
