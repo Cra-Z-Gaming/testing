@@ -239,6 +239,17 @@ body.edit #home.intoday #wplus{display:grid}
 .wchips{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
 .wchips button{height:34px;padding:0 16px;border:0;border-radius:17px;background:rgba(118,118,128,.24);color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .wchips button.on{background:var(--blue)}
+/* ----- widgets on the Home Screen grid ----- */
+.grid .hw{margin:3px 5px;justify-self:stretch;align-self:stretch;min-height:0}
+.hw .tw-in{right:auto;bottom:auto;width:100%;height:100%}
+body.edit .grid .hw{animation:jigw .3s ease-in-out infinite alternate}body.edit .grid .hw:nth-child(2n){animation-delay:-.15s}
+body.edit .grid .hw .tw-del{display:grid}
+body.edit .widget{overflow:visible}body.edit .widget .tw-del{display:grid}
+#ghost.wg .hw{position:relative;margin:0;animation:none!important;opacity:.96;transform:scale(1.03);box-shadow:0 16px 34px rgba(0,0,0,.5)}
+#ghost.wg .ic{transform:none;box-shadow:none}#ghost.wg .tw-del{display:none}
+#slot.bad{border-color:#ff453a;background:rgba(255,69,58,.22)}
+body.edit #wplus{display:grid}
+body:not(.land) #home:not(.intoday) #wplus{top:auto;bottom:122px;width:30px;height:30px;font-size:22px}
 #lockpan{position:absolute;inset:0;transition:transform .35s var(--ease)}
 #locktoday{position:absolute;left:-100%;top:0;bottom:0;width:100%;padding:70px 16px 30px}
 body.frameless #locktoday{padding-top:calc(60px + env(safe-area-inset-top,0px))}
@@ -830,7 +841,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.6 (15.12.2026)';
+const VERSION = '2.7 (16.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -1530,26 +1541,67 @@ function drawLockToday() {   // with a passcode set, widgets that show your own 
 // ===================== Home screen =====================
 const pagesEl = $('#pages'), homeEl = $('#home');
 // Every icon (built-in or installed) has its own spot in S.pos: [page, cell]. Page -1 is the dock.
-const cellsOn = p => p < 0 ? COLS : COLS * (p === 0 ? ROWS_FIRST : ROWS);
+// Widgets on the Home Screen grid: S.hw = [{ id, type, size, p, c }] with the page p and the top-left cell c (row * 4 + column).
+// A small widget covers 2 x 2 cells, a medium one 4 x 2 and a large one 4 x 3. S.noTop: the fixed date and time widget on page 1 was removed.
+const FOOT = { s: [2, 2], m: [4, 2], l: [4, 3] };
+const rowsOf = p => p === 0 && !S.noTop ? ROWS_FIRST : ROWS;
+const isSplit = p => W > H && p >= 0 && (p > 0 || !!S.noTop);   // sideways, a page of six rows shows as two halves side by side
+const cellsOn = p => p < 0 ? COLS : COLS * rowsOf(p);
+const rectCells = (c, size) => { const [w, h] = FOOT[size], out = []; for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) out.push(c + r * COLS + q); return out; };
+function fits(p, c, size) {   // inside the page, and not across the middle of a sideways page (where its two halves meet)
+  const [w, h] = FOOT[size], r = Math.floor(c / COLS), rows = rowsOf(p);
+  if (!Number.isInteger(p) || !Number.isInteger(c) || p < 0 || c < 0 || c % COLS + w > COLS || r + h > rows) return false;
+  return !(rows === ROWS && r < ROWS / 2 && r + h > ROWS / 2);
+}
+function hwList() {
+  const a = Array.isArray(S.hw) ? S.hw : [], seen = new Set();
+  const good = a.filter(w => w && typeof w.id === 'string' && !seen.has(w.id) && WT[w.type] && WT[w.type].sizes.includes(w.size) && Number.isInteger(w.p) && Number.isInteger(w.c) && seen.add(w.id));
+  if (good.length !== a.length || !Array.isArray(S.hw)) S.hw = good;
+  return S.hw;
+}
+const hwAt = (p, c) => hwList().find(w => w.p === p && rectCells(w.c, w.size).includes(c));
+function usedCells(skip) {   // every cell with an icon or a widget on it, as "page:cell"
+  const u = new Set();
+  for (const k of Object.keys(S.pos)) { const q = S.pos[k]; if (q[1] >= 0) u.add(q[0] + ':' + q[1]); }
+  for (const w of hwList()) if (w.id !== skip) rectCells(w.c, w.size).forEach(x => u.add(w.p + ':' + x));
+  return u;
+}
+function findRect(size, pages, used) {   // the first place of this size that is free, looking through these pages in order
+  for (const p of pages) for (let c = 0; c < cellsOn(p); c++) if (fits(p, c, size) && rectCells(c, size).every(x => !used.has(p + ':' + x))) return [p, c];
+  return null;
+}
 const keyAt = (p, c) => Object.keys(S.pos).find(k => S.pos[k][0] === p && S.pos[k][1] === c);
 function place() {
-  const keys = [...Object.keys(BUILTIN), ...S.installed].filter(k => !S.hidden.includes(k)), used = new Set(), todo = [];
+  const keys = [...Object.keys(BUILTIN), ...S.installed].filter(k => !S.hidden.includes(k)), used = new Set(), todo = [], near = {}, lost = [];
   for (const k of Object.keys(S.pos)) if (!keys.includes(k)) delete S.pos[k];
+  for (const w of hwList()) {   // widgets first: they stay inside their page and never overlap each other
+    const cs = fits(w.p, w.c, w.size) ? rectCells(w.c, w.size) : null;
+    if (cs && cs.every(x => !used.has(w.p + ':' + x))) cs.forEach(x => used.add(w.p + ':' + x)); else lost.push(w);
+  }
   for (const k of keys) {
     const q = S.pos[k], id = q && q[0] + ':' + q[1];
-    if (q && q[0] >= -1 && q[1] >= 0 && q[1] < cellsOn(q[0]) && !used.has(id)) used.add(id); else todo.push(k);
+    if (q && q[0] >= -1 && q[1] >= 0 && q[1] < cellsOn(q[0]) && !used.has(id)) used.add(id);
+    else { todo.push(k); if (q && Number.isInteger(q[0]) && q[0] >= 0 && (q[1] === -1 || (q[1] >= 0 && q[1] < cellsOn(q[0])))) near[k] = q[0]; }   // an icon a widget covers looks for room on its own page first
+  }
+  // a widget that no longer fits takes the first free rectangle
+  const top = Math.max(0, ...Object.values(S.pos).map(q => q[0]).filter(Number.isInteger), ...hwList().filter(w => !lost.includes(w)).map(w => w.p));
+  for (const w of lost) {
+    const pages = []; for (let p = 0; p <= top + 1; p++) pages.push(p);
+    const at = findRect(w.size, pages, used); w.p = at[0]; w.c = at[1]; rectCells(w.c, w.size).forEach(x => used.add(w.p + ':' + x));
   }
   // new apps (and data from older versions) take the first free spot; built-ins try the dock first
   for (const k of todo) {
-    let p = BUILTIN[k] ? -1 : 0, c = 0;
+    let p = k in near ? near[k] : BUILTIN[k] ? -1 : 0, c = 0;
     while (used.has(p + ':' + c)) if (++c >= cellsOn(p)) { p++; c = 0; }
     S.pos[k] = [p, c]; used.add(p + ':' + c);
   }
 }
-function tidyPages() {   // empty pages go away (the first one stays: it has the widget)
-  const kept = [...new Set([0, ...Object.values(S.pos).map(q => q[0]).filter(p => p >= 0)])].sort((a, b) => a - b);
+const usedPages = () => [...Object.values(S.pos).map(q => q[0]), ...hwList().map(w => w.p)].filter(p => p >= 0);
+function tidyPages() {   // empty pages go away (the first one stays while it has the fixed widget)
+  const kept = [...new Set([...(S.noTop ? [] : [0]), ...usedPages()])].sort((a, b) => a - b); if (!kept.length) kept.push(0);
   if (page >= 0) page = Math.max(0, kept.filter(p => p <= page).length - 1);   // Today View (page -1) stays
   for (const q of Object.values(S.pos)) if (q[0] >= 0) q[0] = kept.indexOf(q[0]);
+  for (const w of hwList()) w.p = kept.indexOf(w.p);
 }
 let extraPage = false;   // an empty page shown while dragging an icon past the last page
 let homeH = 0;           // screen height the grid was last drawn for
@@ -1635,6 +1687,7 @@ const WT = {
   apps:   { name: 'Apps',     sizes: 'ml',  info: 'Shortcuts to your newest apps.', priv: 1 }
 };
 const WSIZE = { s: 'Small', m: 'Medium', l: 'Large' };
+const WGO = { vus: 'b:store', bat: 'b:settings', notes: 'b:notes', photos: 'b:photos' };   // what tapping a widget opens
 const WDEF = [['cal', 'm'], ['bat', 's'], ['notes', 's'], ['photos', 'm']];
 const wid = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function wlist() {
@@ -1686,9 +1739,9 @@ const FACE = {   // what each kind of widget shows (b is the box inside the widg
     const t = el('div', 'tbt'); t.append(el('b', '', 'Battery'), el('span', '', !known ? 'Your browser doesn’t share the battery level' : low ? 'Low Power Mode' : chg ? 'Charging' : 'Battery level'));
     b.classList.add('tb'); b.append(...(s === 's' ? [el('div', 'tbh', 'Battery'), ring] : [ring, t]));
   },
-  notes(b, s) {
+  notes(b, s, ctx) {
     const h = el('div', 'tnh'); h.append(iconEl(BUILTIN['b:notes']), el('span', '', 'Notes')); b.append(h);
-    const list = wNotes().slice(0, { s: 1, m: 2, l: 5 }[s]);
+    const list = wNotes().slice(0, { s: 1, m: 2, l: ctx && ctx.home ? 4 : 5 }[s]);
     if (!list.length) { b.append(el('div', 'tpe', 'No Notes')); return; }
     list.forEach(n => { const l = n.text.split('\n').map(x => x.trim()).filter(Boolean), r = el('div', 'tnr'); r.append(el('b', '', l[0]), el('span', '', l.slice(1).join(' ') || 'No additional text')); b.append(r); });
   },
@@ -1743,9 +1796,9 @@ function drawToday() {
 let wQ = 0, wDay = '';
 function wRefresh() { if (!wQ) wQ = requestAnimationFrame(() => { wQ = 0; wFill(); }); }   // the things widgets show changed
 function wFill() {
-  const list = wlist();
-  $$('.tw[data-id]:not(.tw-ghost)', todayEl).concat($$('.tw[data-id]', lockTodayEl)).forEach(b => {
-    const w = list.find(x => x.id === b.dataset.id); if (w) wFace($('.tw-in', b), w, { locked: !!b.closest('#locktoday') });
+  const list = wlist().concat(hwList());
+  $$('.tw[data-id]:not(.tw-ghost)', todayEl).concat($$('.tw[data-id]', lockTodayEl), $$('.hw[data-id]', pagesEl)).forEach(b => {
+    const w = list.find(x => x.id === b.dataset.id); if (w) wFace($('.tw-in', b), w, { locked: !!b.closest('#locktoday'), home: b.classList.contains('hw') });
   });
   tick(); drawFind();
 }
@@ -1763,12 +1816,16 @@ function drawFind() {   // the search box in Today View lists apps
 tIn.addEventListener('input', drawFind);
 tIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { tIn.value = ''; drawFind(); tIn.blur(); } });
 function wAdd(type, size) {
+  if (page >= 0) { hwAdd(type, size); return; }   // a Home Screen page is showing: the widget goes on the grid
   const w = { id: wid(), type, size }; wlist().push(w); save(); drawToday();
   const b = $(`.tw[data-id="${w.id}"]`, tList); if (b) setTimeout(() => b.scrollIntoView({ block: 'nearest' }), 60);
 }
-function wRemove(id) { S.today = wlist().filter(w => w.id !== id); save(); drawToday(); }
+function wRemove(id) {
+  if (hwList().some(w => w.id === id)) { S.hw = hwList().filter(w => w.id !== id); save(); renderHome(); return; }
+  S.today = wlist().filter(w => w.id !== id); save(); drawToday();
+}
 function wAskRemove(id) {
-  const w = wlist().find(x => x.id === id); if (!w) return;
+  const w = hwList().find(x => x.id === id) || wlist().find(x => x.id === id); if (!w) return;
   const d = el('div', 'ask'); d.append(el('b', '', 'Remove “' + WT[w.type].name + '”?'));
   const btn = (t, f) => { const b = el('button', '', t); b.onclick = () => { d.remove(); if (f) f(); }; d.append(b); };
   btn('Remove Widget', () => wRemove(id)); btn('Cancel'); scr.append(d);
@@ -1811,13 +1868,47 @@ function openGallery() {   // the + button: pick a widget, then its size
   list();
 }
 function wEditSheet(id) {   // tap a widget while arranging: its size, or remove it
-  const w = wlist().find(x => x.id === id); if (!w) return;
+  const home = hwList().find(x => x.id === id), w = home || wlist().find(x => x.id === id); if (!w) return;
   const t = WT[w.type], sh = wSheet(), bd = sh.bd, pv = el('div', 'wpvbox'), chips = el('div', 'wchips'), acts = el('div', 'acts');
   const show = () => { pv.textContent = ''; pv.append(wPreview(w.type, w.size, 310)); [...chips.children].forEach(b => b.classList.toggle('on', b.dataset.s === w.size)); tick(); };
-  if (t.sizes.length > 1) for (const s of t.sizes) { const b = el('button', '', WSIZE[s]); b.dataset.s = s; b.onclick = () => { w.size = s; save(); drawToday(); show(); }; chips.append(b); }
+  if (t.sizes.length > 1) for (const s of t.sizes) { const b = el('button', '', WSIZE[s]); b.dataset.s = s; b.onclick = () => { if (home) hwResize(w, s); else { w.size = s; save(); drawToday(); } show(); }; chips.append(b); }
   const done = el('button', 'p', 'Done'), rm = el('button', 'red', 'Remove Widget');
   done.onclick = sh.close; rm.onclick = () => { sh.close(); wRemove(id); };
   acts.append(done, rm); bd.append(el('h2', '', t.name), el('p', '', t.info), pv, chips, acts); show();
+}
+// ----- widgets on the Home Screen grid (the lists and the rules are by place() above) -----
+const HWD = { s: [171, 171], m: [358, 171], l: [358, 290] };   // the size a widget is drawn for; the box it gets is scaled to fit
+const hwRO = typeof ResizeObserver === 'function' ? new ResizeObserver(es => es.forEach(e => fitHw(e.target))) : { observe() {}, disconnect() {} };
+function fitHw(b) {
+  const n = b.firstElementChild, w = b.clientWidth, h = b.clientHeight; if (!n || !w || !h) return;
+  const [dw, dh] = HWD[b.dataset.size] || HWD.s, k = Math.min(w / dw, h / dh);
+  n.style.width = w / k + 'px'; n.style.height = h / k + 'px'; n.style.transform = `scale(${k})`; n.style.transformOrigin = '0 0';
+}
+function hwEl(w) { const b = wEl(w, { home: true }); b.classList.add('hw'); b.dataset.size = w.size; hwRO.observe(b); return b; }
+function hwPages(from) {   // pages to look through: this one and the ones after it, then the ones before it, then a new one
+  const top = gridPages() - 1, here = clamp(from, 0, top), order = [];
+  for (let p = here; p <= top; p++) order.push(p); for (let p = 0; p < here; p++) order.push(p); order.push(top + 1);
+  return order;
+}
+function hwAdd(type, size) {   // + on a Home Screen page: the first free place, on this page first
+  const at = findRect(size, hwPages(page), usedCells());
+  hwList().push({ id: wid(), type, size, p: at[0], c: at[1] }); page = at[0]; save(); renderHome();
+}
+function hwResize(w, s) {   // a new size: the same spot if it fits, else the nearest spot on the page (icons there move over), else a page with room
+  if (w.size === s) return;
+  const blocked = new Set(); for (const o of hwList()) if (o !== w && o.p === w.p) rectCells(o.c, o.size).forEach(x => blocked.add(x));
+  const fine = c => fits(w.p, c, s) && rectCells(c, s).every(x => !blocked.has(x)), fc = w.c % COLS, fr = Math.floor(w.c / COLS);
+  let at = null, best = 1e9;
+  for (let c = 0; c < cellsOn(w.p); c++) if (fine(c)) { const d = (c % COLS - fc) ** 2 + (Math.floor(c / COLS) - fr) ** 2; if (d < best) { best = d; at = c; } }
+  w.size = s;
+  if (at != null) { for (const x of rectCells(at, s)) { const o = keyAt(w.p, x); if (o) S.pos[o] = [w.p, -1]; } w.c = at; }
+  else { const r = findRect(s, hwPages(w.p), usedCells(w.id)); w.p = r[0]; w.c = r[1]; }
+  page = w.p; save(); renderHome();
+}
+function askTop() {   // the fixed date and time widget on the first page
+  const d = el('div', 'ask'); d.append(el('b', '', 'Remove “VUS”?'));
+  const btn = (t, f) => { const b = el('button', '', t); b.onclick = () => { d.remove(); if (f) f(); }; d.append(b); };
+  btn('Remove Widget', () => { S.noTop = true; save(); renderHome(); }); btn('Cancel'); scr.append(d);
 }
 // taps in Today View, and long press / drag to arrange the widgets
 let tDown = [0, 0];
@@ -1827,7 +1918,7 @@ todayEl.addEventListener('click', e => {
   const x = e.target.closest('.tw-del'); if (x) { wAskRemove(x.closest('.tw').dataset.id); return; }
   if (edit) return;
   const ab = e.target.closest('.tres button, .tap button'); if (ab) { openApp(ab.dataset.k, $('.ic', ab)); return; }
-  const b = e.target.closest('.tw'), go = b && { vus: 'b:store', bat: 'b:settings', notes: 'b:notes', photos: 'b:photos' }[b.dataset.type];
+  const b = e.target.closest('.tw'), go = b && WGO[b.dataset.type];
   if (go) openApp(go, null);
 });
 (function todayGestures() {
@@ -1915,35 +2006,43 @@ function renderHome() {
   const add = (box, p) => keys.forEach(k => {
     const q = S.pos[k], app = appOf(k); if (q[0] !== p || !app) return;
     const b = hicon(k, app, !BUILTIN[k]); let row = Math.floor(q[1] / COLS), col = q[1] % COLS;
-    if (W > H && p > 0) { box.classList.add('split'); if (row >= ROWS / 2) { row -= ROWS / 2; col += COLS; } }   // sideways: bottom half goes beside the top half
+    if (isSplit(p) && row >= ROWS / 2) { row -= ROWS / 2; col += COLS; }   // sideways: bottom half goes beside the top half
     if (W > H && p < 0) [row, col] = [col, row];   // dock runs top to bottom
     b.style.gridArea = `${row + 1} / ${col + 1}`; box.append(b);
   });
+  const addW = (box, p) => hwList().forEach(w => {
+    if (w.p !== p) return;
+    let row = Math.floor(w.c / COLS), col = w.c % COLS; const [cw, ch] = FOOT[w.size];
+    if (isSplit(p) && row >= ROWS / 2) { row -= ROWS / 2; col += COLS; }
+    const b = hwEl(w); b.style.gridArea = `${row + 1} / ${col + 1} / span ${ch} / span ${cw}`; box.append(b);
+  });
   const tsc = todayEl.scrollTop, tty = document.activeElement === tIn;   // Today View is taken out and put back, so it keeps its place
-  pagesEl.textContent = ''; dk.textContent = '';
+  hwRO.disconnect(); pagesEl.textContent = ''; dk.textContent = '';
   for (let i = 0; i < n; i++) {
     const pg = el('div', 'page');
-    if (i === 0) {
+    if (i === 0 && !S.noTop) {
       const w = el('div', 'widget');
       const m = el('div', 'wm'); m.append(document.createTextNode(STORE.message || 'VUS Phone')); if (STORE.updated) m.append(el('small', '', 'Updated ' + STORE.updated));
-      w.append(el('div', 'wd clkd'), el('div', 'wt clk'), m);
+      const x = el('span', 'tw-del', '−'); x.setAttribute('aria-label', 'Remove widget');
+      w.append(el('div', 'wd clkd'), el('div', 'wt clk'), m, x);
       pg.append(w);
     }
     // rows shrink on short screens so the grid stays above the dock
-    const land = W > H, rows = land && i > 0 ? ROWS / 2 : i === 0 ? ROWS_FIRST : ROWS, rowH = clamp(Math.floor((wrapH - (i === 0 && !land ? 182 : 6)) / rows), land ? 56 : 62, 96);
+    const land = W > H, rows = isSplit(i) ? ROWS / 2 : rowsOf(i), rowH = clamp(Math.floor((wrapH - (i === 0 && !S.noTop && !land ? 182 : 6)) / rows), land ? 56 : 62, 96);
     const g = el('div', 'grid'); g.style.gridTemplateRows = `repeat(${rows}, ${rowH}px)`; g.style.setProperty('--is', Math.min(60, rowH - 22, land ? Math.floor((W - 180) / 8) - 4 : 60) + 'px');
-    add(g, i);
-    if (i === 0 && !S.installed.length) { const h = el('div', 'hint', 'Open the App Store to get apps'); h.style.gridArea = '2 / 1 / 3 / 5'; g.append(h); }
+    if (isSplit(i)) g.classList.add('split');
+    addW(g, i); add(g, i);
+    if (i === 0 && !S.noTop && !S.installed.length && !hwList().some(w => w.p === 0)) { const h = el('div', 'hint', 'Open the App Store to get apps'); h.style.gridArea = '2 / 1 / 3 / 5'; g.append(h); }
     pg.append(g); pagesEl.append(pg);
   }
   add(dk, -1);
-  pagesEl.append(todayEl); layoutToday(); if (!tList.firstChild) drawToday(); else wRefresh();
+  pagesEl.append(todayEl); $$('.hw', pagesEl).forEach(fitHw); layoutToday(); if (!tList.firstChild) drawToday(); else wRefresh();
   page = clamp(page, -1, pageCount() - 1);
   drawDots(n); setPage(page, false); tick(); repaint(); drawBadge();
   todayEl.scrollTop = tsc; if (tty && page < 0) tIn.focus({ preventScroll: true });
 }
 function drawDots(n) { const d = $('#dots'); d.textContent = ''; for (let i = -1; i < n; i++) d.append(el('i', (i === page ? 'on ' : '') + (i < 0 ? 'td' : ''))); }   // the first dot is Today View
-function gridPages() { return Math.max(0, ...Object.values(S.pos).map(q => q[0])) + 1 + (extraPage ? 1 : 0); }
+function gridPages() { return Math.max(0, ...usedPages()) + 1 + (extraPage ? 1 : 0); }
 function pageCount() { return gridPages() + (edit ? 0 : 1); }   // the extra one is the App Library
 function setPage(i, anim = true) {
   page = clamp(i, -1, pageCount() - 1);
@@ -1991,31 +2090,48 @@ function uninstall(k) {
   homeEl.addEventListener('pointerdown', e => {
     if (mode !== 'home' || locked || e.button > 0 || !e.isPrimary || e.target.closest('#done,#wplus')) return;
     if (edit && e.target.closest('#today')) return;   // the widgets handle their own touches while arranging
-    const p = pt(e), ic = e.target.closest('.hicon');
+    const p = pt(e), ic = e.target.closest('.hicon'), hw = e.target.closest('.hw'), wdel = !!e.target.closest('.tw-del');
     const dot = e.target.closest('#dots i');
-    g = { sx: p.x, sy: p.y, ic, del: !!e.target.closest('.del'), dot: dot ? [...dot.parentNode.children].indexOf(dot) - 1 : null, today: !!e.target.closest('#today'), moved: false, axis: null, drag: null, tr: tracker(), flipT: null, edge: 0 };
+    g = { sx: p.x, sy: p.y, ic, hw, wdel, tdel: !!e.target.closest('.widget .tw-del'), ab: hw && !wdel ? e.target.closest('.tap button') : null, del: !!e.target.closest('.del'), dot: dot ? [...dot.parentNode.children].indexOf(dot) - 1 : null, today: !!e.target.closest('#today'), moved: false, axis: null, drag: null, tr: tracker(), flipT: null, edge: 0 };
     g.tr.add(p);
-    if (ic) g.lp = setTimeout(() => longPress(), 480);
+    if (!wdel && (ic || hw || e.target.closest('.widget'))) g.lp = setTimeout(() => longPress(), 480);
     if (!e.target.closest('#lib,#today')) homeEl.setPointerCapture(e.pointerId);
   });
   function longPress() {
     if (!g || g.moved) return;
     if (!edit) setEdit(true);
-    if (g.ic) startDrag(g.ic);
+    if (g.ic) startDrag(g.ic); else if (g.hw) startWDrag(g.hw); else g.held = true;   // the fixed widget can be held, not dragged
   }
   const iconOf = k => homeEl.querySelector(`.hicon[data-k="${CSS.escape(k)}"]`);
   function startDrag(ic) {
     const k = ic.dataset.k, gh = $('#ghost'), size = $('.ic', ic).offsetWidth;
-    gh.textContent = ''; gh.append(iconEl(appOf(k))); gh.style.setProperty('--is', size + 'px'); gh.style.display = 'block';
+    gh.textContent = ''; gh.classList.remove('wg'); gh.append(iconEl(appOf(k))); gh.style.setProperty('--is', size + 'px'); gh.style.display = 'block';
     g.drag = { k, size, from: S.pos[k].slice(), to: null }; ic.classList.add('lift'); moveGhost(g.sx, g.sy);
   }
-  function moveGhost(x, y) { $('#ghost').style.transform = `translate(${x - g.drag.size / 2}px,${y - g.drag.size / 2}px)`; }
+  function startWDrag(b) {   // a widget on the grid is lifted
+    const w = hwList().find(x => x.id === b.dataset.id); if (!w) return;
+    const gh = $('#ghost'), r = rectIn(b), c = b.cloneNode(true);
+    c.classList.remove('lift'); c.removeAttribute('data-id'); c.removeAttribute('tabindex'); c.style.cssText = `width:${b.offsetWidth}px;height:${b.offsetHeight}px`;
+    gh.textContent = ''; gh.classList.add('wg'); gh.append(c); gh.style.display = 'block';
+    g.drag = { wid: w.id, ws: w.size, cw: FOOT[w.size][0], from: [w.p, w.c], ox: g.sx - r.x, oy: g.sy - r.y, to: null };
+    b.classList.add('lift'); moveGhost(g.sx, g.sy);
+  }
+  const srcOf = d => d.wid ? homeEl.querySelector(`.hw[data-id="${CSS.escape(d.wid)}"]`) : iconOf(d.k);
+  const busy = (pg, d) => Object.keys(S.pos).some(k => k !== d.k && S.pos[k][0] === pg) || hwList().some(w => w.id !== d.wid && w.p === pg);
+  function hwTap(hw, del, ab) {   // a tap on a widget: arranging asks about it, otherwise it opens its app
+    const id = hw.dataset.id;
+    if (del) wAskRemove(id); else if (edit) wEditSheet(id);
+    else if (ab) openApp(ab.dataset.k, $('.ic', ab));
+    else if (WGO[hw.dataset.type]) openApp(WGO[hw.dataset.type], null);
+  }
+  function moveGhost(x, y) { const d = g.drag; $('#ghost').style.transform = `translate(${x - (d.wid ? d.ox : d.size / 2)}px,${y - (d.wid ? d.oy : d.size / 2)}px)`; }
   homeEl.addEventListener('pointermove', e => {
     if (!g) return; const p = pt(e); g.tr.add(p);
     const dx = p.x - g.sx, dy = p.y - g.sy;
     if (!g.moved && Math.hypot(dx, dy) > 8) {
       g.moved = true; clearTimeout(g.lp);
       if (!g.drag && edit && g.ic) startDrag(g.ic);   // already arranging: drag straight away
+      else if (!g.drag && edit && g.hw && !g.wdel) startWDrag(g.hw);
       else if (!g.drag) g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     }
     if (g.drag) { moveGhost(p.x, p.y); dragOver(p); return; }
@@ -2037,24 +2153,55 @@ function uninstall(k) {
       const w = (d.w - 22) / COLS, c = clamp(Math.floor((p.x - d.x - 11) / w), 0, COLS - 1);
       return { p: -1, c, x: d.x + 11 + w * (c + .5), y: d.y + (d.h - 60) / 2, size: 60 };
     }
-    const grid = $('.grid', pagesEl.children[page]), r = rectIn(grid), split = W > H && page > 0;
-    const rows = split ? ROWS / 2 : page === 0 ? ROWS_FIRST : ROWS, cols = split ? COLS * 2 : COLS;
+    const grid = $('.grid', pagesEl.children[page]), r = rectIn(grid), split = isSplit(page);
+    const rows = split ? ROWS / 2 : rowsOf(page), cols = split ? COLS * 2 : COLS;
     const gx = r.x - rectIn(grid.parentElement).x, w = r.w / cols, h = r.h / rows, row = Math.floor((p.y - r.y) / h);
     if (row < 0 || row >= rows) return null;
     const col = clamp(Math.floor((p.x - gx) / w), 0, cols - 1);
-    return { p: page, c: col < COLS ? row * COLS + col : (row + rows) * COLS + col - COLS, x: gx + w * (col + .5), y: r.y + row * h, size: parseFloat(grid.style.getPropertyValue('--is')) };
+    const c = col < COLS ? row * COLS + col : (row + rows) * COLS + col - COLS;
+    if (hwAt(page, c)) return null;   // a widget covers that cell
+    return { p: page, c, x: gx + w * (col + .5), y: r.y + row * h, size: parseFloat(grid.style.getPropertyValue('--is')) };
   }
   function showSlot(t) {   // outline the cell the icon would drop into; an icon already there shrinks (they will swap)
     const slot = $('#slot'), other = t && keyAt(t.p, t.c);
     homeEl.querySelectorAll('.swapto').forEach(x => x.classList.remove('swapto'));
-    slot.style.display = t ? 'block' : 'none'; if (!t) return;
+    slot.style.display = t ? 'block' : 'none'; slot.classList.remove('bad'); if (!t) return;
     const z = t.size + 18;   // wider than the icon being held, so it shows around it
     slot.style.width = slot.style.height = z + 'px'; slot.style.borderRadius = z * .26 + 'px';
     slot.style.transform = `translate(${t.x - z / 2}px,${t.y - 9}px)`;
     const o = other && other !== g.drag.k && iconOf(other); if (o) o.classList.add('swapto');
   }
+  function gridGeo(p) {   // where the grid of page p is on screen
+    const pg = pagesEl.children[p], grid = pg && $('.grid', pg); if (!grid) return null;
+    const r = rectIn(grid), split = isSplit(p), rows = split ? ROWS / 2 : rowsOf(p), cols = split ? COLS * 2 : COLS;
+    return { r, split, gx: r.x - rectIn(pg).x, w: r.w / cols, h: r.h / rows };
+  }
+  function snapCell(p, size, fc, fr) {   // the place on page p whose top-left corner is nearest to (fc, fr), counted in cells
+    let best = null, bd = 1e9;
+    for (let c = 0; c < cellsOn(p); c++) {
+      if (!fits(p, c, size)) continue;
+      const d = (c % COLS - fc) ** 2 + (Math.floor(c / COLS) - fr) ** 2; if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  }
+  function wTarget(p, d) {   // where the held widget would land, and whether another widget is in the way
+    d = d || g.drag; const geo = page >= 0 && gridGeo(page), dk = rectIn($('#dock'));
+    if (!geo || (W > H ? p.x >= dk.x : p.y >= dk.y)) return null;
+    let fc = (p.x - d.ox - geo.gx) / geo.w, fr = (p.y - d.oy - geo.r.y) / geo.h;
+    if (geo.split) { const half = fc + d.cw / 2 > COLS ? 1 : 0; fc -= half * COLS; fr += half * ROWS / 2; }
+    const c = snapCell(page, d.ws, fc, fr); if (c == null) return null;
+    const mine = rectCells(c, d.ws), ok = !hwList().some(o => o.id !== d.wid && o.p === page && rectCells(o.c, o.size).some(x => mine.includes(x)));
+    let row = Math.floor(c / COLS), col = c % COLS; if (geo.split && row >= ROWS / 2) { row -= ROWS / 2; col += COLS; }
+    const [cw, ch] = FOOT[d.ws];
+    return { p: page, c, ok, x: geo.gx + col * geo.w + 5, y: geo.r.y + row * geo.h + 3, w: cw * geo.w - 10, h: ch * geo.h - 6 };
+  }
+  function showWSlot(t) {   // the outline of the place the widget would drop into (red when another widget is there)
+    const slot = $('#slot'); homeEl.querySelectorAll('.swapto').forEach(x => x.classList.remove('swapto'));
+    slot.style.display = t ? 'block' : 'none'; if (!t) return;
+    slot.classList.toggle('bad', !t.ok); slot.style.width = t.w + 'px'; slot.style.height = t.h + 'px'; slot.style.borderRadius = '26px'; slot.style.transform = `translate(${t.x}px,${t.y}px)`;
+  }
   function dragOver(p) {
-    const t = cellAt(p); g.drag.to = t; showSlot(t);
+    const t = g.drag.wid ? wTarget(p) : cellAt(p); g.drag.to = t; if (g.drag.wid) showWSlot(t); else showSlot(t);
     // hold near the left or right edge to move to another page
     const edge = t && t.p < 0 ? 0 : p.x < 26 ? -1 : p.x > W - 26 ? 1 : 0;
     if (edge !== g.edge) { clearTimeout(g.flipT); g.edge = edge; if (edge) g.flipT = setTimeout(flip, 600); }
@@ -2063,20 +2210,23 @@ function uninstall(k) {
     if (!g || !g.drag || !g.edge) return;
     const last = pageCount() - 1;
     // past the last page: add an empty one, but only if the last page has something else on it
-    if (g.edge > 0 && page === last && !extraPage && Object.keys(S.pos).some(k => k !== g.drag.k && S.pos[k][0] === last)) { extraPage = true; renderHome(); }
+    if (g.edge > 0 && page === last && !extraPage && busy(last, g.drag)) { extraPage = true; renderHome(); }
     const np = clamp(page + g.edge, 0, pageCount() - 1);
     if (np !== page) { setPage(np); g.drag.to = null; showSlot(null); }
-    const i = iconOf(g.drag.k); if (i) i.classList.add('lift');
+    const i = srcOf(g.drag); if (i) i.classList.add('lift');
     g.flipT = setTimeout(flip, 900);
   }
   function end(e) {
     if (!g) return; const s = g; g = null; clearTimeout(s.lp); clearTimeout(s.flipT);
     if (s.drag) {
-      const d = s.drag, t = !e ? null : e.type === 'pointerup' ? cellAt(pt(e)) : d.to;
-      $('#ghost').style.display = 'none'; $('#slot').style.display = 'none';
-      if (t) { const other = keyAt(t.p, t.c); if (other && other !== d.k) S.pos[other] = d.from; S.pos[d.k] = [t.p, t.c]; }
+      const d = s.drag, t = !e ? null : e.type === 'pointerup' ? (d.wid ? wTarget(pt(e), d) : cellAt(pt(e))) : d.to;
+      $('#ghost').style.display = 'none'; $('#ghost').classList.remove('wg'); $('#slot').style.display = 'none'; $('#slot').classList.remove('bad');
+      if (d.wid) {   // a widget: it moves if the place is free of other widgets; icons under it go to the next free spots
+        const w = t && t.ok && hwList().find(x => x.id === d.wid);
+        if (w) { for (const x of rectCells(t.c, w.size)) { const o = keyAt(t.p, x); if (o) S.pos[o] = [t.p, -1]; } w.p = t.p; w.c = t.c; }
+      } else if (t) { const other = keyAt(t.p, t.c); if (other && other !== d.k) S.pos[other] = d.from; S.pos[d.k] = [t.p, t.c]; }
       extraPage = false; save(); renderHome();
-      const i = iconOf(d.k); if (i) { i.classList.add('land'); setTimeout(() => i.classList.remove('land'), 240); }
+      const i = d.wid ? null : iconOf(d.k); if (i) { i.classList.add('land'); setTimeout(() => i.classList.remove('land'), 240); }
       return;
     }
     if (s.axis === 'x') {
@@ -2084,10 +2234,12 @@ function uninstall(k) {
       let np = page; if (dx < -W * .2 || v < -.45) np++; else if (dx > W * .2 || v > .45) np--;
       setPage(np); return;
     }
-    if (s.moved) return;
+    if (s.moved || s.held) return;
     if (s.dot != null) { setPage(s.dot); return; }
+    if (s.hw) { hwTap(s.hw, s.wdel, s.ab); return; }
     if (edit) {
-      if (s.ic && s.del && s.ic.dataset.user) askRemove(s.ic.dataset.k);
+      if (s.tdel) askTop();
+      else if (s.ic && s.del && s.ic.dataset.user) askRemove(s.ic.dataset.k);
       else if (!s.ic && !s.today) setEdit(false);
       return;
     }
@@ -2097,8 +2249,13 @@ function uninstall(k) {
   homeEl.addEventListener('lostpointercapture', e => { if (g) end(e); });
   // keyboard (Enter/Space on a focused icon)
   homeEl.addEventListener('click', e => {
-    if (e.detail !== 0) return; const ic = e.target.closest('.hicon'); if (!ic) return;
+    if (e.detail !== 0) return;
+    const hw = e.target.closest('.hw'); if (hw) { hwTap(hw, !!e.target.closest('.tw-del'), e.target.closest('.tap button')); return; }
+    const ic = e.target.closest('.hicon'); if (!ic) return;
     if (edit) { if (ic.dataset.user) askRemove(ic.dataset.k); } else openApp(ic.dataset.k, ic.querySelector('.ic'));
+  });
+  homeEl.addEventListener('keydown', e => {   // Enter or Space on a focused widget (a div) counts as a tap
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tw')) { e.preventDefault(); e.target.click(); }
   });
   let wheelT = 0;
   homeEl.addEventListener('wheel', e => {
@@ -4587,7 +4744,7 @@ refreshStore();
 setInterval(() => { if (!document.hidden && Date.now() - S.lastCheck > 20 * 60000) checkUpdates(); }, 5 * 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.lastCheck > 10 * 60000) checkUpdates(); });
 // read-only peek at the phone's state (handy for testing)
-window.vusPhone = { version: VERSION, get state() { return { mode, cur, locked, edit, page, running: [...running.keys()], installed: [...S.installed], pos: S.pos, store: STORE.state, storeCount: STORE.apps.length, storeFrom: STORE.from, wall: S.wall, upd: Object.keys(S.upd), ver: S.ver }; } };
+window.vusPhone = { version: VERSION, get state() { return { mode, cur, locked, edit, page, running: [...running.keys()], installed: [...S.installed], pos: S.pos, hw: S.hw, noTop: !!S.noTop, store: STORE.state, storeCount: STORE.apps.length, storeFrom: STORE.from, wall: S.wall, upd: Object.keys(S.upd), ver: S.ver }; } };
 })();
 </script>
 </body>
