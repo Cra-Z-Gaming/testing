@@ -97,7 +97,7 @@ body.edit #done{display:block}
 .widget .wt{font-size:54px;font-weight:300;letter-spacing:-1.5px;line-height:1.05}
 .widget .wm{position:absolute;left:18px;right:18px;bottom:14px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .widget .wm small{display:block;font-weight:400;opacity:.65;font-size:11.5px;margin-top:2px}
-.hint{text-align:center;font-size:13px;opacity:.7;margin-top:30px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hint{pointer-events:none;text-align:center;font-size:13px;opacity:.7;margin-top:30px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 #dots{position:absolute;left:0;right:0;bottom:128px;display:flex;justify-content:center;gap:8px;pointer-events:none}
 #dots i{position:relative;pointer-events:auto;cursor:pointer}#dots i::after{content:'';position:absolute;inset:-10px -4px}
 #slot{position:absolute;left:0;top:0;z-index:1;display:none;pointer-events:none;border:2px dashed #fff;background:rgba(255,255,255,.2);box-shadow:0 0 0 1.5px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(0,0,0,.45)}
@@ -249,6 +249,27 @@ body.edit .widget{overflow:visible}body.edit .widget .tw-del{display:grid}
 #ghost.wg .ic{transform:none;box-shadow:none}#ghost.wg .tw-del{display:none}
 #slot.bad{border-color:#ff453a;background:rgba(255,69,58,.22)}
 body.edit #wplus{display:grid}
+/* ----- folders ----- */
+.fic{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:center;padding:calc(var(--is)*.1);gap:calc(var(--is)*.05);background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mi{--ms:calc(var(--is)*.2333);width:var(--ms);height:var(--ms);border-radius:calc(var(--ms)*.235);display:grid;place-items:center;position:relative;overflow:hidden;font-weight:700}
+.mi span{font-size:calc(var(--ms)*var(--f,.36));line-height:1;white-space:nowrap}.mi img{width:100%;height:100%;object-fit:cover}.mi svg{width:58%;height:58%}
+body.solid .fic{background:#3b3f4b;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hicon.fldto .ic{transform:scale(1.2);box-shadow:0 0 0 3px rgba(255,255,255,.8),0 6px 18px rgba(0,0,0,.35)}body.edit .hicon.fldto .ic{animation:none}
+#folder{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;touch-action:none;background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .28s,backdrop-filter .28s,-webkit-backdrop-filter .28s}
+#folder.show{display:flex}#folder:not(.open){pointer-events:none}
+#folder.open{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.fname{width:min(300px,80%);margin:0 0 12px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:#fff;font-family:inherit;font-size:22px;font-weight:600;text-align:center;outline:none;opacity:0;transition:opacity .2s;-webkit-user-select:text;user-select:text}
+#folder.open .fname{opacity:1}body.edit .fname{background:rgba(255,255,255,.18)}.fname:focus{background:rgba(255,255,255,.24)}
+.fpanel{width:min(calc(100% - 44px),344px);border-radius:34px;background:rgba(40,44,56,.5);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);padding:18px 6px 10px;overflow:hidden;transform:scale(.2);opacity:0;transition:transform .34s var(--ease),opacity .22s;color:#fff;--is:60px}
+#folder.open .fpanel{transform:none;opacity:1}
+.fstrip{display:flex;transition:transform .3s var(--ease)}
+.fpg{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:92px;justify-items:center;align-items:start;padding:0 4px}
+.fdots{display:flex;justify-content:center;gap:7px;height:12px;margin-top:6px}.fdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}.fdots i.on{background:#fff}
+#folder .hicon .lb{color:#fff;background:none;box-shadow:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#folder .hicon .ic{box-shadow:0 3px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+body.solid .fpanel{background:#2a2d38;-webkit-backdrop-filter:none;backdrop-filter:none}body.solid #folder.open{background:rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
+#home.fopen #wplus{display:none}
+body.land .fpanel{--is:46px;width:min(380px,50%);padding-top:10px}body.land .fpg{grid-auto-rows:74px}body.land .fname{margin-bottom:6px}
 body:not(.land) #home:not(.intoday) #wplus{top:auto;bottom:122px;width:30px;height:30px;font-size:22px}
 #lockpan{position:absolute;inset:0;transition:transform .35s var(--ease)}
 #locktoday{position:absolute;left:-100%;top:0;bottom:0;width:100%;padding:70px 16px 30px}
@@ -261,7 +282,7 @@ body.land #wplus{top:3px;left:calc(50% - 96px);width:26px;height:26px;font-size:
 .srcsel{width:100%;border:0;padding:13px 14px;background:#1c1c1e;color:#fff;font:inherit}
 .ask{position:absolute;left:20px;right:20px;bottom:40px;z-index:90;display:flex;flex-direction:column;gap:1px;border-radius:22px;overflow:hidden;background:#3a3a3c;text-align:center;color:#fff}
 .ask>*{padding:14px;border:0;background:#1c1c1e;color:inherit;font:inherit}
-@supports (corner-shape:squircle){.ic{corner-shape:squircle;border-radius:calc(var(--is)*.36)}.widget,#dock,.lbox,#lib,.lnote,#toast,.ask{corner-shape:superellipse(1.5)}}
+@supports (corner-shape:squircle){.ic{corner-shape:squircle;border-radius:calc(var(--is)*.36)}.widget,#dock,.lbox,#lib,.lnote,#toast,#nbanner,.ask{corner-shape:superellipse(1.5)}}
 .nh{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 8px}
 .nh h1{margin:0;font-size:33px;font-weight:700;letter-spacing:-.6px}
 .ib{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(118,118,128,.24);color:var(--blue);font-size:18px;font-weight:700}
@@ -350,10 +371,21 @@ input[type=range]{accent-color:#fff;width:100%}
 #lockin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:86px;transition:transform .35s var(--ease)}
 #lockin .ld{font-size:20px;font-weight:500;text-shadow:0 1px 4px rgba(0,0,0,.3)}
 #lockin .lt{font-size:92px;font-weight:600;letter-spacing:-3px;line-height:1;margin-top:2px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
-.lnote{margin-top:auto;margin-bottom:150px;width:calc(100% - 28px);display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+#lnl{margin-top:auto;margin-bottom:150px;width:calc(100% - 28px);max-height:calc(100% - 262px);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.lnote{display:flex;gap:11px;align-items:center;padding:12px 14px;border-radius:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .lnote .ic{--is:38px}.lnote b{font-size:14px}.lnote span{font-size:13.5px;opacity:.85;display:block;line-height:1.3}
 .lnote .tm{margin-left:auto;align-self:flex-start;font-size:12px;opacity:.6}
-.lnote.none{visibility:hidden}
+.lnote.none{display:none}
+.lnote.nc{cursor:pointer;touch-action:none;transition:transform .2s var(--ease),opacity .2s}
+.lnote.nc:focus-visible{outline:2px solid #fff}
+.lnote .nt{min-width:0;flex:1}.lnote.nc b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lnote.nc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.nclr,.nmore{align-self:flex-end;border:0;border-radius:14px;background:rgba(20,22,30,.55);color:#fff;font:600 12.5px/1 inherit;font-family:inherit;padding:7px 12px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.nclr{cursor:pointer}.nmore{align-self:center;font-weight:500;opacity:.9}
+#nbanner{position:absolute;top:10px;left:12px;right:12px;z-index:82;display:flex;gap:11px;align-items:center;padding:11px 14px;border-radius:24px;background:rgba(40,42,50,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 10px 30px rgba(0,0,0,.35);transform:translateY(-140%);transition:transform .4s var(--ease);pointer-events:none;touch-action:none;color:#fff;cursor:pointer}
+#nbanner.show{transform:none;pointer-events:auto}
+#nbanner .ic{--is:38px;flex:none}#nbanner .nt{min-width:0;flex:1}#nbanner b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nbanner span.s{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-size:13px;opacity:.8}
 .lhint{position:absolute;left:0;right:0;bottom:48px;text-align:center;font-size:14px;opacity:.6;animation:hint 2.6s ease-in-out infinite}
 @keyframes hint{0%,100%{transform:none}50%{transform:translateY(-5px)}}
 #lock.nudge #lockin{animation:nudge .5s var(--ease)}
@@ -423,7 +455,7 @@ body.noisland #island{display:none}
 body.nobar #homebar i{opacity:0}
 body.bold #screen{-webkit-text-stroke:.35px}
 body.solid #cc{background:#12141b;backdrop-filter:none;-webkit-backdrop-filter:none}
-body.solid .widget,body.solid .lnote,body.solid #dock,body.solid #done,body.solid #toast{background:#272a33!important;color:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.solid .widget,body.solid .lnote,body.solid #dock,body.solid #done,body.solid #toast,body.solid #nbanner{background:#272a33!important;color:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
 
 /* ----- Sideways: body.side = turned frame on a computer, body.land = wide screen ----- */
@@ -444,7 +476,8 @@ body.land #dock .hicon{--is:52px}
 body.land #dots{bottom:26px}body.land #done{top:32px;right:112px}
 body.land #lib{flex-basis:calc(100% - 100px);margin:0 50px}
 body.land .lgroups{grid-template-columns:repeat(4,1fr)}body.land .lopen{grid-template-columns:repeat(8,1fr)}
-body.land #lockin{padding-top:34px}body.land #lockin .lt{font-size:72px}body.land .lnote{margin-bottom:46px;max-width:420px}
+body.land #lockin{padding-top:34px}body.land #lockin .lt{font-size:72px}body.land #lnl{margin-bottom:46px;max-width:420px;max-height:calc(100% - 150px)}
+body.land .lnote.nc{padding:8px 12px}body.land .nclr{padding:6px 11px}
 body.land .cc-in{left:auto;right:50px;top:44px;width:300px;gap:10px}body.land .cc-hint{bottom:16px}
 body.land .napp{padding-top:36px}
 body.land .ckeys{width:200px;margin:0 auto;gap:6px}body.land .ckeys button{font-size:20px}body.land .ckeys .zero{padding-left:16px}body.land .cdisp{font-size:36px!important}
@@ -815,7 +848,7 @@ body.coding #lockin,body.coding .lhint{visibility:hidden}
         <div id="lockin">
           <div class="ld clkd"></div>
           <div class="lt clk"></div>
-          <div class="lnote none" id="lnote"></div>
+          <div id="lnl"><div class="lnote none" id="lnote"></div></div>
         </div>
         <div class="lhint">Swipe up to unlock</div>
         <div id="locktoday"></div>
@@ -826,6 +859,7 @@ body.coding #lockin,body.coding .lhint{visibility:hidden}
     <div id="cc"></div>
     <div id="homebar"><i></i></div>
     <div id="toast"></div>
+    <div id="nbanner" role="status" aria-live="polite"></div>
     <div id="dim"></div>
   </div>
 </div>
@@ -841,7 +875,7 @@ if (window !== window.parent && window.name === APP_FRAME && !window.vusApp && l
 }
 
 // ===================== Settings you may want to change =====================
-const VERSION = '2.7 (16.12.2026)';
+const VERSION = '2.9 (18.12.2026)';
 // Where the App Store gets its apps. jsDelivr first (what the user asked for), GitHub as backup.
 const SRC = {
   cdn: 'https://cdn.jsdelivr.net/gh/Cra-Z-Gaming/VUS@main/apps.json',
@@ -883,7 +917,7 @@ if (qs.has('reset') && confirm('Erase everything on VUS Phone, including photos 
 
 // Saved phone state
 const S = Object.assign({ installed: [], apps: {}, wall: 'aurora', lockOnStart: true, frame: true, bright: 100, ver: {}, upd: {}, lastCheck: 0, dragScroll: true, pos: {}, hidden: [], src: 'cdn',
-  island: true, homeBar: true, batPct: false, lowPower: false, bold: false, solid: false, still: false, h24: null, lockNote: true, badge: true, trust: {}, hinted: {} }, LS.get(K.state, {}));
+  island: true, homeBar: true, batPct: false, lowPower: false, bold: false, solid: false, still: false, h24: null, lockNote: true, badge: true, trust: {}, hinted: {}, nf: [], nfApp: {}, abadge: {}, nfBanner: true, nfLock: true, nfText: true }, LS.get(K.state, {}));
 if (!S.trust || typeof S.trust !== 'object') S.trust = {};     // app key -> true: the user gave it full access (see "The wall")
 if (!S.hinted || typeof S.hinted !== 'object') S.hinted = {};  // app key -> its "walled off" banner was closed
 if (!Array.isArray(S.installed)) S.installed = [];
@@ -1288,7 +1322,7 @@ function drawStatus() {
     batterySvg();
 }
 try { navigator.getBattery && navigator.getBattery().then(b => {
-  const u = () => { BAT.level = b.level; BAT.charging = !!b.charging; batteryChanged(); };
+  const u = () => { BAT.level = b.level; BAT.charging = !!b.charging; batteryChanged(); batteryWarn(); };
   u(); b.addEventListener('levelchange', u); b.addEventListener('chargingchange', u);
 }).catch(() => {}); } catch (e) {}
 // Low Power Mode: no browser reports it. On an iPhone / iPad it makes Safari draw 30 frames a second instead of 60, so the phone
@@ -1315,7 +1349,7 @@ function tick() {
   const ds = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   $$('.clk').forEach(e => { if (e.textContent !== t) e.textContent = t; });
   $$('.clkd').forEach(e => { if (e.textContent !== ds) e.textContent = ds; });
-  wTick();
+  wTick(); if (locked) nfTimes();
 }
 
 // ===================== State =====================
@@ -1328,6 +1362,7 @@ function setBody() {
   const b = document.body.classList;
   b.toggle('m-home', mode === 'home'); b.toggle('m-app', mode === 'app'); b.toggle('m-sw', mode === 'sw');
   b.toggle('locked', locked); b.toggle('edit', edit);
+  if (mode !== 'home') closeFolder(true);   // an open folder never stays behind an app or the switcher
   for (const n of ['#home', '#windows', '#switcher']) $(n).inert = locked;   // nothing behind the Lock Screen can be reached
   for (const d of $$('.ask[data-k]', scr)) if (locked || mode !== 'app' || cur !== d.dataset.k) d.remove();   // an app's question leaves with it
   const bk = mode + (locked ? 'L' : '');   // the home bar springs in whenever the screen changes
@@ -1361,6 +1396,172 @@ function drawLockNote() {
   const d = el('div'); d.append(el('b', '', 'VUS'), el('span', '', STORE.message));
   n.append(iconEl(VUS_ICON), d, el('div', 'tm', 'now'));
   repaint();
+}
+// ===================== Notifications (2.9) =====================
+// S.nf = [{ id, k, title, body, t, tag }], newest first; k is the app. S.nfApp[k] = true / false: the app may / may not send (not set: an app has
+// not asked yet; the App Store and Settings are on until turned off). S.abadge[k] = the number an app put on its own icon (navigator.setAppBadge).
+// Apps use the browser's own Notification API and setAppBadge: notifyShim is put into each app's page (see wallShim and showHtml), so apps need no
+// changes. A notification shows as a banner, in the list on the Lock Screen and as a number on the icon; opening the app clears its notifications.
+const NF_MAX = 60, NF_APP = 12, nfRate = {};
+let pendingOpen = null;   // a notification was tapped on the Lock Screen: this app opens after unlocking
+const nfCan = k => { const a = appOf(k); return !!a && (BUILTIN[k] ? k === 'b:store' || k === 'b:settings' : kindOf(a) === 'repo'); };
+const nfAllowed = k => nfCan(k) && (BUILTIN[k] ? S.nfApp[k] !== false : S.nfApp[k] === true);
+const permOf = k => S.nfApp && S.nfApp[k] === true ? 'granted' : S.nfApp && S.nfApp[k] === false ? 'denied' : 'default';
+function nfClean() {   // saved data is checked every time: a note of an app that is gone goes, texts are cut, numbers are numbers
+  if (!S.nfApp || typeof S.nfApp !== 'object' || Array.isArray(S.nfApp)) S.nfApp = {};
+  if (!S.abadge || typeof S.abadge !== 'object' || Array.isArray(S.abadge)) S.abadge = {};
+  const a = Array.isArray(S.nf) ? S.nf : [], seen = new Set(), per = {};
+  const good = a.filter(n => n && typeof n.id === 'string' && !seen.has(n.id) && typeof n.k === 'string' && typeof n.t === 'number' && typeof n.title === 'string' && typeof n.body === 'string' && nfCan(n.k) && (per[n.k] = (per[n.k] || 0) + 1) <= NF_APP && seen.add(n.id)).slice(0, NF_MAX);
+  if (good.length !== a.length || !Array.isArray(S.nf)) S.nf = good;
+  for (const n of S.nf) { n.title = n.title.slice(0, 60); n.body = n.body.slice(0, 160); }
+  for (const k of Object.keys(S.abadge)) { const v = Math.floor(+S.abadge[k]); if (!nfCan(k) || !(v > 0)) delete S.abadge[k]; else S.abadge[k] = Math.min(v, 99999); }
+  return S.nf;
+}
+// k: the app; o.tag replaces the notification of the same app with the same tag; o.force also shows it while that app is open.
+function notify(k, title, body, o = {}) {
+  nfClean(); if (!nfAllowed(k)) return false;
+  const cut = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
+  title = cut(title, 60); body = cut(body, 160); if (!title && !body) return false;
+  const t = Date.now(), rt = (nfRate[k] = (nfRate[k] || []).filter(x => t - x < 60000)); if (rt.length >= 5) return false;   // 5 a minute per app
+  rt.push(t);
+  if (!o.force && !locked && mode === 'app' && cur === k) return true;   // the app is on screen: it shows its own things
+  const tag = cut(o.tag, 40), n = { id: 'n' + t.toString(36) + Math.random().toString(36).slice(2, 6), k, title, body, t, tag };
+  S.nf = S.nf.filter(x => !(tag && x.k === k && x.tag === tag)); S.nf.unshift(n);
+  let c = 0; S.nf = S.nf.filter(x => x.k !== k || ++c <= NF_APP).slice(0, NF_MAX);
+  save(); drawBadge(); drawLockList(); if (!locked && S.nfBanner) banner(n);
+  return true;
+}
+function nfClear(k) {   // one app's notifications (opening the app), or all of them
+  const a = nfClean(), b = k == null ? [] : a.filter(x => x.k !== k);
+  if (b.length !== a.length) { S.nf = b; save(); drawBadge(); drawLockList(); }
+  if (nbCur && (k == null || nbCur.k === k)) hideBanner();
+}
+function nfDrop(id) { S.nf = nfClean().filter(x => x.id !== id); save(); drawBadge(); drawLockList(); }
+function nfOpen(k) { nfClear(k); openApp(k); }
+function setNotify(k, on) {   // Settings > Notifications, or the question an app asks
+  nfClean(); S.nfApp[k] = !!on;
+  if (!on) { S.nf = S.nf.filter(x => x.k !== k); delete S.abadge[k]; if (nbCur && nbCur.k === k) hideBanner(); }
+  save(); drawBadge(); drawLockList();
+  const r = running.get(k); if (r) answerNotify(r);
+}
+function setBadge(k, n) {
+  nfClean(); if (!nfCan(k) || S.nfApp[k] === false) return;
+  n = Math.min(99999, Math.max(0, Math.floor(+n) || 0));
+  if (n) S.abadge[k] = n; else delete S.abadge[k];
+  save(); drawBadge();
+}
+function answerNotify(r) { r.nask = false; const v = permOf(r.key); if (r.shim) toApp(r, { t: 'nperm', v }); else if (r.nset) r.nset(v); }
+function askNotify(r) {   // an app asked to send notifications: the question comes while it is on the screen
+  const k = r.key; nfClean();
+  if (!nfCan(k)) { r.nask = false; return; }
+  if (S.nfApp[k] !== undefined) { answerNotify(r); return; }
+  r.nask = true;
+  if (locked || mode !== 'app' || cur !== k || $('.ask', scr)) return;
+  const d = el('div', 'ask'), b = el('b', '', '\u201c' + r.app.name + '\u201d would like to send you notifications');
+  b.append(el('small', '', 'Banners, messages on the Lock Screen and numbers on its icon. You can change this in Settings > Notifications.'));
+  const yes = el('button', '', 'Allow'), no = el('button', '', 'Don\u2019t Allow');
+  yes.onclick = () => { d.remove(); setNotify(k, true); }; no.onclick = () => { d.remove(); setNotify(k, false); };
+  d.dataset.k = k; d.append(b, yes, no); scr.append(d);
+}
+function noteFrom(r, d) {   // what an app does through the Notification API (see notifyShim); r is its window, so it can only speak for itself
+  if (!d || typeof d !== 'object') return;
+  if (d.a === 'show') notify(r.key, d.title, d.body, { tag: d.tag });
+  else if (d.a === 'ask') askNotify(r);
+  else if (d.a === 'badge') setBadge(r.key, d.n);
+}
+// Put into every app's page, so it is copied as text and can't use anything from the phone: the browser's Notification API and
+// navigator.setAppBadge. post(m) sends m to the phone, perm0 is the permission at the start; set(v) changes the permission later.
+function notifyShim(w, post, perm0) {
+  let perm = perm0 || 'default'; const asks = [];
+  function N(title, o) {
+    if (!new.target) throw new TypeError("Failed to construct 'Notification': Please use the 'new' operator, this DOM object constructor cannot be called as a function.");
+    o = o || {};
+    this.title = String(title); this.body = o.body == null ? '' : String(o.body); this.tag = o.tag == null ? '' : String(o.tag);
+    this.onclick = this.onclose = this.onerror = this.onshow = null;
+    if (perm === 'granted') post({ a: 'show', title: this.title, body: this.body, tag: this.tag });
+  }
+  N.prototype.close = function () {};
+  N.requestPermission = function (cb) {
+    const p = new Promise(res => { if (perm !== 'default') res(perm); else { asks.push(res); post({ a: 'ask' }); } });
+    if (typeof cb === 'function') p.then(cb);
+    return p;
+  };
+  Object.defineProperty(N, 'permission', { get: () => perm, configurable: true });
+  N.maxActions = 0;
+  const put = (o, k, v) => { try { Object.defineProperty(o, k, { configurable: true, writable: true, value: v }); } catch (e) {} };
+  put(w, 'Notification', N);
+  put(w.navigator, 'setAppBadge', n => { post({ a: 'badge', n: n === undefined ? 1 : n }); return Promise.resolve(); });
+  put(w.navigator, 'clearAppBadge', () => { post({ a: 'badge', n: 0 }); return Promise.resolve(); });
+  return { set(v) { perm = v; asks.splice(0).forEach(r => r(v)); } };
+}
+// the banner at the top
+let nbQ = [], nbCur = null, nbT = 0;
+function banner(n) {
+  nbQ = nbQ.filter(x => x.id !== n.id); nbQ.push(n); if (nbQ.length > 3) nbQ.shift();
+  if (!nbCur) nextBanner();
+}
+function nextBanner() {
+  const nb = $('#nbanner'); clearTimeout(nbT); nbCur = null;
+  let n; while ((n = nbQ.shift()) && !(Array.isArray(S.nf) && S.nf.some(x => x.id === n.id))) n = null;   // one that was cleared meanwhile is skipped
+  if (!n || locked || !S.nfBanner || !appOf(n.k)) { nb.classList.remove('show'); return; }
+  const app = appOf(n.k); nbCur = n; nb.textContent = '';
+  const d = el('div', 'nt'); d.append(el('b', '', n.title || app.name)); if (n.body) d.append(el('span', 's', n.body));
+  nb.append(iconEl(app), d); nb.classList.add('show'); nbT = setTimeout(hideBanner, 4200);
+}
+function hideBanner() {
+  clearTimeout(nbT); nbCur = null; $('#nbanner').classList.remove('show');
+  nbT = setTimeout(() => { if (!nbCur && nbQ.length) nextBanner(); }, 450);
+}
+(function bannerTouch() {
+  const nb = $('#nbanner'); let x = 0, y = 0, id = null;
+  nb.addEventListener('pointerdown', e => { e.stopPropagation(); x = e.clientX; y = e.clientY; id = e.pointerId; try { nb.setPointerCapture(id); } catch (err) {} });
+  nb.addEventListener('pointerup', e => {   // a tap opens the app; a swipe up or to the left puts the banner away (it stays in the list)
+    if (id == null) return; id = null;
+    const dx = e.clientX - x, dy = e.clientY - y, n = nbCur;
+    if (dx < -40 || dy < -30) hideBanner(); else if (Math.hypot(dx, dy) < 10 && n) { hideBanner(); nfOpen(n.k); }
+  });
+  nb.addEventListener('pointercancel', () => { id = null; });
+})();
+// the list on the Lock Screen (pulling the Lock Screen down from the top left is the Notification Center)
+const nfAgo = t => { const m = Math.floor((Date.now() - t) / 60000), h = Math.floor(m / 60); return m < 1 ? 'now' : m < 60 ? m + 'm ago' : h < 24 ? h + 'h ago' : Math.floor(h / 24) + 'd ago'; };
+function nfTimes() { $$('#lnl .tm[data-t]').forEach(x => { const s = nfAgo(+x.dataset.t); if (x.textContent !== s) x.textContent = s; }); }
+function lockCard(c, n) {   // tap = unlock and open the app; swipe left = clear it; swipe up = unlock
+  let x = 0, y = 0, id = null; c.style.touchAction = 'none';
+  c.addEventListener('pointerdown', e => { e.stopPropagation(); x = e.clientX; y = e.clientY; id = e.pointerId; try { c.setPointerCapture(id); } catch (err) {} });
+  c.addEventListener('pointerup', e => {
+    if (id == null) return; id = null;
+    const dx = e.clientX - x, dy = e.clientY - y;
+    if (dx < -40 && Math.abs(dx) > Math.abs(dy)) { c.style.transform = 'translateX(-110%)'; c.style.opacity = '0'; setTimeout(() => nfDrop(n.id), 200); }
+    else if (dy < -40) askUnlock();
+    else if (Math.hypot(dx, dy) < 10) { pendingOpen = n.k; askUnlock(); }
+  });
+  c.addEventListener('pointercancel', () => { id = null; });
+  c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pendingOpen = n.k; askUnlock(); } });
+}
+function drawLockList() {
+  const box = $('#lnl'); $$('.nc,.nmore,.nclr', box).forEach(x => x.remove());
+  const all = S.nfLock ? nfClean().slice() : [], max = W > H ? 2 : 4, vis = all.slice(0, max), out = [];
+  if (all.length > 1) {
+    const c = el('button', 'nclr', 'Clear All'); c.addEventListener('pointerdown', e => e.stopPropagation()); c.onclick = () => nfClear(); out.push(c);
+  }
+  for (const n of vis) {
+    const app = appOf(n.k); if (!app) continue;
+    const c = el('div', 'lnote nc'), d = el('div', 'nt'), tm = el('div', 'tm', nfAgo(n.t));
+    d.append(el('b', '', S.nfText ? n.title || app.name : app.name), el('span', '', S.nfText ? n.body : 'Notification'));
+    tm.dataset.t = n.t; c.dataset.id = n.id; c.dataset.k = n.k; c.tabIndex = 0; c.setAttribute('role', 'button');
+    c.setAttribute('aria-label', app.name + (S.nfText ? ': ' + n.title + ' ' + n.body : ': Notification'));
+    c.append(iconEl(app), d, tm); lockCard(c, n); out.push(c);
+  }
+  if (all.length > vis.length) out.push(el('div', 'nmore', '+' + (all.length - vis.length) + ' more'));
+  box.prepend(...out); repaint();
+}
+// Low battery: a notification from Settings at 20% and again at 10% (once for each, until the battery is charged)
+let batWarn = 1;
+function batteryWarn() {
+  const lv = BAT.level; if (lv == null) return;
+  if (BAT.charging || lv > .25) { batWarn = 1; return; }
+  const step = lv <= .1 ? .1 : lv <= .2 ? .2 : 1;
+  if (step < batWarn) { batWarn = step; notify('b:settings', 'Low Battery', Math.round(lv * 100) + '% battery remaining.', { tag: 'bat' }); }
 }
 // ===================== Passcode (a screen lock only, see HANDOFF.md) =====================
 // Kept under its own storage key, so another tab saving the phone's settings can't wipe it.
@@ -1422,13 +1623,13 @@ function codePad(o) {
   return api;
 }
 let lockPad = null;
-function closeLockPad() { if (!lockPad) return; lockPad.el.remove(); lockPad = null; document.body.classList.remove('coding'); }
+function closeLockPad() { pendingOpen = null; if (!lockPad) return; lockPad.el.remove(); lockPad = null; document.body.classList.remove('coding'); }
 // every way of unlocking goes through here
 function askUnlock() {
   if (!locked) return;
   const c = passcode(); if (!c) return unlock();
   if (lockPad) return;
-  closeCC(); $('#toast').classList.remove('show');   // a banner would cover the keys
+  closeCC(); $('#toast').classList.remove('show'); nbQ = []; hideBanner();   // a banner would cover the keys
   lockPad = codePad({ title: 'Enter Passcode', len: c.len, check: true, erase: true, cancel: closeLockPad, done(v, pad) { if (tryCode(v)) unlock(); else pad.fail(); } });
   lockEl.append(lockPad.el); document.body.classList.add('coding');
 }
@@ -1436,18 +1637,19 @@ function askUnlock() {
 let goneT = 0;   // timer that hides the Lock Screen after it has slid away
 function unlock() {
   if (!locked) return;
-  closeLockPad();
+  const go = pendingOpen; closeLockPad();   // go: a notification was tapped, its app opens now
   locked = false; setBody();
   lockEl.style.transition = ''; lockEl.style.transform = 'translateY(-100%)';
   clearTimeout(goneT); goneT = setTimeout(() => { if (!locked) lockEl.classList.add('gone'); }, 430);
+  if (go) setTimeout(() => { if (!locked) nfOpen(go); }, 180);
 }
 // resume = true when a pull-down swipe already has the Lock Screen part of the way down
 function lockPhone(resume) {
-  closeCC(); if (edit) setEdit(false);
+  closeCC(); closeFolder(true); if (edit) setEdit(false);
   closeLockPad(); lockToday(false, true); $$('.ask,.wsheet', scr).forEach(x => x.remove());   // a "Delete App" question would sit above the Lock Screen
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const mid = resume === true, shown = locked && !lockEl.classList.contains('gone');
-  clearTimeout(goneT); locked = true; setBody();
+  clearTimeout(goneT); locked = true; setBody(); nbQ = []; hideBanner(); drawLockList();
   lockEl.classList.remove('gone');
   if (!mid && !shown) { lockEl.style.transition = 'none'; lockEl.style.transform = 'translateY(-100%)'; void lockEl.offsetWidth; }   // slide in from the top
   lockEl.style.transition = ''; lockEl.style.transform = 'none';
@@ -1571,8 +1773,20 @@ function findRect(size, pages, used) {   // the first place of this size that is
   return null;
 }
 const keyAt = (p, c) => Object.keys(S.pos).find(k => S.pos[k][0] === p && S.pos[k][1] === c);
+// Folders: S.folders = [{ id, name, items: [app keys] }]. A folder sits on the grid or the dock like an icon, under the key "f:" + id; its apps have no spot of their own.
+const MAXF = 36;
+const folderList = () => { if (!Array.isArray(S.folders)) S.folders = []; return S.folders; };
+const folderOf = k => typeof k === 'string' && k.startsWith('f:') ? folderList().find(f => 'f:' + f.id === k) || null : null;
+const isF = k => !!folderOf(k);
+const folderHas = k => folderList().find(f => f.items.includes(k)) || null;
+const fid = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 function place() {
-  const keys = [...Object.keys(BUILTIN), ...S.installed].filter(k => !S.hidden.includes(k)), used = new Set(), todo = [], near = {}, lost = [];
+  const all = [...Object.keys(BUILTIN), ...S.installed].filter(k => !S.hidden.includes(k)), used = new Set(), todo = [], near = {}, lost = [];
+  const inF = new Set(), ids = new Set();   // folders: an app that is gone leaves, an app is in one folder only, an empty folder goes away
+  S.folders = folderList().filter(f => f && typeof f.id === 'string' && Array.isArray(f.items) && !ids.has(f.id) && ids.add(f.id));
+  for (const f of S.folders) { f.items = f.items.filter(k => all.includes(k) && !inF.has(k) && inF.add(k)); f.name = String(f.name || '').slice(0, 24) || 'Folder'; }
+  S.folders = S.folders.filter(f => f.items.length);
+  const keys = [...all.filter(k => !inF.has(k)), ...S.folders.map(f => 'f:' + f.id)];
   for (const k of Object.keys(S.pos)) if (!keys.includes(k)) delete S.pos[k];
   for (const w of hwList()) {   // widgets first: they stay inside their page and never overlap each other
     const cs = fits(w.p, w.c, w.size) ? rectCells(w.c, w.size) : null;
@@ -1604,12 +1818,18 @@ function tidyPages() {   // empty pages go away (the first one stays while it ha
   for (const w of hwList()) w.p = kept.indexOf(w.p);
 }
 let extraPage = false;   // an empty page shown while dragging an icon past the last page
+let homeBegin = null;    // set by homeGestures: an icon pulled out of a folder goes on as a Home Screen drag
 let homeH = 0;           // screen height the grid was last drawn for
+function folderIc(f) {   // the picture of a folder: its first nine apps, small
+  const d = el('div', 'ic fic');
+  f.items.slice(0, 9).forEach(k => { const a = appOf(k); if (a) { const m = iconEl(a); m.className = 'mi'; d.append(m); } });
+  return d;
+}
 function hicon(k, app, user) {
   const b = el('button', 'hicon'); b.dataset.k = k; if (user) b.dataset.user = '1';
   b.setAttribute('aria-label', app.name);
   const del = el('span', 'del', '−'); del.setAttribute('aria-label', 'Remove ' + app.name);
-  b.append(del, iconEl(app), el('span', 'lb', app.name));
+  b.append(del, isF(k) ? folderIc(app) : iconEl(app), el('span', 'lb', app.name));
   return b;
 }
 // ===================== App Library (after the last page) =====================
@@ -1995,6 +2215,143 @@ todayEl.addEventListener('click', e => {
   todayEl.addEventListener('pointercancel', () => finish(false));
   todayEl.addEventListener('lostpointercapture', () => finish(false));
 })();
+// ===================== Folders: the open folder =====================
+const folderEl = el('div'); folderEl.id = 'folder'; folderEl.setAttribute('role', 'dialog');
+const fName = el('input', 'fname'), fPanel = el('div', 'fpanel'), fStrip = el('div', 'fstrip'), fDots = el('div', 'fdots');
+fName.maxLength = 24; fName.autocomplete = 'off'; fName.spellcheck = false; fName.setAttribute('aria-label', 'Folder name');
+fPanel.append(fStrip, fDots); folderEl.append(fName, fPanel); homeEl.append(folderEl);
+let fOpen = null, fPg = 0, fT = 0, fWheel = 0;
+function joinFolder(k, o) {   // the app k goes into the folder o; if o is an app, the two become a new folder where o was
+  let f = folderOf(o);
+  if (f) f.items.push(k);
+  else {
+    const ca = libCat(o), cb = libCat(k);
+    f = { id: fid(), name: ca === cb && ca !== 'Other' && ca !== 'Built-in' ? ca : 'Folder', items: [o, k] };
+    folderList().push(f); S.pos['f:' + f.id] = S.pos[o].slice();
+  }
+  delete S.pos[k];
+}
+function askFolder(k) {   // the - badge of a folder: its apps go back onto the Home Screen
+  const f = folderOf(k); if (!f) return;
+  const d = el('div', 'ask'), b = el('b', '', 'Remove “' + f.name + '”?'); b.append(el('small', '', 'The apps go back to the Home Screen.')); d.append(b);
+  const btn = (t, fn) => { const x = el('button', '', t); x.onclick = () => { d.remove(); if (fn) fn(); }; d.append(x); };
+  btn('Remove Folder', () => {
+    const pg = S.pos[k] && S.pos[k][0] >= 0 ? S.pos[k][0] : Math.max(0, page);
+    for (const a of f.items) S.pos[a] = [pg, -1];
+    S.folders = folderList().filter(x => x !== f); delete S.pos[k]; if (fOpen === k) closeFolder(true); save(); renderHome();
+  });
+  btn('Cancel'); scr.append(d);
+}
+function drawFolder() {   // the icons of the open folder, nine to a page
+  const f = folderOf(fOpen); if (!f) return;
+  const n = Math.max(1, Math.ceil(f.items.length / 9)); fPg = clamp(fPg, 0, n - 1);
+  if (document.activeElement !== fName) fName.value = f.name;
+  fStrip.textContent = '';
+  for (let i = 0; i < n; i++) {
+    const pg = el('div', 'fpg');
+    f.items.slice(i * 9, i * 9 + 9).forEach(k => { const a = appOf(k); if (a) pg.append(hicon(k, a, !BUILTIN[k])); });
+    fStrip.append(pg);
+  }
+  fStrip.style.transform = `translateX(${-fPg * 100}%)`;
+  fDots.textContent = ''; if (n > 1) for (let i = 0; i < n; i++) fDots.append(el('i', i === fPg ? 'on' : ''));
+  folderEl.setAttribute('aria-label', 'Folder ' + f.name); repaint(); drawBadge();
+}
+function fPageBy(d) { fPg = clamp(fPg + d, 0, Math.max(0, fStrip.children.length - 1)); drawFolder(); }
+function openFolder(k, fromEl) {
+  if (!folderOf(k) || locked) return;
+  clearTimeout(fT); fOpen = k; fPg = 0; drawFolder();
+  homeEl.classList.add('fopen'); folderEl.classList.add('show'); $('#pagesWrap').inert = $('#dock').inert = true;
+  fPanel.style.transition = 'none'; fPanel.style.transform = 'none'; const pr = rectIn(fPanel), r = fromEl ? rectIn(fromEl) : null;
+  fPanel.style.transform = ''; fPanel.style.transformOrigin = r ? `${r.x + r.w / 2 - pr.x}px ${r.y + r.h / 2 - pr.y}px` : '50% 50%';
+  void fPanel.offsetWidth; fPanel.style.transition = ''; void folderEl.offsetWidth; folderEl.classList.add('open');
+}
+function closeFolder(quick) {
+  if (!fOpen) return; clearTimeout(fT);
+  if (document.activeElement === fName) fName.blur();
+  fOpen = null; homeEl.classList.remove('fopen'); folderEl.classList.remove('open'); $('#pagesWrap').inert = $('#dock').inert = false;
+  const gone = () => { if (!fOpen) { folderEl.classList.remove('show'); fStrip.textContent = ''; } };
+  if (quick || S.still) gone(); else fT = setTimeout(gone, 300);
+}
+function refreshFolder() { if (!fOpen) return; if (!folderOf(fOpen)) closeFolder(true); else drawFolder(); }
+fName.addEventListener('blur', () => {
+  const f = folderOf(fOpen); if (!f) return;
+  f.name = fName.value.trim().slice(0, 24) || 'Folder'; fName.value = f.name; save();
+  const t = homeEl.querySelector(`#pagesWrap .hicon[data-k="${CSS.escape(fOpen)}"] .lb, #dock .hicon[data-k="${CSS.escape(fOpen)}"] .lb`); if (t) t.textContent = f.name;
+});
+fName.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Enter') fName.blur();
+  else if (e.key === 'Escape') { const f = folderOf(fOpen); if (f) fName.value = f.name; fName.blur(); }
+});
+folderEl.addEventListener('wheel', e => {
+  e.stopPropagation(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (Math.abs(d) < 25 || now() - fWheel < 450) return; fWheel = now(); fPageBy(d > 0 ? 1 : -1);
+}, { passive: true });
+folderEl.addEventListener('click', e => {   // a click with no finger or mouse behind it is the keyboard (Enter on a focused icon)
+  e.stopPropagation(); if (e.detail !== 0) return;
+  const ic = e.target.closest('.hicon'); if (!ic) return;
+  if (edit) { if (ic.dataset.user) askRemove(ic.dataset.k); } else { openApp(ic.dataset.k, ic.querySelector('.ic')); closeFolder(true); }
+});
+(function folderGestures() {
+  let s = null;
+  const ghost = () => $('#ghost'), ride = (x, y) => { ghost().style.transform = `translate(${x - s.drag.size / 2}px,${y - s.drag.size / 2}px)`; };
+  const inside = (r, p, m = 0) => p.x >= r.x - m && p.x <= r.x + r.w + m && p.y >= r.y - m && p.y <= r.y + r.h + m;
+  function lift() {   // an icon of the folder is held: a copy follows the finger
+    const gh = ghost(), size = $('.ic', s.ic).offsetWidth;
+    gh.textContent = ''; gh.classList.remove('wg'); gh.append(iconEl(appOf(s.k))); gh.style.setProperty('--is', size + 'px'); gh.style.display = 'block';
+    s.drag = { size, to: null }; s.ic.classList.add('lift'); ride(s.sx, s.sy);
+  }
+  function over(p) {   // the icon of this page under the finger: the two will swap places
+    $$('.swapto', fStrip).forEach(x => x.classList.remove('swapto')); s.drag.to = null;
+    for (const b of $$('.hicon', fStrip.children[fPg])) if (b !== s.ic && inside(rectIn(b), p)) { s.drag.to = b.dataset.k; b.classList.add('swapto'); break; }
+  }
+  function takeOut(e) {   // pulled out of the panel: the folder closes and the icon goes on as a Home Screen drag
+    const k = s.k, fk = fOpen, f = folderOf(fk); s = null; ghost().style.display = 'none'; if (!f) return;
+    f.items = f.items.filter(x => x !== k);
+    S.pos[k] = [S.pos[fk] && S.pos[fk][0] >= 0 ? S.pos[fk][0] : Math.max(0, page), -1];
+    closeFolder(true); extraPage = false; save(); renderHome();
+    if (homeBegin) homeBegin(k, e);
+  }
+  folderEl.addEventListener('pointerdown', e => {
+    if (!fOpen || e.button > 0 || !e.isPrimary || e.target.closest('.fname')) return;
+    const ic = e.target.closest('.hicon'), p = pt(e);
+    s = { ic, k: ic && ic.dataset.k, sx: p.x, sy: p.y, moved: false, axis: null, drag: null, del: !!e.target.closest('.del') };
+    try { folderEl.setPointerCapture(e.pointerId); } catch (x) {}
+    if (ic && !s.del) s.lp = setTimeout(() => { if (!s || s.moved || s.drag) return; if (!edit) setEdit(true); lift(); }, 480);
+  });
+  folderEl.addEventListener('pointermove', e => {
+    if (!s) return; const p = pt(e), dx = p.x - s.sx, dy = p.y - s.sy;
+    if (!s.moved && Math.hypot(dx, dy) > 8) {
+      s.moved = true; clearTimeout(s.lp);
+      if (!s.drag) { if (edit && s.ic && !s.del) lift(); else s.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+    }
+    if (s.drag) {
+      ride(p.x, p.y);
+      if (!inside(rectIn(fPanel), p, 6)) { takeOut(e); return; }
+      over(p);
+    } else if (s.axis === 'x' && fStrip.children.length > 1) {
+      fStrip.style.transition = 'none'; fStrip.style.transform = `translateX(calc(${-fPg * 100}% + ${dx}px))`;
+    }
+  });
+  function end(e) {
+    if (!s) return; const t = s; s = null; clearTimeout(t.lp);
+    if (t.drag) {
+      ghost().style.display = 'none';
+      const f = folderOf(fOpen);
+      if (f && e && t.drag.to) { const a = f.items.indexOf(t.k), b = f.items.indexOf(t.drag.to); if (a >= 0 && b >= 0) { [f.items[a], f.items[b]] = [f.items[b], f.items[a]]; save(); renderHome(); return; } }
+      drawFolder(); return;
+    }
+    if (t.axis === 'x') { const dx = e ? pt(e).x - t.sx : 0; fStrip.style.transition = ''; void fStrip.offsetWidth; fPg = clamp(fPg + (dx < -40 ? 1 : dx > 40 ? -1 : 0), 0, fStrip.children.length - 1); drawFolder(); return; }
+    if (t.moved || !e) return;
+    if (t.ic) {
+      if (t.del) askRemove(t.k);
+      else if (!edit) { openApp(t.k, t.ic.querySelector('.ic')); closeFolder(true); }
+      return;
+    }
+    const p = pt(e); if (!inside(rectIn(fPanel), p) && !inside(rectIn(fName), p, 6)) closeFolder();
+  }
+  folderEl.addEventListener('pointerup', end); folderEl.addEventListener('pointercancel', () => end(null));
+})();
 function renderHome() {
   place(); if (!edit) tidyPages();
   homeH = H;
@@ -2004,7 +2361,7 @@ function renderHome() {
   const n = gridPages(), wrapH = $('#pagesWrap').clientHeight, dk = $('#dock');
   const keys = Object.keys(S.pos).sort((a, b) => S.pos[a][1] - S.pos[b][1]);   // so Tab goes through them in order
   const add = (box, p) => keys.forEach(k => {
-    const q = S.pos[k], app = appOf(k); if (q[0] !== p || !app) return;
+    const q = S.pos[k], app = isF(k) ? folderOf(k) : appOf(k); if (q[0] !== p || !app) return;
     const b = hicon(k, app, !BUILTIN[k]); let row = Math.floor(q[1] / COLS), col = q[1] % COLS;
     if (isSplit(p) && row >= ROWS / 2) { row -= ROWS / 2; col += COLS; }   // sideways: bottom half goes beside the top half
     if (W > H && p < 0) [row, col] = [col, row];   // dock runs top to bottom
@@ -2040,6 +2397,7 @@ function renderHome() {
   page = clamp(page, -1, pageCount() - 1);
   drawDots(n); setPage(page, false); tick(); repaint(); drawBadge();
   todayEl.scrollTop = tsc; if (tty && page < 0) tIn.focus({ preventScroll: true });
+  refreshFolder();
 }
 function drawDots(n) { const d = $('#dots'); d.textContent = ''; for (let i = -1; i < n; i++) d.append(el('i', (i === page ? 'on ' : '') + (i < 0 ? 'td' : ''))); }   // the first dot is Today View
 function gridPages() { return Math.max(0, ...usedPages()) + 1 + (extraPage ? 1 : 0); }
@@ -2090,6 +2448,7 @@ function uninstall(k) {
   homeEl.addEventListener('pointerdown', e => {
     if (mode !== 'home' || locked || e.button > 0 || !e.isPrimary || e.target.closest('#done,#wplus')) return;
     if (edit && e.target.closest('#today')) return;   // the widgets handle their own touches while arranging
+    if (e.target.closest('#folder')) return;   // the open folder handles its own touches
     const p = pt(e), ic = e.target.closest('.hicon'), hw = e.target.closest('.hw'), wdel = !!e.target.closest('.tw-del');
     const dot = e.target.closest('#dots i');
     g = { sx: p.x, sy: p.y, ic, hw, wdel, tdel: !!e.target.closest('.widget .tw-del'), ab: hw && !wdel ? e.target.closest('.tap button') : null, del: !!e.target.closest('.del'), dot: dot ? [...dot.parentNode.children].indexOf(dot) - 1 : null, today: !!e.target.closest('#today'), moved: false, axis: null, drag: null, tr: tracker(), flipT: null, edge: 0 };
@@ -2102,10 +2461,16 @@ function uninstall(k) {
     if (!edit) setEdit(true);
     if (g.ic) startDrag(g.ic); else if (g.hw) startWDrag(g.hw); else g.held = true;   // the fixed widget can be held, not dragged
   }
-  const iconOf = k => homeEl.querySelector(`.hicon[data-k="${CSS.escape(k)}"]`);
+  const iconOf = k => homeEl.querySelector(`#pagesWrap .hicon[data-k="${CSS.escape(k)}"], #dock .hicon[data-k="${CSS.escape(k)}"]`);
+  homeBegin = (k, e) => {   // an icon pulled out of a folder goes on as a Home Screen drag
+    const ic = iconOf(k); if (!ic) return; const p = pt(e);
+    g = { sx: p.x, sy: p.y, ic, hw: null, wdel: false, tdel: false, ab: null, del: false, dot: null, today: false, moved: true, axis: null, drag: null, tr: tracker(), flipT: null, edge: 0 };
+    g.tr.add(p); try { homeEl.setPointerCapture(e.pointerId); } catch (x) {}
+    startDrag(ic); moveGhost(p.x, p.y); dragOver(p);
+  };
   function startDrag(ic) {
     const k = ic.dataset.k, gh = $('#ghost'), size = $('.ic', ic).offsetWidth;
-    gh.textContent = ''; gh.classList.remove('wg'); gh.append(iconEl(appOf(k))); gh.style.setProperty('--is', size + 'px'); gh.style.display = 'block';
+    gh.textContent = ''; gh.classList.remove('wg'); gh.append(isF(k) ? folderIc(folderOf(k)) : iconEl(appOf(k))); gh.style.setProperty('--is', size + 'px'); gh.style.display = 'block';
     g.drag = { k, size, from: S.pos[k].slice(), to: null }; ic.classList.add('lift'); moveGhost(g.sx, g.sy);
   }
   function startWDrag(b) {   // a widget on the grid is lifted
@@ -2164,12 +2529,13 @@ function uninstall(k) {
   }
   function showSlot(t) {   // outline the cell the icon would drop into; an icon already there shrinks (they will swap)
     const slot = $('#slot'), other = t && keyAt(t.p, t.c);
-    homeEl.querySelectorAll('.swapto').forEach(x => x.classList.remove('swapto'));
+    homeEl.querySelectorAll('.swapto,.fldto').forEach(x => x.classList.remove('swapto', 'fldto'));
     slot.style.display = t ? 'block' : 'none'; slot.classList.remove('bad'); if (!t) return;
+    if (other && other === g.drag.fold) slot.style.display = 'none';   // resting on an icon: it becomes a folder instead
     const z = t.size + 18;   // wider than the icon being held, so it shows around it
     slot.style.width = slot.style.height = z + 'px'; slot.style.borderRadius = z * .26 + 'px';
     slot.style.transform = `translate(${t.x - z / 2}px,${t.y - 9}px)`;
-    const o = other && other !== g.drag.k && iconOf(other); if (o) o.classList.add('swapto');
+    const o = other && other !== g.drag.k && iconOf(other); if (o) o.classList.add(g.drag.fold === other ? 'fldto' : 'swapto');
   }
   function gridGeo(p) {   // where the grid of page p is on screen
     const pg = pagesEl.children[p], grid = pg && $('.grid', pg); if (!grid) return null;
@@ -2200,8 +2566,16 @@ function uninstall(k) {
     slot.style.display = t ? 'block' : 'none'; if (!t) return;
     slot.classList.toggle('bad', !t.ok); slot.style.width = t.w + 'px'; slot.style.height = t.h + 'px'; slot.style.borderRadius = '26px'; slot.style.transform = `translate(${t.x}px,${t.y}px)`;
   }
+  function canJoin(k, o) { const f = folderOf(o); return !!o && o !== k && !isF(k) && (!f || f.items.length < MAXF); }
+  function hover(t) {   // resting on another icon for a moment: letting go makes a folder, or adds to the folder that is there
+    const o = t && keyAt(t.p, t.c), key = o && canJoin(g.drag.k, o) ? o : null;
+    if (key === g.hov) return;
+    clearTimeout(g.hovT); g.hov = key; g.drag.fold = null;
+    if (key) g.hovT = setTimeout(() => { if (g && g.drag && g.hov === key) { g.drag.fold = key; showSlot(g.drag.to); } }, 520);
+  }
   function dragOver(p) {
-    const t = g.drag.wid ? wTarget(p) : cellAt(p); g.drag.to = t; if (g.drag.wid) showWSlot(t); else showSlot(t);
+    const t = g.drag.wid ? wTarget(p) : cellAt(p); g.drag.to = t; if (!g.drag.wid) hover(t);
+    if (g.drag.wid) showWSlot(t); else showSlot(t);
     // hold near the left or right edge to move to another page
     const edge = t && t.p < 0 ? 0 : p.x < 26 ? -1 : p.x > W - 26 ? 1 : 0;
     if (edge !== g.edge) { clearTimeout(g.flipT); g.edge = edge; if (edge) g.flipT = setTimeout(flip, 600); }
@@ -2212,19 +2586,23 @@ function uninstall(k) {
     // past the last page: add an empty one, but only if the last page has something else on it
     if (g.edge > 0 && page === last && !extraPage && busy(last, g.drag)) { extraPage = true; renderHome(); }
     const np = clamp(page + g.edge, 0, pageCount() - 1);
-    if (np !== page) { setPage(np); g.drag.to = null; showSlot(null); }
+    if (np !== page) { setPage(np); g.drag.to = null; g.hov = null; g.drag.fold = null; clearTimeout(g.hovT); showSlot(null); }
     const i = srcOf(g.drag); if (i) i.classList.add('lift');
     g.flipT = setTimeout(flip, 900);
   }
   function end(e) {
-    if (!g) return; const s = g; g = null; clearTimeout(s.lp); clearTimeout(s.flipT);
+    if (!g) return; const s = g; g = null; clearTimeout(s.lp); clearTimeout(s.flipT); clearTimeout(s.hovT);
     if (s.drag) {
       const d = s.drag, t = !e ? null : e.type === 'pointerup' ? (d.wid ? wTarget(pt(e), d) : cellAt(pt(e))) : d.to;
       $('#ghost').style.display = 'none'; $('#ghost').classList.remove('wg'); $('#slot').style.display = 'none'; $('#slot').classList.remove('bad');
       if (d.wid) {   // a widget: it moves if the place is free of other widgets; icons under it go to the next free spots
         const w = t && t.ok && hwList().find(x => x.id === d.wid);
         if (w) { for (const x of rectCells(t.c, w.size)) { const o = keyAt(t.p, x); if (o) S.pos[o] = [t.p, -1]; } w.p = t.p; w.c = t.c; }
-      } else if (t) { const other = keyAt(t.p, t.c); if (other && other !== d.k) S.pos[other] = d.from; S.pos[d.k] = [t.p, t.c]; }
+      } else if (t) {
+        const other = keyAt(t.p, t.c);
+        if (other && other !== d.k && d.fold === other) joinFolder(d.k, other);   // rested on it: a folder
+        else { if (other && other !== d.k) S.pos[other] = d.from; S.pos[d.k] = [t.p, t.c]; }
+      }
       extraPage = false; save(); renderHome();
       const i = d.wid ? null : iconOf(d.k); if (i) { i.classList.add('land'); setTimeout(() => i.classList.remove('land'), 240); }
       return;
@@ -2239,20 +2617,22 @@ function uninstall(k) {
     if (s.hw) { hwTap(s.hw, s.wdel, s.ab); return; }
     if (edit) {
       if (s.tdel) askTop();
-      else if (s.ic && s.del && s.ic.dataset.user) askRemove(s.ic.dataset.k);
+      else if (s.ic && s.del && s.ic.dataset.user) (isF(s.ic.dataset.k) ? askFolder : askRemove)(s.ic.dataset.k);
+      else if (s.ic && isF(s.ic.dataset.k)) openFolder(s.ic.dataset.k, s.ic.querySelector('.ic'));
       else if (!s.ic && !s.today) setEdit(false);
       return;
     }
-    if (s.ic) openApp(s.ic.dataset.k, s.ic.querySelector('.ic'));
+    if (s.ic) { if (isF(s.ic.dataset.k)) openFolder(s.ic.dataset.k, s.ic.querySelector('.ic')); else openApp(s.ic.dataset.k, s.ic.querySelector('.ic')); }
   }
   homeEl.addEventListener('pointerup', end); homeEl.addEventListener('pointercancel', () => end(null));
-  homeEl.addEventListener('lostpointercapture', e => { if (g) end(e); });
+  homeEl.addEventListener('lostpointercapture', e => { if (g && !(e.target.closest && e.target.closest('#folder'))) end(e); });   // (the folder letting go of the finger is not the end of the drag)
   // keyboard (Enter/Space on a focused icon)
   homeEl.addEventListener('click', e => {
     if (e.detail !== 0) return;
     const hw = e.target.closest('.hw'); if (hw) { hwTap(hw, !!e.target.closest('.tw-del'), e.target.closest('.tap button')); return; }
     const ic = e.target.closest('.hicon'); if (!ic) return;
-    if (edit) { if (ic.dataset.user) askRemove(ic.dataset.k); } else openApp(ic.dataset.k, ic.querySelector('.ic'));
+    if (isF(ic.dataset.k)) openFolder(ic.dataset.k, ic.querySelector('.ic'));
+    else if (edit) { if (ic.dataset.user) askRemove(ic.dataset.k); } else openApp(ic.dataset.k, ic.querySelector('.ic'));
   });
   homeEl.addEventListener('keydown', e => {   // Enter or Space on a focused widget (a div) counts as a tap
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tw')) { e.preventDefault(); e.target.click(); }
@@ -2283,7 +2663,7 @@ function openApp(k, fromEl) {
 function openTab(url) { const w = window.open(url, '_blank'); if (!w) toast(VUS_ICON, 'Pop-up blocked', 'Allow pop-ups to open this app'); else try { w.opener = null; } catch (e) {} }
 function showApp(r, from) {
   if (edit) setEdit(false);
-  const prev = mode; mode = 'app'; cur = r.key; r.t = Date.now();
+  const prev = mode; mode = 'app'; cur = r.key; r.t = Date.now(); nfClear(r.key); if (r.nask) setTimeout(() => askNotify(r), 500);
   $$('.swl', swEl).forEach(x => x.remove());
   for (const o of running.values()) { o.dy = 0; if (o !== r) { o.el.classList.remove('on'); o.el.style.cssText = ''; } }
   const e = r.el; e.style.zIndex = 5; e.classList.add('on');
@@ -2298,12 +2678,13 @@ function showApp(r, from) {
   if (r.focus) setTimeout(r.focus, 350);
 }
 function goHome() {
-  closeCC();
+  closeCC(); closeFolder(true);
   if (mode === 'home' && (homeEl.classList.contains('inlib') || page < 0)) setPage(0);
   if (mode === 'app' && cur) {
     const r = running.get(cur);
     if (r) {
-      const ic = $(`#home .hicon[data-k="${CSS.escape(cur)}"] .ic`);
+      const at = k => `#pagesWrap .hicon[data-k="${CSS.escape(k)}"] .ic, #dock .hicon[data-k="${CSS.escape(k)}"] .ic`, fh = folderHas(cur);
+      const ic = $(at(cur)) || (fh && $(at('f:' + fh.id)));   // an app in a folder shrinks into the folder
       let to = ic ? rectIn(ic) : null;
       if (!to || to.x < -10 || to.x > W) to = { x: W / 2 - 30, y: H / 2 - 30, w: 60, h: 60 };
       const e = r.el; e.style.transition = '';
@@ -2400,6 +2781,7 @@ function showHtml(r, html, done, source) {
     const get = w.fetch.bind(w), open = w.open.bind(w);
     w.fetch = (u, o) => get(own(u) ? r.blob : u, o);
     w.open = (u, ...rest) => open(own(u) ? r.blob : u, ...rest);
+    r.nset = notifyShim(w, m => noteFrom(r, m), permOf(r.key)).set;   // Notification and setAppBadge
   };
   setTimeout(done, 8000);
   if (location.protocol === 'file:') {
@@ -2436,9 +2818,10 @@ function appStorage() {
   return o;
 }
 // Runs inside a walled app, before its own code. It is copied in as text, so it can't use anything from the phone.
-function wallShim(c, drag) {
+function wallShim(c, drag, nshim) {
   const boot = Math.random().toString(36).slice(2), send = m => parent.postMessage(Object.assign({ vus: 1, boot }, m), '*');
   send({ t: 'boot' });
+  const ns = nshim(window, m => send(Object.assign({ t: 'n' }, m)), c.perm);   // Notification and setAppBadge
   const give = (o, name, value) => { try { Object.defineProperty(o, name, { configurable: true, enumerable: true, value }); } catch (e) {} };
   function box(start, put) {
     const map = new Map(Object.entries(start)); let used = 0; for (const [k, v] of map) used += k.length + v.length;
@@ -2494,13 +2877,14 @@ function wallShim(c, drag) {
     if (d.t === 'sync') local.set(d.k, d.v);
     else if (d.t === 'top') scrollTo({ top: 0, behavior: 'smooth' });
     else if (d.t === 'drag') drag.dragScroll = d.v;
+    else if (d.t === 'nperm') ns.set(d.v);
   });
 }
 // wallShim and the mouse-drag scrolling, as a script to put at the top of the app
 function wallScript(r, source) {
-  const c = { local: appStorage(), session: r.session || (r.session = {}), cookies: LS.get(K.cookies, []), source };
+  const c = { local: appStorage(), session: r.session || (r.session = {}), cookies: LS.get(K.cookies, []), source, perm: permOf(r.key) };
   return '<script>(function(){const now=()=>performance.now(),SC=1,S={dragScroll:' + !!S.dragScroll + '},dsSeen=new WeakSet(),dsEnders=new Set();let dsFling=0,dsFlinging=false;' +
-    'addEventListener("pointerup",()=>dsEnders.forEach(f=>f()),true);(' + wallShim + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ',S);(' + dragScroll + ')(window,false)})()<\/script>';
+    'addEventListener("pointerup",()=>dsEnders.forEach(f=>f()),true);(' + wallShim + ')(' + JSON.stringify(c).replace(/</g, '\\u003c') + ',S,(' + notifyShim + '));(' + dragScroll + ')(window,false)})()<\/script>';
 }
 const toApp = (r, m) => { if (r.shim && r.ifr && r.ifr.contentWindow) r.ifr.contentWindow.postMessage(Object.assign({ vus: 1 }, m), '*'); };
 function shareSave(k, v, from) { for (const o of running.values()) if (o !== from) toApp(o, { t: 'sync', k, v }); }
@@ -2524,6 +2908,7 @@ addEventListener('message', e => {
   } else if (d.t === 'ses' && typeof d.k === 'string') { if (d.v == null) delete r.session[d.k]; else r.session[d.k] = String(d.v); }
   else if (d.t === 'cookies' && Array.isArray(d.list)) LS.set(K.cookies, d.list.slice(0, 100));
   else if (d.t === 'cam') askAccess(r, true);
+  else if (d.t === 'n') noteFrom(r, d);
 });
 function setTrust(k, on) {
   if (on) S.trust[k] = true; else delete S.trust[k];
@@ -2594,7 +2979,7 @@ function prepHtml(html, base, extra = '') {
       if (up < 22) { showApp(r); return; }
       // a quick flick or a long swipe = Home; anything in between (slow, half way) = app switcher
       if (v.y < -.55 || up > H * .42) goHome(); else openSwitcher();
-    } else if (s.from === 'home') { if (up > 24 || v.y < -.35) openSwitcher(); }
+    } else if (s.from === 'home') { if (up > 24 || v.y < -.35) { if (fOpen) closeFolder(); else openSwitcher(); } }   // an open folder closes first
     else if (s.from === 'sw') goHome();   // from the switcher, any touch of the bar goes Home
   };
   hb.addEventListener('pointerup', end); hb.addEventListener('pointercancel', () => end(null));
@@ -2777,13 +3162,15 @@ function applyStore(d, from) {
 function fp(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + s.length; }
 const updating = new Set(); let checking = false;
 const updCount = () => S.installed.filter(k => S.upd[k]).length;
-function drawBadge() {
-  const n = S.badge ? updCount() : 0;
-  $$('.hicon[data-k="b:store"]').forEach(b => {
+function drawBadge() {   // the red number on an icon: the App Store's updates, what the app put there itself, or its unread notifications; a folder adds up its apps
+  const cnt = {}; for (const x of nfClean()) cnt[x.k] = (cnt[x.k] || 0) + 1;
+  const of = k => k === 'b:store' ? updCount() : S.abadge[k] > 0 ? S.abadge[k] : cnt[k] || 0;   // (the App Store: the number of updates, its notification is about those)
+  $$('.hicon[data-k]').forEach(b => {
+    const k = b.dataset.k, f = folderOf(k), n = !S.badge ? 0 : f ? f.items.reduce((s, a) => s + of(a), 0) : of(k);
     let x = $('.badge', b);
     if (!n) { if (x) x.remove(); return; }
     if (!x) { x = el('span', 'badge'); b.append(x); }
-    x.textContent = n > 99 ? '99+' : String(n);
+    const s = n > 99 ? '99+' : String(n); if (x.textContent !== s) x.textContent = s;
   });
 }
 function noteVersion(k, html) {   // called every time a web app is loaded
@@ -2813,7 +3200,7 @@ async function checkUpdates(quiet) {
   for (const k of Object.keys(S.upd)) if (!S.installed.includes(k)) delete S.upd[k];
   save(); checking = false; drawBadge(); renderStore();
   const n = updCount();
-  if (n > before && !quiet) toast(BUILTIN['b:store'], 'App Store', n === 1 ? '1 app update available' : n + ' app updates available');
+  if (n > before && !quiet) notify('b:store', 'App Store', n === 1 ? '1 app update available' : n + ' app updates available', { tag: 'upd' });
 }
 async function updateApp(k) {
   const app = S.apps[k], p = app && repoParts(app.url);
@@ -3173,8 +3560,19 @@ function settingsApp(r) {
     } },
     wall: { title: 'Wallpaper', build() { return [grp('', wallRow())]; } },
     notif: { title: 'Notifications', build() {
-      return [grp('', toggle('App badges', 'The red number on the App Store icon when apps have updates', S.badge, v => { S.badge = v; save(); drawBadge(); }),
-        toggle('Show on Lock Screen', 'The VUS message from the app list', S.lockNote, v => { S.lockNote = v; save(); drawLockNote(); }))];
+      nfClean();
+      const apps = ['b:store', 'b:settings', ...S.installed.filter(k => S.apps[k] && nfCan(k))];
+      const rows = apps.map(k => toggle(appOf(k).name, !BUILTIN[k] && S.nfApp[k] === undefined ? 'Has not asked yet' : '', nfAllowed(k), v => setNotify(k, v)));
+      const test = act('Send a test notification', () => { if (!notify('b:settings', 'Test notification', 'This is how a notification looks.', { force: true })) toast(BUILTIN['b:settings'], 'Settings', 'Notifications from Settings are off'); });
+      return [
+        grp('', toggle('Banners', 'A banner at the top when an app sends something', S.nfBanner, v => { S.nfBanner = v; save(); if (!v) { nbQ = []; hideBanner(); } }),
+          toggle('Show on Lock Screen', 'The list of notifications under the clock', S.nfLock, v => { S.nfLock = v; save(); drawLockList(); }),
+          toggle('Show text on Lock Screen', 'Off: only the name of the app', S.nfText, v => { S.nfText = v; save(); drawLockList(); }),
+          toggle('App badges', 'The red number on app icons', S.badge, v => { S.badge = v; save(); drawBadge(); }),
+          toggle('VUS message on Lock Screen', 'The message from the app list', S.lockNote, v => { S.lockNote = v; save(); drawLockNote(); })),
+        foot(grp('Apps', ...rows), "An app asks the first time it wants to send one. Anyone who holds the phone can read the Lock Screen: turn off Show text on Lock Screen to hide the words."),
+        grp('', test, act('Clear all notifications', () => { nfClear(); toast(BUILTIN['b:settings'], 'Settings', 'Notifications cleared'); }, true))
+      ];
     } },
     lock: { title: 'Lock Screen', build() {
       const c = passcode();
@@ -4709,6 +5107,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'Escape') {
     const ws = $('.wsheet', scr); if (ws) { ws.remove(); return; }
+    if (fOpen) { closeFolder(); return; }
     const r = mode === 'app' && cur ? running.get(cur) : null;
     if (ccEl.classList.contains('open')) closeCC();
     else if (edit) setEdit(false);
@@ -4718,6 +5117,7 @@ addEventListener('keydown', e => {
   }
   if (mode === 'app' && cur) { const r = running.get(cur); if (r && typeof r.keyFn === 'function' && !typing) r.keyFn(e); return; }
   if (typing) return;
+  if (mode === 'home' && fOpen) { if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); fPageBy(k === 'ArrowRight' ? 1 : -1); } return; }
   if (mode === 'home' && (k === 'ArrowRight' || k === 'ArrowLeft')) { e.preventDefault(); setPage(page + (k === 'ArrowRight' ? 1 : -1)); }
   else if (mode === 'sw') {
     const m = swM(), n = recents().length, i = clamp(Math.round(swX / m.step), 0, n - 1);
@@ -4737,16 +5137,15 @@ swEl.addEventListener('wheel', e => {
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#home,#switcher,#lock,#status')) e.preventDefault(); });
 addEventListener('resize', layout);
 if (qs.has('reset')) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
-applyWall(); applyBright(); applyLook(); drawStatus(); layout(); renderHome(); drawBadge(); drawLockNote(); tick(); setInterval(tick, 2000);
+applyWall(); applyBright(); applyLook(); drawStatus(); layout(); renderHome(); drawBadge(); drawLockNote(); drawLockList(); tick(); setInterval(tick, 2000);
 if (passcode() || (S.lockOnStart && !qs.has('nolock'))) { locked = true; setBody(); }   // a passcode always starts locked
 else { locked = false; lockEl.classList.add('gone'); lockEl.style.transform = 'translateY(-100%)'; setBody(); }
 refreshStore();
 setInterval(() => { if (!document.hidden && Date.now() - S.lastCheck > 20 * 60000) checkUpdates(); }, 5 * 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.lastCheck > 10 * 60000) checkUpdates(); });
 // read-only peek at the phone's state (handy for testing)
-window.vusPhone = { version: VERSION, get state() { return { mode, cur, locked, edit, page, running: [...running.keys()], installed: [...S.installed], pos: S.pos, hw: S.hw, noTop: !!S.noTop, store: STORE.state, storeCount: STORE.apps.length, storeFrom: STORE.from, wall: S.wall, upd: Object.keys(S.upd), ver: S.ver }; } };
+window.vusPhone = { version: VERSION, get state() { return { mode, cur, locked, edit, page, running: [...running.keys()], installed: [...S.installed], pos: S.pos, hw: S.hw, noTop: !!S.noTop, folders: S.folders, fopen: fOpen, nf: S.nf, nfApp: S.nfApp, abadge: S.abadge, banner: nbCur ? nbCur.id : null, store: STORE.state, storeCount: STORE.apps.length, storeFrom: STORE.from, wall: S.wall, upd: Object.keys(S.upd), ver: S.ver }; } };
 })();
 </script>
 </body>
 </html>
-
